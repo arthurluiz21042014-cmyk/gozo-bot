@@ -30,8 +30,13 @@ function criarPainel(tipo, valor) {
 }
 async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
 
-// ===== BOTOES + TICKET + QR CODE =====
+// ===== BOTOES + TICKET + QR CODE + FECHAR =====
 client.on('interactionCreate', async (i) => {
+  if (i.isButton() && i.customId === 'fechar_ticket') {
+    await i.reply({ content: 'Fechando ticket em 5 segundos...' });
+    setTimeout(() => { i.channel.delete().catch(() => {}); }, 5000);
+    return;
+  }
   if (!i.isButton()) return;
   let partes = i.customId.split('_');
   let valor = partes[partes.length - 1];
@@ -51,7 +56,14 @@ client.on('interactionCreate', async (i) => {
   let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(CHAVE_PIX);
   let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + '\nSEM TELA! Nao vai ter com tela!\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\nMandem o comprovante aqui!';
   let canal = await i.guild.channels.create({ name: 'ticket-x1-' + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
-  if (canal) { await canal.send({ content: textoTicket, files: [qrUrl] }).catch(() => {}); }
+  if (canal) {
+    let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO!').setDescription(textoTicket).setImage(qrUrl).setColor(0x00FF00).setFooter({ text: 'Apostas ART' });
+    let rowFechar = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
+    );
+    await canal.send({ embeds: [embedQR], components: [rowFechar] }).catch(() => {});
+    await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+  }
   return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\nQR CODE enviado no ticket! Paguem e mandem o comprovante!' });
 });
 

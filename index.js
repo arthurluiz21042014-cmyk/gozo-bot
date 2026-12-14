@@ -8,21 +8,10 @@ const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jp
 
 // ===== PAINEL X1 - Apostas ART =====
 const VALORES = ['100,00','50,00','20,00','10,00','5,00','3,00','2,00','1,00','0,50'];
-
 function criarPainel(tipo, valor) {
   let is1x1 = tipo.startsWith('1x1');
-  let desc = '';
-  if (is1x1) {
-    desc = 'Gelo Normal:\nNenhum jogador na fila\nGelo Infinito:\nNenhum jogador na fila';
-  } else {
-    desc = 'Jogadores:\nNenhum jogador na fila';
-  }
-  const embed = new EmbedBuilder()
-    .setTitle(tipo + ' | R$ ' + valor)
-    .setDescription(desc)
-    .setColor(0xFFCC00)
-    .setFooter({ text: 'Apostas ART' })
-    .setTimestamp();
+  let desc = is1x1 ? 'Gelo Normal:\nNenhum jogador na fila\nGelo Infinito:\nNenhum jogador na fila' : 'Jogadores:\nNenhum jogador na fila';
+  const embed = new EmbedBuilder().setTitle(tipo + ' | R$ ' + valor).setDescription(desc).setColor(0xFFCC00).setFooter({ text: 'Apostas ART' }).setTimestamp();
   let row;
   if (is1x1) {
     row = new ActionRowBuilder().addComponents(
@@ -38,11 +27,9 @@ function criarPainel(tipo, valor) {
   }
   return { embeds: [embed], components: [row] };
 }
-async function mandarPainel(channel, tipo) {
-  for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); }
-}
+async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
 
-// ===== BOTOES + TICKET X1 =====
+// ===== BOTOES + TICKET =====
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
   let embed = i.message.embeds[0];
@@ -55,7 +42,6 @@ client.on('interactionCreate', async (i) => {
   if (i.customId.startsWith('sair')) return i.reply({ content: i.user.username + ' saiu da fila!' });
 });
 
-// ===== COMANDOS =====
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   const args = msg.content.split(' ');
@@ -117,11 +103,38 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!sugestao') return msg.channel.send('Sugestao de ' + msg.author.username + ': ' + texto);
   if (cmd === '!report') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguem! !report @pessoa motivo'); return msg.reply('Denuncia de ' + u.username + ' enviada para os ADMs!'); }
 
-  // ===== X1 / PAINEL =====
+  // ===== X1 / PAINEL - EMULADOR / MOBILE / MOBILADOR =====
   if (cmd === '!x1') return msg.channel.send(criarPainel('1x1 Emulador', '5,00'));
   if (cmd === '!x1mobile') return msg.channel.send(criarPainel('1x1 Mobile', '5,00'));
   if (cmd === '!x1mobilador') return msg.channel.send(criarPainel('1x1 Mobilador', '5,00'));
   if (cmd === '!painel') { let tipo = texto || '1x1 Emulador'; await mandarPainel(msg.channel, tipo); return msg.reply('Painel ' + tipo + ' criado! 9 valores!'); }
+  if (cmd === '!painelemulador') {
+    await mandarPainel(msg.channel, '1x1 Emulador');
+    await mandarPainel(msg.channel, '2x2 Emulador');
+    await mandarPainel(msg.channel, '3x3 Emulador');
+    await mandarPainel(msg.channel, '4x4 Emulador');
+    return msg.channel.send('PRONTO! Paineis Emulador criados - Apostas ART!');
+  }
+  if (cmd === '!painelmobile') {
+    await mandarPainel(msg.channel, '1x1 Mobile');
+    await mandarPainel(msg.channel, '2x2 Mobile');
+    await mandarPainel(msg.channel, '3x3 Mobile');
+    await mandarPainel(msg.channel, '4x4 Mobile');
+    return msg.channel.send('PRONTO! Paineis Mobile criados - Apostas ART!');
+  }
+  if (cmd === '!painelmobilador') {
+    await mandarPainel(msg.channel, '1x1 Mobilador');
+    await mandarPainel(msg.channel, '2x2 Mobilador');
+    await mandarPainel(msg.channel, '3x3 Mobilador');
+    await mandarPainel(msg.channel, '4x4 Mobilador');
+    return msg.channel.send('PRONTO! Paineis Mobilador criados - Apostas ART!');
+  }
+  if (cmd === '!painelmisto') {
+    await mandarPainel(msg.channel, '2x2 Misto');
+    await mandarPainel(msg.channel, '3x3 Misto');
+    await mandarPainel(msg.channel, '4x4 Misto');
+    return msg.channel.send('PRONTO! Paineis Misto criados - Apostas ART!');
+  }
   if (cmd === '!setupall') {
     await msg.channel.send('Criando todos os paineis... vai demorar um pouco!');
     await mandarPainel(msg.channel, '1x1 Emulador');
@@ -132,14 +145,17 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Mobile');
     await mandarPainel(msg.channel, '3x3 Mobile');
     await mandarPainel(msg.channel, '4x4 Mobile');
+    await mandarPainel(msg.channel, '1x1 Mobilador');
+    await mandarPainel(msg.channel, '2x2 Mobilador');
+    await mandarPainel(msg.channel, '3x3 Mobilador');
+    await mandarPainel(msg.channel, '4x4 Mobilador');
     await mandarPainel(msg.channel, '2x2 Misto');
     await mandarPainel(msg.channel, '3x3 Misto');
     await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os paineis criados - Apostas ART!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('Comandos: !regras !ping !avatar !userinfo !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report !x1 !x1mobile !x1mobilador !painel !setupall');
+  if (cmd === '!ajuda') return msg.channel.send('Comandos: !regras !ping !avatar !userinfo !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report !x1 !x1mobile !x1mobilador !painel !painelemulador !painelmobile !painelmobilador !painelmisto !setupall');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });
-
 client.login(process.env.TOKEN);

@@ -19,7 +19,7 @@ function crc16(str) {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 function gerarPix(chave, nome, cidade, valor, txid) {
-  let gui = '00' + '02' + 'BR' + '01' + String(chave.length).padStart(2, '0') + chave;
+  let gui = '0014BR.GOV.BCB.PIX' + '01' + String(chave.length).padStart(2, '0') + chave;
   let campo26 = '26' + String(gui.length).padStart(2, '0') + gui;
   let valorStr = valor.replace(',', '.');
   if (!valorStr.includes('.')) valorStr = valorStr + '.00';

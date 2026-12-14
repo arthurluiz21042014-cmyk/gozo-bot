@@ -53,7 +53,18 @@ client.on('messageCreate', msg => {
   }
   if (msg.content.startsWith('!abraço')) {
     const user = msg.mentions.users.first();
-    if (!user) return msg.reply('Marca alguem! Ex: !abraço @amigo');
+    if (!user) return msg.reply('Marca alguem! Ex: !abraço @amigo');  if (msg.content.startsWith('!falar')) {
+    const texto = msg.content.replace('!falar', '').trim();
+    if (!texto) return msg.reply('Escreve algo! Ex: !falar Oi galera!');
+    msg.delete().catch(() => {});
+    msg.channel.send(texto);
+  }
+  if (msg.content.startsWith('!anuncio')) {
+    const texto = msg.content.replace('!anuncio', '').trim();
+    if (!texto) return msg.reply('Escreve o anuncio! Ex: !anuncio Hoje tem evento!');
+    msg.delete().catch(() => {});
+    msg.channel.send(`📢 **ANÚNCIO**\n\n${texto}\n\n@everyone`);
+  }
     msg.reply(`${msg.author} abracou ${user}!`);
   }
 });

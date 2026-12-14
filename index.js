@@ -30,7 +30,7 @@ function criarPainel(tipo, valor) {
 }
 async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
 
-// ===== BOTOES + TICKET + QR CODE + FECHAR + COMPROVANTE + DONO ON =====
+// ===== BOTOES + TICKET + QR CODE + FECHAR + COMPROVANTE + DONO ON + MARCA DONO =====
 client.on('interactionCreate', async (i) => {
   if (i.isButton() && i.customId === 'fechar_ticket') {
     await i.reply({ content: 'Fechando ticket em 5 segundos...' });
@@ -39,14 +39,19 @@ client.on('interactionCreate', async (i) => {
   }
   if (i.isButton() && i.customId === 'mandei_comprovante') {
     let canalId = i.channel.id;
+    let donoId = i.guild.ownerId;
     if (!comprovantes[canalId]) comprovantes[canalId] = [];
     if (comprovantes[canalId].includes(i.user.username)) return i.reply({ content: 'Voce ja confirmou seu comprovante! Aguardando o outro jogador...', ephemeral: true });
     comprovantes[canalId].push(i.user.username);
     if (comprovantes[canalId].length < 2) {
-      return i.reply({ content: '✅ ' + i.user.username + ' mandou o comprovante! (1/2)\nManda o print do comprovante aqui no chat e aguarda o outro jogador!' });
+      await i.reply({ content: '✅ ' + i.user.username + ' mandou o comprovante! (1/2)\nManda o print do comprovante aqui no chat e aguarda o outro jogador!' });
+      await i.channel.send('<@' + donoId + '> 👀 ' + i.user.username + ' PAGOU! Olha o comprovante dele! (1/2)');
+      return;
     }
     delete comprovantes[canalId];
-    return i.reply({ content: '✅✅ OS 2 MANDARAM O COMPROVANTE!\n\nPODEM COMEÇAR O X1!\nMandem o ID do Free Fire com !id SEU-ID\nBoa sorte! 🔥' });
+    await i.reply({ content: '✅✅ OS 2 MANDARAM O COMPROVANTE!\n\nPODEM COMEÇAR O X1!\nMandem o ID do Free Fire com !id SEU-ID\nBoa sorte! 🔥' });
+    await i.channel.send('<@' + donoId + '> 🔥 OS 2 PAGARAM! Confere os comprovantes e libera o jogo!');
+    return;
   }
   if (!i.isButton()) return;
   let partes = i.customId.split('_');
@@ -80,6 +85,7 @@ client.on('interactionCreate', async (i) => {
     );
     await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
     await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+    await canal.send('<@' + i.guild.ownerId + '> 🔔 NOVO TICKET ABERTO! ' + jogador1 + ' VS ' + jogador2 + ' - Valor: R$ ' + valor).catch(() => {});
     await canal.send(avisoDono).catch(() => {});
   }
   return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\n' + avisoDono + '\nQR CODE enviado no ticket!' });
@@ -151,6 +157,7 @@ client.on('messageCreate', async (msg) => {
       );
       await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
       await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+      await canal.send('<@' + msg.guild.ownerId + '> 🔔 TICKET DE TESTE ABERTO!').catch(() => {});
       await canal.send(avisoDono).catch(() => {});
     }
     return msg.channel.send('Ticket de teste criado! Vai la ver!');

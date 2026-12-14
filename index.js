@@ -22,12 +22,12 @@ function gerarPix(chave, nome, cidade, valor, txid) {
   let gui = '00' + '02' + 'BR' + '01' + String(chave.length).padStart(2, '0') + chave;
   let campo26 = '26' + String(gui.length).padStart(2, '0') + gui;
   let valorStr = valor.replace(',', '.');
-  let campo54 = '';
-  if (valorStr && parseFloat(valorStr) > 0) campo54 = '54' + String(valorStr.length).padStart(2, '0') + valorStr;
+  if (!valorStr.includes('.')) valorStr = valorStr + '.00';
+  if (valorStr.split('.')[1].length === 1) valorStr = valorStr + '0';
+  let campo54 = '54' + String(valorStr.length).padStart(2, '0') + valorStr;
   let campo59 = '59' + String(nome.length).padStart(2, '0') + nome;
   let campo60 = '60' + String(cidade.length).padStart(2, '0') + cidade;
-  let campo62 = '62' + '07' + '03' + '03' + txid;
-  let semCrc = '00' + '02' + '01' + campo26 + '52040000' + '5303986' + campo54 + '5802BR' + campo59 + campo60 + campo62 + '6304';
+  let semCrc = '00' + '02' + '01' + campo26 + '52040000' + '5303986' + campo54 + '5802BR' + campo59 + campo60 + '6304';
   return semCrc + crc16(semCrc);
 }
 

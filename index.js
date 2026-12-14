@@ -1,7 +1,7 @@
 const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
-let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let idsFF = {}; let comprovantes = {};
+let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let idsFF = {}; let comprovantes = {}; let ultimoTeste = {};
 let CHAVE_PIX = '+5521980599808';
 let NOME_PIX = 'Arthur Luiz dos Anjos';
 let CIDADE_PIX = 'RIO DE JANEIRO';
@@ -173,6 +173,8 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {} if (!dono2) return msg.reply('Nao achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st + (st === 'offline' ? ' - TA OFF! Espera ele entrar!' : ' - TA ON! Pode pagar!')); }
 
   if (cmd === '!testeticket') {
+    if (ultimoTeste[id] && Date.now() - ultimoTeste[id] < 10000) return msg.reply('Calma! Espera 10 segundos pra testar de novo!');
+    ultimoTeste[id] = Date.now();
     let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, '0,50', 'ART' + Date.now().toString().slice(-8));
     let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
     let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {}

@@ -64,7 +64,6 @@ client.on('interactionCreate', async (i) => {
   let jogador1 = fila[tipoFila][0];
   let jogador2 = fila[tipoFila][1];
   fila[tipoFila] = [];
-  // ===== VER SE O DONO ESTA ON ANTES DO PAGAMENTO =====
   let dono = null;
   try { dono = await i.guild.members.fetch(i.guild.ownerId); } catch (e) { dono = null; }
   let statusDono = dono ? (dono.presence ? dono.presence.status : 'offline') : 'offline';
@@ -136,6 +135,27 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!verid') { let u = msg.mentions.users.first() || msg.author; return msg.channel.send('ID de ' + u.username + ': ' + (idsFF[u.id] || 'Ainda nao mandou! Digita !id SEU-ID')); }
   if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {} if (!dono2) return msg.reply('Nao achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st + (st === 'offline' ? ' - TA OFF! Espera ele entrar!' : ' - TA ON! Pode pagar!')); }
 
+  if (cmd === '!testeticket') {
+    let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(CHAVE_PIX);
+    let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {}
+    let st = dono2 && dono2.presence ? dono2.presence.status : 'offline';
+    let donoOn = st !== 'offline';
+    let avisoDono = donoOn ? '✅ DONO ESTA ON! Pode pagar tranquilo!' : '⚠️ DONO ESTA OFF! NAO PAGA AINDA! Espera o dono entrar!';
+    let textoTicket = 'TICKET X1 ABERTO! (TESTE)\n\n' + msg.author.username + ' VS ' + msg.author.username + ' (TESTE)\nValor: R$ 0,50\nSEM TELA! Nao vai ter com tela!\n\n' + avisoDono + '\nDono: ' + (dono2 ? dono2.user.username : 'Dono') + ' - Status: ' + st + '\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\n1- Ve se o dono ta ON\n2- Paguem o PIX pelo QR CODE\n3- Mandem o PRINT do comprovante aqui\n4- Cliquem no botao Mandei Comprovante';
+    let canal = await msg.guild.channels.create({ name: 'ticket-teste-' + msg.author.username, type: 0 }).catch(() => null);
+    if (canal) {
+      let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO! (TESTE)').setDescription(textoTicket).setImage(qrUrl).setColor(donoOn ? 0x00FF00 : 0xFF0000).setFooter({ text: 'Apostas ART' });
+      let rowBotoes = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId('mandei_comprovante').setLabel('Mandei Comprovante').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
+      );
+      await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
+      await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+      await canal.send(avisoDono).catch(() => {});
+    }
+    return msg.channel.send('Ticket de teste criado! Vai la ver!');
+  }
+
   if (cmd === '!limpar') { let q = parseInt(args[1]) || 10; msg.channel.bulkDelete(q).catch(() => msg.reply('Nao consegui limpar!')); return; }
   if (cmd === '!fala') return msg.channel.send(texto);
   if (cmd === '!anuncio') return msg.channel.send('@everyone ANUNCIO: ' + texto);
@@ -180,7 +200,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os paineis criados - Apostas ART!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('Comandos: !dono = ve se o dono ta ON\n!x1 !x1mobile !x1mobilador !2x2 !2x2mobile !2x2mobilador !2x2misto !3x3 !3x3mobile !3x3mobilador !3x3misto !4x4 !4x4mobile !4x4mobilador !4x4misto\n!painel <nome> = so aquele painel\n!setupall = TUDO junto');
+  if (cmd === '!ajuda') return msg.channel.send('Comandos: !dono = ve se o dono ta ON\n!testeticket = testa ticket sozinho\n!x1 !x1mobile !x1mobilador !2x2 !2x2mobile !2x2mobilador !2x2misto !3x3 !3x3mobile !3x3mobilador !3x3misto !4x4 !4x4mobile !4x4mobilador !4x4misto\n!painel <nome> = so aquele painel\n!setupall = TUDO junto');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });

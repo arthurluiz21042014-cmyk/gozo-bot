@@ -5,8 +5,9 @@ client.once('ready', () => {
   console.log(`Bot online como ${client.user.tag}`);
 });
 
-client.on('messageCreate', msg => {
+client.on('messageCreate', async msg => {
   if (msg.author.bot) return;
+
   if (msg.content === 'oi') {
     msg.reply('Opa, to online!');
   }
@@ -14,7 +15,7 @@ client.on('messageCreate', msg => {
     msg.reply('1- Respeita todo mundo\n2- Sem spam\n3- Sem xingar');
   }
   if (msg.content === '!ajuda') {
-    msg.reply('Meus comandos: !regras, !ajuda, !piada, !ping, !loja, !avatar, !server, !saldo, !daily, !dado, !moeda, !8ball, !abraço');
+    msg.reply('Meus comandos:\n!regras !ajuda !piada !ping !loja !avatar !server !saldo !daily !dado !moeda !8ball !abraço !tapa !beijo !ship !limpar !falar !anuncio !ticket !fechar');
   }
   if (msg.content === '!piada') {
     msg.reply('Por que o esqueleto nao brigou? Porque ele nao tinha coragem!');
@@ -53,7 +54,33 @@ client.on('messageCreate', msg => {
   }
   if (msg.content.startsWith('!abraço')) {
     const user = msg.mentions.users.first();
-    if (!user) return msg.reply('Marca alguem! Ex: !abraço @amigo');  if (msg.content.startsWith('!falar')) {
+    if (!user) return msg.reply('Marca alguem! Ex: !abraço @amigo');
+    msg.reply(`${msg.author} abracou ${user}!`);
+  }
+  if (msg.content.startsWith('!tapa')) {
+    const user = msg.mentions.users.first();
+    if (!user) return msg.reply('Marca alguem pra dar tapa! Ex: !tapa @amigo');
+    msg.reply(`👋 ${msg.author} deu um TAPÃO em ${user}! DOEU!`);
+  }
+  if (msg.content.startsWith('!beijo')) {
+    const user = msg.mentions.users.first();
+    if (!user) return msg.reply('Marca alguem pra beijar! Ex: !beijo @amigo');
+    msg.reply(`😘 ${msg.author} deu um beijo em ${user}! Que fofos!`);
+  }
+  if (msg.content.startsWith('!ship')) {
+    const users = msg.mentions.users;
+    if (users.size < 2) return msg.reply('Marca 2 pessoas! Ex: !ship @pessoa1 @pessoa2');
+    const arr = [...users.values()];
+    const porc = Math.floor(Math.random() * 101);
+    msg.reply(`💘 ${arr[0]} + ${arr[1]} = **${porc}%** de compatibilidade! ${porc > 70 ? 'COMBINAM DEMAIS!' : porc > 40 ? 'Pode dar certo...' : 'Melhor só amizade... 😅'}`);
+  }
+  if (msg.content.startsWith('!limpar')) {
+    if (!msg.member.permissions.has('ManageMessages')) return msg.reply('Só ADM pode usar isso!');
+    const qtd = parseInt(msg.content.split(' ')[1]) || 10;
+    await msg.channel.bulkDelete(qtd + 1, true).catch(() => {});
+    msg.channel.send(`Apaguei ${qtd} mensagens!`).then(m => setTimeout(() => m.delete().catch(() => {}), 3000));
+  }
+  if (msg.content.startsWith('!falar')) {
     const texto = msg.content.replace('!falar', '').trim();
     if (!texto) return msg.reply('Escreve algo! Ex: !falar Oi galera!');
     msg.delete().catch(() => {});
@@ -63,12 +90,12 @@ client.on('messageCreate', msg => {
     const texto = msg.content.replace('!anuncio', '').trim();
     if (!texto) return msg.reply('Escreve o anuncio! Ex: !anuncio Hoje tem evento!');
     msg.delete().catch(() => {});
-    msg.channel.send(`📢 **ANÚNCIO**\n\n${texto}\n\n@everyone`);
+    msg.channel.send(`📢 **ANUNCIO**\n\n${texto}`);
   }
-    msg.reply(`${msg.author} abracou ${user}!`);  if (msg.content === '!ticket') {
+  if (msg.content === '!ticket') {
     const nome = `ticket-${msg.author.username.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
     const jaExiste = msg.guild.channels.cache.find(c => c.name === nome);
-    if (jaExiste) return msg.reply(`Tu já tem um ticket aberto! Vai lá: ${jaExiste}`);
+    if (jaExiste) return msg.reply(`Tu ja tem um ticket aberto! Vai la: ${jaExiste}`);
     const canal = await msg.guild.channels.create({
       name: nome,
       type: 0,
@@ -77,15 +104,14 @@ client.on('messageCreate', msg => {
         { id: msg.author.id, allow: ['ViewChannel', 'SendMessages'] },
       ],
     });
-    canal.send(`🎫 Ticket aberto por ${msg.author}!\nFala aqui o que tu precisa!\nPra fechar, digita \`!fechar\``);
-    msg.reply(`Seu ticket foi criado! Vai lá: ${canal}`);
+    canal.send(`Ticket aberto por ${msg.author}! Fala aqui o que tu precisa! Pra fechar, digita !fechar`);
+    msg.reply(`Seu ticket foi criado! Vai la: ${canal}`);
   }
   if (msg.content === '!fechar') {
-    if (!msg.channel.name.startsWith('ticket-')) return msg.reply('Isso aqui não é um ticket!');
+    if (!msg.channel.name.startsWith('ticket-')) return msg.reply('Isso aqui nao e um ticket!');
     msg.channel.send('Fechando ticket em 3 segundos...').then(() => {
       setTimeout(() => msg.channel.delete().catch(() => {}), 3000);
     });
-  }
   }
 });
 

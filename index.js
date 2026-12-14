@@ -227,7 +227,7 @@ client.on('messageCreate', async msg => {
     msg.reply(`💔 ${msg.author} se divorciou! Fim do casamento...`);
   }
   if (msg.content.startsWith('!apostar')) {
-    const valor = parseInt(msg.content.split(' ')[1]);
+    const va}lor = parseInt(msg.content.split(' ')[1]);
     if (!valor || valor <= 0) return msg.reply('Quanto tu quer apostar? Ex: !apostar 100');
     if (valor > getSonhos(msg.author.id)) return msg.reply(`Tu nao tem tudo isso! Tu tem ${getSonhos(msg.author.id)} sonhos!`);
     const ganhou = Math.random() < 0.5;
@@ -236,7 +236,7 @@ client.on('messageCreate', async msg => {
       msg.reply(`🎉 GANHOU! +${valor} sonhos! Agora tu tem ${getSonhos(msg.author.id)} sonhos!`);
     } else {
       sonhos.set(msg.author.id, getSonhos(msg.author.id) - valor);
-      msg.reply(`😭 PERDEU! -${valor} sonhos! Agora tu tem ${getSonhos(msg.author.id)} sonhos!`);  // 2 - SORTEIO
+      msg.reply(`😭 PERDEU! } -${valor} sonhos! Agora tu tem ${getSonhos(msg.author.id)} sonhos!`);  // 2 - SORTEIO
   if (msg.content === '!sorteio') {
     const membros = [...msg.guild.members.cache.values()].filter(m => !m.user.bot);
     const ganhador = membros[Math.floor(Math.random() * membros.length)];

@@ -1,19 +1,31 @@
 const { Client, GatewayIntentBits } = require('discord.js');
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
+
+const rank = new Map();
 
 client.once('ready', () => {
   console.log(`Bot online como ${client.user.tag}`);
 });
 
+// BOAS-VINDAS AUTOMATICA
+client.on('guildMemberAdd', member => {
+  const canal = member.guild.channels.cache.find(c => c.name === 'geral' || c.name === 'boas-vindas' || c.name === 'chat-geral');
+  if (canal) canal.send(`👋 Bem-vindo(a) ${member}! Leia as regras com !regras e divirta-se! 🔥`);
+});
+
 client.on('messageCreate', async msg => {
   if (msg.author.bot) return;
 
+  // RANK - conta mensagens
+  const pontos = (rank.get(msg.author.id) || 0) + 1;
+  rank.set(msg.author.id, pontos);
+
   if (msg.content === 'oi') msg.reply('Opa, to online!');
   if (msg.content === '!regras') msg.reply('1- Respeita todo mundo\n2- Sem spam\n3- Sem xingar');
-  if (msg.content === '!ajuda') msg.reply('Comandos: !regras !ajuda !piada !ping !loja !avatar !server !saldo !daily !dado !moeda !8ball !abraço !tapa !beijo !ship !limpar !falar !anuncio !ticket !fechar !roleta !duelo !perfil !meme !cantada !sorte !ban !kick !mute');
+  if (msg.content === '!ajuda') msg.reply('Comandos: !regras !ajuda !piada !ping !loja !avatar !server !saldo !daily !dado !moeda !8ball !abraço !tapa !beijo !ship !limpar !falar !anuncio !ticket !fechar !roleta !duelo !perfil !meme !cantada !sorte !ban !kick !mute !rank !comprar !welcome');
   if (msg.content === '!piada') msg.reply('Por que o esqueleto nao brigou? Porque ele nao tinha coragem!');
   if (msg.content === '!ping') msg.reply('To online e rapido! Pong!');
-  if (msg.content === '!loja') msg.reply('LOJA:\n1- VIP - 1000 moedas\n2- Cargo Colorido - 500 moedas\n3- Emoji Exclusivo - 200 moedas');
+  if (msg.content === '!loja') msg.reply('LOJA:\n1- VIP - 1000 moedas\n2- Cargo Colorido - 500 moedas\n3- Emoji Exclusivo - 200 moedas\n\nUse: !comprar vip');
   if (msg.content === '!avatar') {
     const user = msg.mentions.users.first() || msg.author;
     msg.reply(user.displayAvatarURL({ size: 512 }));
@@ -91,8 +103,6 @@ client.on('messageCreate', async msg => {
     if (!msg.channel.name.startsWith('ticket-')) return msg.reply('Isso aqui nao e um ticket!');
     msg.channel.send('Fechando em 3 seg...').then(() => setTimeout(() => msg.channel.delete().catch(() => {}), 3000));
   }
-
-  // NOVOS - PACOTE TUDO
   if (msg.content === '!roleta') {
     const ganhou = Math.random() < 0.5;
     msg.reply(ganhou ? '🎰 JACKPOT! Voce ganhou 500 moedas!' : '🎰 Perdeu tudo! Tenta de novo!');
@@ -104,7 +114,7 @@ client.on('messageCreate', async msg => {
     msg.reply(ganhou ? `⚔️ ${msg.author} VENCEU o duelo contra ${user}!` : `⚔️ ${user} VENCEU o duelo contra ${msg.author}!`);
   }
   if (msg.content === '!perfil') {
-    msg.reply(`👤 **Perfil de ${msg.author.username}**\n💰 Moedas: 100\n🏆 Nivel: 1\n🎫 Tickets: 0`);
+    msg.reply(`👤 **Perfil de ${msg.author.username}**\n💰 Moedas: 100\n🏆 Nivel: 1\n💬 Mensagens: ${pontos}`);
   }
   if (msg.content === '!meme') {
     const memes = ['Eu tentando entender matematica: 🤯', 'Quando a mae fala "arruma o quarto" e eu ja arrumei: 😤', 'Eu com 2% de bateria vendo video: 😎', 'Quando o professor fala "isso vai cair na prova": 😱'];
@@ -138,6 +148,21 @@ client.on('messageCreate', async msg => {
     if (!user) return msg.reply('Marca quem mutar! Ex: !mute @pessoa');
     await user.timeout(60000).catch(() => {});
     msg.reply(`${user.user.username} foi mutado por 1 minuto! 🤫`);
+  }
+
+  // LENDARIO
+  if (msg.content === '!rank') {
+    msg.reply(`🏆 **SEU RANK**\n${msg.author.username}, voce ja mandou **${pontos}** mensagens! Continua falando pra subir!`);
+  }
+  if (msg.content === '!welcome') {
+    msg.reply(`👋 Bem-vindo(a) ${msg.author}! Leia as regras com !regras e divirta-se! 🔥`);
+  }
+  if (msg.content.startsWith('!comprar')) {
+    const item = msg.content.replace('!comprar', '').trim().toLowerCase();
+    if (item === 'vip') msg.reply(`✅ ${msg.author} comprou **VIP**! Agora tu e VIP! 👑`);
+    else if (item === 'cargo') msg.reply(`✅ ${msg.author} comprou **Cargo Colorido**! 🎨`);
+    else if (item === 'emoji') msg.reply(`✅ ${msg.author} comprou **Emoji Exclusivo**! 😎`);
+    else msg.reply('O que tu quer comprar? Ex: !comprar vip / !comprar cargo / !comprar emoji\nVê a loja com !loja');
   }
 });
 

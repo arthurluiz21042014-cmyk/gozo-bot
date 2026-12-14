@@ -6,14 +6,14 @@ const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que 
 const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!','Seu pai e padeiro? Porque tu e um sonho!'];
 const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
 
-// ===== PAINEL COLOMBIA - X1 / 2x2 / 3x3 / 4x4 =====
+// ===== PAINEL X1 - Apostas ART =====
 const VALORES = ['100,00','50,00','20,00','10,00','5,00','3,00','2,00','1,00','0,50'];
 
 function criarPainel(tipo, valor) {
   let is1x1 = tipo.startsWith('1x1');
   let desc = '';
   if (is1x1) {
-    desc = 'Gel Normal:\nNenhum jogador na fila\nGel Inf:\nNenhum jogador na fila';
+    desc = 'Gelo Normal:\nNenhum jogador na fila\nGelo Infinito:\nNenhum jogador na fila';
   } else {
     desc = 'Jogadores:\nNenhum jogador na fila';
   }
@@ -21,7 +21,7 @@ function criarPainel(tipo, valor) {
     .setTitle(tipo + ' | R$ ' + valor)
     .setDescription(desc)
     .setColor(0xFFCC00)
-    .setFooter({ text: 'Colombia APP' })
+    .setFooter({ text: 'Apostas ART' })
     .setTimestamp();
   let row;
   if (is1x1) {
@@ -42,13 +42,17 @@ async function mandarPainel(channel, tipo) {
   for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); }
 }
 
-// ===== BOTOES =====
+// ===== BOTOES + TICKET X1 =====
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
-  if (i.customId.startsWith('gel_normal')) return i.reply({ content: 'Voce entrou na fila Gelo Normal! Aguarde o adversario!', ephemeral: true });
-  if (i.customId.startsWith('gel_inf')) return i.reply({ content: 'Voce entrou na fila Gelo Infinito! Aguarde o adversario!', ephemeral: true });
-  if (i.customId.startsWith('entrar')) return i.reply({ content: 'Voce entrou na fila! Aguarde completar o time!', ephemeral: true });
-  if (i.customId.startsWith('sair')) return i.reply({ content: 'Voce saiu da fila!', ephemeral: true });
+  let embed = i.message.embeds[0];
+  let novaDesc = embed.description + '\n' + i.user.username + ' entrou!';
+  let novoEmbed = EmbedBuilder.from(embed).setDescription(novaDesc);
+  await i.message.edit({ embeds: [novoEmbed], components: i.message.components }).catch(() => {});
+  if (i.customId.startsWith('gel_normal')) return i.reply({ content: 'TICKET X1 - Gelo Normal\nJogador: ' + i.user.username + '\nAguardando adversario... Boa sorte!' });
+  if (i.customId.startsWith('gel_inf')) return i.reply({ content: 'TICKET X1 - Gelo Infinito\nJogador: ' + i.user.username + '\nAguardando adversario... Boa sorte!' });
+  if (i.customId.startsWith('entrar')) return i.reply({ content: 'TICKET X1\nJogador: ' + i.user.username + ' entrou na fila!' });
+  if (i.customId.startsWith('sair')) return i.reply({ content: i.user.username + ' saiu da fila!' });
 });
 
 // ===== COMANDOS =====
@@ -63,7 +67,6 @@ client.on('messageCreate', async (msg) => {
   if (afks[id]) { afks[id] = null; msg.reply('Voce voltou do AFK!'); }
   if (msg.mentions.users.size > 0) { msg.mentions.users.forEach(u => { if (afks[u.id]) msg.reply(u.username + ' esta AFK: ' + afks[u.id]); }); }
 
-  // BASICOS
   if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo');
   if (cmd === '!ping') return msg.reply('Pong! ' + client.ws.ping + 'ms');
   if (cmd === '!avatar') return msg.channel.send(user.displayAvatarURL({ size: 512 }));
@@ -89,7 +92,6 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!rep') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguem!'); if (!reps[u.id]) reps[u.id] = 0; reps[u.id]++; return msg.channel.send(u.username + ' ganhou +1 rep! Total: ' + reps[u.id]); }
   if (cmd === '!afk') { afks[id] = texto || 'AFK'; return msg.reply('Voce esta AFK: ' + afks[id]); }
 
-  // ECONOMIA
   if (cmd === '!saldo') return msg.reply('Seu saldo: ' + saldos[id] + ' moedas');
   if (cmd === '!daily') { saldos[id] += 100; return msg.reply('Daily! Voce ganhou 100 moedas! Saldo: ' + saldos[id]); }
   if (cmd === '!loja') return msg.channel.send('LOJA:\n1- VIP - 1000 moedas\n2- Cargo Colorido - 500 moedas\nUse !comprar <item>');
@@ -100,7 +102,6 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!rank') return msg.channel.send('Rank de ' + msg.author.username + ' - Level: ' + levels[id]);
   if (cmd === '!level') return msg.channel.send(msg.author.username + ' esta no level ' + levels[id]);
 
-  // ADM
   if (cmd === '!limpar') { let q = parseInt(args[1]) || 10; msg.channel.bulkDelete(q).catch(() => msg.reply('Nao consegui limpar!')); return; }
   if (cmd === '!fala') return msg.channel.send(texto);
   if (cmd === '!anuncio') return msg.channel.send('@everyone ANUNCIO: ' + texto);
@@ -116,7 +117,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!sugestao') return msg.channel.send('Sugestao de ' + msg.author.username + ': ' + texto);
   if (cmd === '!report') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguem! !report @pessoa motivo'); return msg.reply('Denuncia de ' + u.username + ' enviada para os ADMs!'); }
 
-  // ===== X1 / PAINEL COLOMBIA =====
+  // ===== X1 / PAINEL =====
   if (cmd === '!x1') return msg.channel.send(criarPainel('1x1 Emulador', '5,00'));
   if (cmd === '!x1mobile') return msg.channel.send(criarPainel('1x1 Mobile', '5,00'));
   if (cmd === '!x1mobilador') return msg.channel.send(criarPainel('1x1 Mobilador', '5,00'));
@@ -134,7 +135,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto');
     await mandarPainel(msg.channel, '3x3 Misto');
     await mandarPainel(msg.channel, '4x4 Misto');
-    return msg.channel.send('PRONTO! Todos os paineis criados igual Colombia!');
+    return msg.channel.send('PRONTO! Todos os paineis criados - Apostas ART!');
   }
   if (cmd === '!ajuda') return msg.channel.send('Comandos: !regras !ping !avatar !userinfo !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report !x1 !x1mobile !x1mobilador !painel !setupall');
 });

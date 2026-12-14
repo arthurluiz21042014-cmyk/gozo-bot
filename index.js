@@ -19,8 +19,28 @@ client.on('guildMemberAdd', member => {
 
 client.on('messageCreate', async msg => {
   if (msg.author.bot) return;
+    // 5 - ANTI-LINK
+  if ((msg.content.includes('http://') || msg.content.includes('https://') || msg.content.includes('discord.gg/')) && !msg.member.permissions.has('ManageMessages')) {
+    await msg.delete().catch(() => {});
+    return msg.channel.send(`🚫 ${msg.author}, link não permitido aqui!`).then(m => setTimeout(() => m.delete().catch(() => {}), 5000));
+  }
+
+  // 4 - AFK
+  if (msg.mentions.users.size > 0) {
+    msg.mentions.users.forEach(u => {
+      if (afks.has(u.id) && u.id !== msg.author.id) {
+        msg.reply(`😴 ${u.username} tá AFK: **${afks.get(u.id)}**`);
+      }
+    });
+  }
+  if (afks.has(msg.author.id) && !msg.content.startsWith('!afk')) {
+    afks.delete(msg.author.id);
+    msg.reply('👋 Voltou! Tirei teu AFK!');
+  }
+  const pontos = (rank.get(msg.author.id) || 0) + 1;
   const pontos = (rank.get(msg.author.id) || 0) + 1;
   rank.set(msg.author.id, pontos);
+
 
   if (msg.content === 'oi') msg.reply('Opa, to online!');
   if (msg.content === '!regras') msg.reply('1- Respeita todo mundo\n2- Sem spam\n3- Sem xingar');
@@ -217,9 +237,30 @@ client.on('messageCreate', async msg => {
       msg.reply(`🎉 GANHOU! +${valor} sonhos! Agora tu tem ${getSonhos(msg.author.id)} sonhos!`);
     } else {
       sonhos.set(msg.author.id, getSonhos(msg.author.id) - valor);
-      msg.reply(`😭 PERDEU! -${valor} sonhos! Agora tu tem ${getSonhos(msg.author.id)} sonhos!`);
-    }
+      msg.reply(`😭 PERDEU! -${valor} sonhos! Agora tu tem ${getSonhos(msg.author.id)} sonhos!`);  // 2 - SORTEIO
+  if (msg.content === '!sorteio') {
+    const membros = [...msg.guild.members.cache.values()].filter(m => !m.user.bot);
+    const ganhador = membros[Math.floor(Math.random() * membros.length)];
+    msg.reply(`🎉 **SORTEIO!** O ganhador e: ${ganhador}! Parabens! 🥳`);
   }
+
+  // 3 - ENQUETE
+  if (msg.content.startsWith('!enquete')) {
+    const pergunta = msg.content.replace('!enquete', '').trim();
+    if (!pergunta) return msg.reply('Escreve a pergunta! Ex: !enquete Pizza ou Hamburguer?');
+    const m = await msg.channel.send(`📊 **ENQUETE**\n\n${pergunta}\n\n✅ = Sim / ❌ = Nao`);
+    await m.react('✅');
+    await m.react('❌');
+  }
+
+  // 4 - COMANDO AFK
+  if (msg.content.startsWith('!afk')) {
+    const motivo = msg.content.replace('!afk', '').trim() || 'Sem motivo';
+    afks.set(msg.author.id, motivo);
+    msg.reply(`😴 ${msg.author.username} ficou AFK: **${motivo}**`);
+  }
+    
+  
 });
 
 client.login(process.env.TOKEN);

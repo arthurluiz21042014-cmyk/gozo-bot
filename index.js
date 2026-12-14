@@ -38,7 +38,6 @@ client.on('messageCreate', async msg => {
     msg.reply('👋 Voltou! Tirei teu AFK!');
   }
   const pontos = (rank.get(msg.author.id) || 0) + 1;
-  const pontos = (rank.get(msg.author.id) || 0) + 1;
   rank.set(msg.author.id, pontos);
 
 

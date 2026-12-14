@@ -1,13 +1,13 @@
 const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
-let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {};
+let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let idsFF = {}; let comprovantes = {};
 let CHAVE_PIX = '21980599808';
 const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!','Por que a galinha atravessou a rua? Pra chegar do outro lado!'];
 const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!','Seu pai e padeiro? Porque tu e um sonho!'];
 const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
 
-// ===== PAINEL X1 - Apostas ART =====
+// ===== PAINEL X1 - Apostas ART - SEPARADO =====
 const VALORES = ['100,00','50,00','20,00','10,00','5,00','3,00','2,00','1,00','0,50'];
 function criarPainel(tipo, valor) {
   let is1x1 = tipo.startsWith('1x1');
@@ -30,12 +30,23 @@ function criarPainel(tipo, valor) {
 }
 async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
 
-// ===== BOTOES + TICKET + QR CODE + FECHAR =====
+// ===== BOTOES + TICKET + QR CODE + FECHAR + COMPROVANTE + DONO ON =====
 client.on('interactionCreate', async (i) => {
   if (i.isButton() && i.customId === 'fechar_ticket') {
     await i.reply({ content: 'Fechando ticket em 5 segundos...' });
     setTimeout(() => { i.channel.delete().catch(() => {}); }, 5000);
     return;
+  }
+  if (i.isButton() && i.customId === 'mandei_comprovante') {
+    let canalId = i.channel.id;
+    if (!comprovantes[canalId]) comprovantes[canalId] = [];
+    if (comprovantes[canalId].includes(i.user.username)) return i.reply({ content: 'Voce ja confirmou seu comprovante! Aguardando o outro jogador...', ephemeral: true });
+    comprovantes[canalId].push(i.user.username);
+    if (comprovantes[canalId].length < 2) {
+      return i.reply({ content: '✅ ' + i.user.username + ' mandou o comprovante! (1/2)\nManda o print do comprovante aqui no chat e aguarda o outro jogador!' });
+    }
+    delete comprovantes[canalId];
+    return i.reply({ content: '✅✅ OS 2 MANDARAM O COMPROVANTE!\n\nPODEM COMEÇAR O X1!\nMandem o ID do Free Fire com !id SEU-ID\nBoa sorte! 🔥' });
   }
   if (!i.isButton()) return;
   let partes = i.customId.split('_');
@@ -53,18 +64,26 @@ client.on('interactionCreate', async (i) => {
   let jogador1 = fila[tipoFila][0];
   let jogador2 = fila[tipoFila][1];
   fila[tipoFila] = [];
+  // ===== VER SE O DONO ESTA ON ANTES DO PAGAMENTO =====
+  let dono = null;
+  try { dono = await i.guild.members.fetch(i.guild.ownerId); } catch (e) { dono = null; }
+  let statusDono = dono ? (dono.presence ? dono.presence.status : 'offline') : 'offline';
+  let donoOn = statusDono !== 'offline';
+  let avisoDono = donoOn ? '✅ DONO ESTA ON! Pode pagar tranquilo!' : '⚠️ DONO ESTA OFF! NAO PAGA AINDA! Espera o dono entrar para confirmar o pagamento!';
   let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(CHAVE_PIX);
-  let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + '\nSEM TELA! Nao vai ter com tela!\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\nMandem o comprovante aqui!';
+  let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + '\nSEM TELA! Nao vai ter com tela!\n\n' + avisoDono + '\nDono: ' + (dono ? dono.user.username : 'Dono') + ' - Status: ' + statusDono + '\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\n1- Ve se o dono ta ON\n2- Paguem o PIX pelo QR CODE\n3- Mandem o PRINT do comprovante aqui\n4- Cliquem no botao Mandei Comprovante\n5- Quando os 2 clicarem, o jogo e liberado!\n\nAGORA MANDEM SEU ID DO FREE FIRE:\nDigitem !id SEU-ID aqui no ticket!\nExemplo: !id 123456789\nServidor: Brasil';
   let canal = await i.guild.channels.create({ name: 'ticket-x1-' + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
   if (canal) {
-    let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO!').setDescription(textoTicket).setImage(qrUrl).setColor(0x00FF00).setFooter({ text: 'Apostas ART' });
-    let rowFechar = new ActionRowBuilder().addComponents(
+    let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO!').setDescription(textoTicket).setImage(qrUrl).setColor(donoOn ? 0x00FF00 : 0xFF0000).setFooter({ text: 'Apostas ART' });
+    let rowBotoes = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('mandei_comprovante').setLabel('Mandei Comprovante').setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
     );
-    await canal.send({ embeds: [embedQR], components: [rowFechar] }).catch(() => {});
+    await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
     await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+    await canal.send(avisoDono).catch(() => {});
   }
-  return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\nQR CODE enviado no ticket! Paguem e mandem o comprovante!' });
+  return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\n' + avisoDono + '\nQR CODE enviado no ticket!' });
 });
 
 client.on('messageCreate', async (msg) => {
@@ -113,6 +132,10 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!rank') return msg.channel.send('Rank de ' + msg.author.username + ' - Level: ' + levels[id]);
   if (cmd === '!level') return msg.channel.send(msg.author.username + ' esta no level ' + levels[id]);
 
+  if (cmd === '!id') { let meuId = args[1]; if (!meuId) return msg.reply('Usa assim: !id 123456789'); idsFF[id] = meuId; return msg.channel.send('ID SALVO! ' + msg.author.username + ' - ID Free Fire: ' + meuId + ' - Servidor: Brasil'); }
+  if (cmd === '!verid') { let u = msg.mentions.users.first() || msg.author; return msg.channel.send('ID de ' + u.username + ': ' + (idsFF[u.id] || 'Ainda nao mandou! Digita !id SEU-ID')); }
+  if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {} if (!dono2) return msg.reply('Nao achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st + (st === 'offline' ? ' - TA OFF! Espera ele entrar!' : ' - TA ON! Pode pagar!')); }
+
   if (cmd === '!limpar') { let q = parseInt(args[1]) || 10; msg.channel.bulkDelete(q).catch(() => msg.reply('Nao consegui limpar!')); return; }
   if (cmd === '!fala') return msg.channel.send(texto);
   if (cmd === '!anuncio') return msg.channel.send('@everyone ANUNCIO: ' + texto);
@@ -128,10 +151,23 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!sugestao') return msg.channel.send('Sugestao de ' + msg.author.username + ': ' + texto);
   if (cmd === '!report') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguem! !report @pessoa motivo'); return msg.reply('Denuncia de ' + u.username + ' enviada para os ADMs!'); }
 
-  if (cmd === '!x1') return msg.channel.send(criarPainel('1x1 Emulador', '5,00'));
-  if (cmd === '!x1mobile') return msg.channel.send(criarPainel('1x1 Mobile', '5,00'));
-  if (cmd === '!x1mobilador') return msg.channel.send(criarPainel('1x1 Mobilador', '5,00'));
-  if (cmd === '!painel') { let tipo = texto || '1x1 Emulador'; await mandarPainel(msg.channel, tipo); return msg.reply('Painel ' + tipo + ' criado! 9 valores!'); }
+  // ===== COMANDOS SEPARADOS =====
+  if (cmd === '!x1') { await mandarPainel(msg.channel, '1x1 Emulador'); return msg.channel.send('PRONTO! So painel 1x1 Emulador!'); }
+  if (cmd === '!x1mobile') { await mandarPainel(msg.channel, '1x1 Mobile'); return msg.channel.send('PRONTO! So painel 1x1 Mobile!'); }
+  if (cmd === '!x1mobilador') { await mandarPainel(msg.channel, '1x1 Mobilador'); return msg.channel.send('PRONTO! So painel 1x1 Mobilador!'); }
+  if (cmd === '!2x2') { await mandarPainel(msg.channel, '2x2 Emulador'); return msg.channel.send('PRONTO! So painel 2x2 Emulador!'); }
+  if (cmd === '!2x2mobile') { await mandarPainel(msg.channel, '2x2 Mobile'); return msg.channel.send('PRONTO! So painel 2x2 Mobile!'); }
+  if (cmd === '!2x2mobilador') { await mandarPainel(msg.channel, '2x2 Mobilador'); return msg.channel.send('PRONTO! So painel 2x2 Mobilador!'); }
+  if (cmd === '!2x2misto') { await mandarPainel(msg.channel, '2x2 Misto'); return msg.channel.send('PRONTO! So painel 2x2 Misto!'); }
+  if (cmd === '!3x3') { await mandarPainel(msg.channel, '3x3 Emulador'); return msg.channel.send('PRONTO! So painel 3x3 Emulador!'); }
+  if (cmd === '!3x3mobile') { await mandarPainel(msg.channel, '3x3 Mobile'); return msg.channel.send('PRONTO! So painel 3x3 Mobile!'); }
+  if (cmd === '!3x3mobilador') { await mandarPainel(msg.channel, '3x3 Mobilador'); return msg.channel.send('PRONTO! So painel 3x3 Mobilador!'); }
+  if (cmd === '!3x3misto') { await mandarPainel(msg.channel, '3x3 Misto'); return msg.channel.send('PRONTO! So painel 3x3 Misto!'); }
+  if (cmd === '!4x4') { await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! So painel 4x4 Emulador!'); }
+  if (cmd === '!4x4mobile') { await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! So painel 4x4 Mobile!'); }
+  if (cmd === '!4x4mobilador') { await mandarPainel(msg.channel, '4x4 Mobilador'); return msg.channel.send('PRONTO! So painel 4x4 Mobilador!'); }
+  if (cmd === '!4x4misto') { await mandarPainel(msg.channel, '4x4 Misto'); return msg.channel.send('PRONTO! So painel 4x4 Misto!'); }
+  if (cmd === '!painel') { let tipo = texto || '1x1 Emulador'; await mandarPainel(msg.channel, tipo); return msg.reply('Painel ' + tipo + ' criado! So esse!'); }
   if (cmd === '!painelemulador') { await mandarPainel(msg.channel, '1x1 Emulador'); await mandarPainel(msg.channel, '2x2 Emulador'); await mandarPainel(msg.channel, '3x3 Emulador'); await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Paineis Emulador criados - Apostas ART!'); }
   if (cmd === '!painelmobile') { await mandarPainel(msg.channel, '1x1 Mobile'); await mandarPainel(msg.channel, '2x2 Mobile'); await mandarPainel(msg.channel, '3x3 Mobile'); await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! Paineis Mobile criados - Apostas ART!'); }
   if (cmd === '!painelmobilador') { await mandarPainel(msg.channel, '1x1 Mobilador'); await mandarPainel(msg.channel, '2x2 Mobilador'); await mandarPainel(msg.channel, '3x3 Mobilador'); await mandarPainel(msg.channel, '4x4 Mobilador'); return msg.channel.send('PRONTO! Paineis Mobilador criados - Apostas ART!'); }
@@ -144,7 +180,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os paineis criados - Apostas ART!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('Comandos: !regras !ping !avatar !userinfo !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report !x1 !x1mobile !x1mobilador !painel !painelemulador !painelmobile !painelmobilador !painelmisto !setupall');
+  if (cmd === '!ajuda') return msg.channel.send('Comandos: !dono = ve se o dono ta ON\n!x1 !x1mobile !x1mobilador !2x2 !2x2mobile !2x2mobilador !2x2misto !3x3 !3x3mobile !3x3mobilador !3x3misto !4x4 !4x4mobile !4x4mobilador !4x4misto\n!painel <nome> = so aquele painel\n!setupall = TUDO junto');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });

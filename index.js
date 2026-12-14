@@ -2,8 +2,8 @@ const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
 let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let idsFF = {}; let comprovantes = {};
-let CHAVE_PIX = '21980599808';
-let NOME_PIX = 'Arthur Luiz dos Anjos Silva';
+let CHAVE_PIX = '+5521980599808';
+let NOME_PIX = 'Arthur Luiz dos Anjos';
 let CIDADE_PIX = 'RIO DE JANEIRO';
 
 function crc16(str) {
@@ -19,6 +19,8 @@ function crc16(str) {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 function gerarPix(chave, nome, cidade, valor, txid) {
+  nome = nome.slice(0, 25);
+  cidade = cidade.slice(0, 15);
   let gui = '0014BR.GOV.BCB.PIX' + '01' + String(chave.length).padStart(2, '0') + chave;
   let campo26 = '26' + String(gui.length).padStart(2, '0') + gui;
   let valorStr = valor.replace(',', '.');

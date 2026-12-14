@@ -1,7 +1,8 @@
 const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
 
-let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null;
+let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {};
+let CHAVE_PIX = '21980599808';
 const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!','Por que a galinha atravessou a rua? Pra chegar do outro lado!'];
 const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!','Seu pai e padeiro? Porque tu e um sonho!'];
 const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
@@ -29,17 +30,29 @@ function criarPainel(tipo, valor) {
 }
 async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
 
-// ===== BOTOES + TICKET =====
+// ===== BOTOES + TICKET + QR CODE =====
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
-  let embed = i.message.embeds[0];
-  let novaDesc = embed.description + '\n' + i.user.username + ' entrou!';
-  let novoEmbed = EmbedBuilder.from(embed).setDescription(novaDesc);
-  await i.message.edit({ embeds: [novoEmbed], components: i.message.components }).catch(() => {});
-  if (i.customId.startsWith('gel_normal')) return i.reply({ content: 'TICKET X1 - Gelo Normal\nJogador: ' + i.user.username + '\nAguardando adversario... Boa sorte!' });
-  if (i.customId.startsWith('gel_inf')) return i.reply({ content: 'TICKET X1 - Gelo Infinito\nJogador: ' + i.user.username + '\nAguardando adversario... Boa sorte!' });
-  if (i.customId.startsWith('entrar')) return i.reply({ content: 'TICKET X1\nJogador: ' + i.user.username + ' entrou na fila!' });
-  if (i.customId.startsWith('sair')) return i.reply({ content: i.user.username + ' saiu da fila!' });
+  let partes = i.customId.split('_');
+  let valor = partes[partes.length - 1];
+  let tipoFila = i.customId.replace('gel_normal_', '').replace('gel_inf_', '').replace('entrar_', '').replace('sair_', '');
+  if (!fila[tipoFila]) fila[tipoFila] = [];
+  if (i.customId.startsWith('sair')) {
+    fila[tipoFila] = fila[tipoFila].filter(u => u !== i.user.username);
+    return i.reply({ content: i.user.username + ' saiu da fila!' });
+  }
+  if (!fila[tipoFila].includes(i.user.username)) fila[tipoFila].push(i.user.username);
+  if (fila[tipoFila].length < 2) {
+    return i.reply({ content: 'TICKET X1\nJogador: ' + i.user.username + ' entrou!\nAguardando adversario... (1/2)' });
+  }
+  let jogador1 = fila[tipoFila][0];
+  let jogador2 = fila[tipoFila][1];
+  fila[tipoFila] = [];
+  let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(CHAVE_PIX);
+  let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + '\nSEM TELA! Nao vai ter com tela!\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\nMandem o comprovante aqui!';
+  let canal = await i.guild.channels.create({ name: 'ticket-x1-' + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
+  if (canal) { await canal.send({ content: textoTicket, files: [qrUrl] }).catch(() => {}); }
+  return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\nQR CODE enviado no ticket! Paguem e mandem o comprovante!' });
 });
 
 client.on('messageCreate', async (msg) => {
@@ -103,55 +116,20 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!sugestao') return msg.channel.send('Sugestao de ' + msg.author.username + ': ' + texto);
   if (cmd === '!report') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguem! !report @pessoa motivo'); return msg.reply('Denuncia de ' + u.username + ' enviada para os ADMs!'); }
 
-  // ===== X1 / PAINEL - EMULADOR / MOBILE / MOBILADOR =====
   if (cmd === '!x1') return msg.channel.send(criarPainel('1x1 Emulador', '5,00'));
   if (cmd === '!x1mobile') return msg.channel.send(criarPainel('1x1 Mobile', '5,00'));
   if (cmd === '!x1mobilador') return msg.channel.send(criarPainel('1x1 Mobilador', '5,00'));
   if (cmd === '!painel') { let tipo = texto || '1x1 Emulador'; await mandarPainel(msg.channel, tipo); return msg.reply('Painel ' + tipo + ' criado! 9 valores!'); }
-  if (cmd === '!painelemulador') {
-    await mandarPainel(msg.channel, '1x1 Emulador');
-    await mandarPainel(msg.channel, '2x2 Emulador');
-    await mandarPainel(msg.channel, '3x3 Emulador');
-    await mandarPainel(msg.channel, '4x4 Emulador');
-    return msg.channel.send('PRONTO! Paineis Emulador criados - Apostas ART!');
-  }
-  if (cmd === '!painelmobile') {
-    await mandarPainel(msg.channel, '1x1 Mobile');
-    await mandarPainel(msg.channel, '2x2 Mobile');
-    await mandarPainel(msg.channel, '3x3 Mobile');
-    await mandarPainel(msg.channel, '4x4 Mobile');
-    return msg.channel.send('PRONTO! Paineis Mobile criados - Apostas ART!');
-  }
-  if (cmd === '!painelmobilador') {
-    await mandarPainel(msg.channel, '1x1 Mobilador');
-    await mandarPainel(msg.channel, '2x2 Mobilador');
-    await mandarPainel(msg.channel, '3x3 Mobilador');
-    await mandarPainel(msg.channel, '4x4 Mobilador');
-    return msg.channel.send('PRONTO! Paineis Mobilador criados - Apostas ART!');
-  }
-  if (cmd === '!painelmisto') {
-    await mandarPainel(msg.channel, '2x2 Misto');
-    await mandarPainel(msg.channel, '3x3 Misto');
-    await mandarPainel(msg.channel, '4x4 Misto');
-    return msg.channel.send('PRONTO! Paineis Misto criados - Apostas ART!');
-  }
+  if (cmd === '!painelemulador') { await mandarPainel(msg.channel, '1x1 Emulador'); await mandarPainel(msg.channel, '2x2 Emulador'); await mandarPainel(msg.channel, '3x3 Emulador'); await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Paineis Emulador criados - Apostas ART!'); }
+  if (cmd === '!painelmobile') { await mandarPainel(msg.channel, '1x1 Mobile'); await mandarPainel(msg.channel, '2x2 Mobile'); await mandarPainel(msg.channel, '3x3 Mobile'); await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! Paineis Mobile criados - Apostas ART!'); }
+  if (cmd === '!painelmobilador') { await mandarPainel(msg.channel, '1x1 Mobilador'); await mandarPainel(msg.channel, '2x2 Mobilador'); await mandarPainel(msg.channel, '3x3 Mobilador'); await mandarPainel(msg.channel, '4x4 Mobilador'); return msg.channel.send('PRONTO! Paineis Mobilador criados - Apostas ART!'); }
+  if (cmd === '!painelmisto') { await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto'); return msg.channel.send('PRONTO! Paineis Misto criados - Apostas ART!'); }
   if (cmd === '!setupall') {
     await msg.channel.send('Criando todos os paineis... vai demorar um pouco!');
-    await mandarPainel(msg.channel, '1x1 Emulador');
-    await mandarPainel(msg.channel, '2x2 Emulador');
-    await mandarPainel(msg.channel, '3x3 Emulador');
-    await mandarPainel(msg.channel, '4x4 Emulador');
-    await mandarPainel(msg.channel, '1x1 Mobile');
-    await mandarPainel(msg.channel, '2x2 Mobile');
-    await mandarPainel(msg.channel, '3x3 Mobile');
-    await mandarPainel(msg.channel, '4x4 Mobile');
-    await mandarPainel(msg.channel, '1x1 Mobilador');
-    await mandarPainel(msg.channel, '2x2 Mobilador');
-    await mandarPainel(msg.channel, '3x3 Mobilador');
-    await mandarPainel(msg.channel, '4x4 Mobilador');
-    await mandarPainel(msg.channel, '2x2 Misto');
-    await mandarPainel(msg.channel, '3x3 Misto');
-    await mandarPainel(msg.channel, '4x4 Misto');
+    await mandarPainel(msg.channel, '1x1 Emulador'); await mandarPainel(msg.channel, '2x2 Emulador'); await mandarPainel(msg.channel, '3x3 Emulador'); await mandarPainel(msg.channel, '4x4 Emulador');
+    await mandarPainel(msg.channel, '1x1 Mobile'); await mandarPainel(msg.channel, '2x2 Mobile'); await mandarPainel(msg.channel, '3x3 Mobile'); await mandarPainel(msg.channel, '4x4 Mobile');
+    await mandarPainel(msg.channel, '1x1 Mobilador'); await mandarPainel(msg.channel, '2x2 Mobilador'); await mandarPainel(msg.channel, '3x3 Mobilador'); await mandarPainel(msg.channel, '4x4 Mobilador');
+    await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os paineis criados - Apostas ART!');
   }
   if (cmd === '!ajuda') return msg.channel.send('Comandos: !regras !ping !avatar !userinfo !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report !x1 !x1mobile !x1mobilador !painel !painelemulador !painelmobile !painelmobilador !painelmisto !setupall');

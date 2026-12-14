@@ -1,278 +1,100 @@
-const { Client, GatewayIntentBits, EmbedBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessageReactions] });
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
 
-const sonhos = new Map();
-const rank = new Map();
-const afk = new Map();
-const spam = new Map();
-let autorole = null;
+let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null;
+const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do céu? O peixe-chuva!','Por que a galinha atravessou a rua? Pra chegar do outro lado!'];
+const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu é Wi-Fi? Porque eu tô sentindo conexão!','Seu pai é padeiro? Porque tu é um sonho!'];
+const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
 
-client.once('ready', () => {
-  console.log('Bot online: ' + client.user.tag);
-});
-
-client.on('guildMemberAdd', async (member) => {
-  const canal = member.guild.channels.cache.find(c => c.name.includes('boas-vindas') || c.name.includes('geral'));
-  if (canal) canal.send('Bem-vindo(a) ' + member.user.username + ' ao servidor! Digite !ajuda');
-  if (autorole) {
-    const cargo = member.guild.roles.cache.get(autorole);
-    if (cargo) member.roles.add(cargo).catch(() => {});
-  }
+// ===== X1 =====
+function criarX1(tipo, valor, autor) {
+  const embed = new EmbedBuilder().setTitle(tipo + ' - 1x1 - R$ ' + valor).setDescription('**Jogador:** ' + autor + '\n**Valor:** R$ ' + valor + '\n**Modo:** ' + tipo + '\n\nEscolha o tipo de Gelo abaixo!').setColor(0xFF0000).setFooter({ text: 'Colombia APP - X1' }).setTimestamp();
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('gel_normal_' + tipo).setLabel('Gelo Normal').setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId('gel_inf_' + tipo).setLabel('Gelo Infinito').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('sair_' + tipo).setLabel('Sair').setStyle(ButtonStyle.Danger)
+  );
+  return { embeds: [embed], components: [row] };
+}
+client.on('interactionCreate', async (i) => {
+  if (!i.isButton()) return;
+  if (i.customId.startsWith('gel_normal')) return i.reply({ content: 'Você entrou na fila Gelo Normal!', ephemeral: true });
+  if (i.customId.startsWith('gel_inf')) return i.reply({ content: 'Você entrou na fila Gelo Infinito!', ephemeral: true });
+  if (i.customId.startsWith('sair')) return i.reply({ content: 'Você saiu da fila!', ephemeral: true });
 });
 
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
+  const args = msg.content.split(' ');
+  const cmd = args[0].toLowerCase();
+  const texto = msg.content.slice(cmd.length).trim();
+  const user = msg.mentions.users.first() || msg.author;
+  const id = msg.author.id;
+  if (!saldos[id]) saldos[id] = 0; if (!levels[id]) levels[id] = 0; levels[id] += 1;
 
-  // ANTI-LINK
-  if ((msg.content.includes('http://') || msg.content.includes('https://') || msg.content.includes('discord.gg/')) && !msg.member.permissions.has(PermissionFlagsBits.Administrator)) {
-    msg.delete().catch(() => {});
-    return msg.reply('Link nao permitido!');
-  }
-
-  // ANTI-SPAM
-  const agora = Date.now();
-  const lista = spam.get(msg.author.id) || [];
-  lista.push(agora);
-  const recentes = lista.filter(t => agora - t < 5000);
-  spam.set(msg.author.id, recentes);
-  if (recentes.length >= 5) {
-    msg.member.timeout(60000).catch(() => {});
-    spam.set(msg.author.id, []);
-    return msg.reply('Calma! Voce foi mutado por spam 1 min.');
-  }
-
-  // AFK - AVISA QUEM MARCOU
-  if (msg.mentions.users.size > 0) {
-    msg.mentions.users.forEach(u => {
-      if (afk.has(u.id)) msg.reply(u.username + ' esta AFK: ' + afk.get(u.id));
-    });
-  }
-  if (afk.has(msg.author.id)) {
-    afk.delete(msg.author.id);
-    msg.reply('Voce voltou! Tirei seu AFK.');
-  }
-
-  // RANK / XP
-  const pontos = (rank.get(msg.author.id) || 0) + 1;
-  rank.set(msg.author.id, pontos);
+  if (afks[id]) { afks[id] = null; msg.reply('Você voltou do AFK!'); }
+  if (msg.mentions.users.size > 0) { msg.mentions.users.forEach(u => { if (afks[u.id]) msg.reply(u.username + ' está AFK: ' + afks[u.id]); }); }
 
   // BASICOS
-  if (msg.content.toLowerCase() === 'oi') return msg.reply('Oi! Tudo bem? Digite !ajuda');
-  if (msg.content === '!ping') return msg.reply('Pong! To online!');
-  if (msg.content === '!ajuda') return msg.reply('**Comandos:** !regras !ping !server !avatar !userinfo !piada !dado !moeda !8ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !falar !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report');
-  if (msg.content === '!regras') return msg.reply('**REGRAS:** 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todos');
-  if (msg.content === '!server') return msg.reply('Servidor: ' + msg.guild.name + ' | Membros: ' + msg.guild.memberCount);
-  if (msg.content === '!avatar') return msg.reply(msg.author.displayAvatarURL({ size: 512 }));
-  if (msg.content.startsWith('!avatar ')) {
-    const u = msg.mentions.users.first();
-    if (u) return msg.reply(u.displayAvatarURL({ size: 512 }));
-  }
-  if (msg.content.startsWith('!userinfo')) {
-    const u = msg.mentions.users.first() || msg.author;
-    return msg.reply('Usuario: ' + u.username + ' | ID: ' + u.id + ' | Conta criada: ' + u.createdAt.toLocaleDateString());
-  }
-
-  // DIVERSAO
-  const piadas = ['Por que o pato atravessou a rua? Pra chegar do outro lado!', 'O que o zero disse pro oito? Que cinto maneiro!', 'Por que o computador foi no medico? Porque tava com virus!'];
-  if (msg.content === '!piada') return msg.reply(piadas[Math.floor(Math.random() * piadas.length)]);
-  if (msg.content === '!dado') return msg.reply('Dado: ' + (Math.floor(Math.random() * 6) + 1));
-  if (msg.content === '!moeda') return msg.reply(Math.random() > 0.5 ? 'Cara!' : 'Coroa!');
-  if (msg.content.startsWith('!8ball')) {
-    const r = ['Sim!', 'Nao!', 'Talvez...', 'Com certeza!', 'Nunca!', 'Pode ser!'];
-    return msg.reply(r[Math.floor(Math.random() * r.length)]);
-  }
-  if (msg.content === '!meme') return msg.reply('https://i.imgflip.com/1bij.jpg');
-  const cantadas = ['Voce e o Wi-Fi? Porque to sentindo a conexao!', 'Se beleza fosse tempo, voce era eternidade!'];
-  if (msg.content === '!cantada') return msg.reply(cantadas[Math.floor(Math.random() * cantadas.length)]);
-  if (msg.content === '!sorte') return msg.reply('Sua sorte hoje: ' + (Math.floor(Math.random() * 100) + 1) + '%');
-  if (msg.content === '!roleta') return msg.reply(Math.random() > 0.5 ? 'Voce sobreviveu!' : 'BOOM! Voce perdeu na roleta!');
-  if (msg.content.startsWith('!duelo')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !duelo @pessoa');
-    return msg.reply(Math.random() > 0.5 ? msg.author.username + ' venceu o duelo!' : u.username + ' venceu o duelo!');
-  }
-  if (msg.content === '!sorteio') {
-    const membros = msg.guild.members.cache.filter(m => !m.user.bot);
-    const vencedor = membros.random();
-    return msg.reply('O sorteado foi: ' + vencedor);
-  }
-  if (msg.content.startsWith('!enquete')) {
-    const texto = msg.content.replace('!enquete', '').trim();
-    if (!texto) return msg.reply('Escreva: !enquete Pizza ou Hamburguer?');
-    const m = await msg.channel.send('ENQUETE: ' + texto + '\nReaja com 1 ou 2');
-    m.react('1️⃣'); m.react('2️⃣');
-    return;
-  }
-
-  // SOCIAL
-  if (msg.content.startsWith('!abraco')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !abraco @pessoa');
-    return msg.reply(msg.author.username + ' abracou ' + u.username + '!');
-  }
-  if (msg.content.startsWith('!tapa')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !tapa @pessoa');
-    return msg.reply(msg.author.username + ' deu um tapa em ' + u.username + '!');
-  }
-  if (msg.content.startsWith('!beijo')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !beijo @pessoa');
-    return msg.reply(msg.author.username + ' beijou ' + u.username + '!');
-  }
-  if (msg.content.startsWith('!ship')) {
-    const m = msg.mentions.users;
-    if (m.size < 2) return msg.reply('Marca 2 pessoas: !ship @p1 @p2');
-    const arr = [...m.values()];
-    return msg.reply(arr[0].username + ' + ' + arr[1].username + ' = ' + (Math.floor(Math.random() * 101)) + '% de combinacao!');
-  }
-  if (msg.content.startsWith('!crush')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca seu crush: !crush @pessoa');
-    u.send(msg.author.username + ' tem um crush em voce!').catch(() => {});
-    return msg.reply('Mandei na DM do seu crush!');
-  }
-  if (msg.content.startsWith('!casar')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !casar @pessoa');
-    return msg.reply(msg.author.username + ' casou com ' + u.username + '! Parabens!');
-  }
-  if (msg.content === '!divorcio') return msg.reply('Voce se divorciou!');
-  if (msg.content.startsWith('!rep')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !rep @pessoa');
-    return msg.reply('Voce deu +1 reputacao para ' + u.username);
-  }
-  if (msg.content.startsWith('!afk')) {
-    const motivo = msg.content.replace('!afk', '').trim() || 'Sem motivo';
-    afk.set(msg.author.id, motivo);
-    return msg.reply('Voce esta AFK: ' + motivo);
-  }
+  if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo');
+  if (cmd === '!ping') return msg.reply('Pong! ' + client.ws.ping + 'ms');
+  if (cmd === '!avatar') return msg.channel.send(user.displayAvatarURL({ size: 512 }));
+  if (cmd === '!userinfo') return msg.channel.send('Usuário: ' + user.username + '\nID: ' + user.id + '\nConta criada: ' + user.createdAt);
+  if (cmd === '!piada') return msg.channel.send(piadas[Math.floor(Math.random() * piadas.length)]);
+  if (cmd === '!dado') return msg.channel.send('🎲 Caiu: ' + (Math.floor(Math.random() * 6) + 1));
+  if (cmd === '!moeda') return msg.channel.send('🪙 Caiu: ' + (Math.random() > 0.5 ? 'Cara' : 'Coroa'));
+  if (cmd === '!ball') return msg.channel.send('🎱 ' + ['Sim','Não','Talvez','Com certeza','Nunca'][Math.floor(Math.random() * 5)]);
+  if (cmd === '!meme') return msg.channel.send(memes[Math.floor(Math.random() * memes.length)]);
+  if (cmd === '!cantada') return msg.channel.send(cantadas[Math.floor(Math.random() * cantadas.length)]);
+  if (cmd === '!sorte') return msg.channel.send('🍀 Sua sorte hoje: ' + (Math.floor(Math.random() * 100)) + '%');
+  if (cmd === '!roleta') { let n = Math.floor(Math.random() * 6) + 1; return msg.channel.send(n === 1 ? '💥 BANG! Você perdeu!' : '😅 Click... você sobreviveu!'); }
+  if (cmd === '!duelo') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém! !duelo @pessoa'); return msg.channel.send('⚔️ ' + msg.author.username + ' desafiou ' + u.username + ' e ' + (Math.random() > 0.5 ? msg.author.username : u.username) + ' venceu!'); }
+  if (cmd === '!sorteio') return msg.channel.send('🎉 Sorteio: ' + (texto || 'Prêmio') + ' - Reaja para participar!');
+  if (cmd === '!enquete') return msg.channel.send('📊 ENQUETE: ' + texto + '\nReaja com 1 ou 2!');
+  if (cmd === '!abraco') { let u = msg.mentions.users.first(); return msg.channel.send('🤗 ' + msg.author.username + ' abraçou ' + (u ? u.username : 'todo mundo')); }
+  if (cmd === '!tapa') { let u = msg.mentions.users.first(); return msg.channel.send('👋 ' + msg.author.username + ' deu um tapa em ' + (u ? u.username : 'todo mundo')); }
+  if (cmd === '!beijo') { let u = msg.mentions.users.first(); return msg.channel.send('😘 ' + msg.author.username + ' beijou ' + (u ? u.username : 'todo mundo')); }
+  if (cmd === '!ship') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém!'); return msg.channel.send('💖 ' + msg.author.username + ' ❤️ ' + u.username + ' = ' + Math.floor(Math.random() * 101) + '% de amor!'); }
+  if (cmd === '!crush') { let u = msg.mentions.users.first(); return msg.channel.send('😍 ' + msg.author.username + ' tem um crush em ' + (u ? u.username : 'alguém misterioso...')); }
+  if (cmd === '!casar') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém!'); casados[id] = u.id; casados[u.id] = id; return msg.channel.send('💍 ' + msg.author.username + ' casou com ' + u.username + '! Felicidades!'); }
+  if (cmd === '!divorcio') { casados[id] = null; return msg.channel.send('💔 ' + msg.author.username + ' se divorciou!'); }
+  if (cmd === '!rep') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém!'); if (!reps[u.id]) reps[u.id] = 0; reps[u.id]++; return msg.channel.send('⭐ ' + u.username + ' ganhou +1 rep! Total: ' + reps[u.id]); }
+  if (cmd === '!afk') { afks[id] = texto || 'AFK'; return msg.reply('Você está AFK: ' + afks[id]); }
 
   // ECONOMIA
-  if (msg.content === '!saldo' || msg.content === '!sonhos') return msg.reply('Voce tem: ' + (sonhos.get(msg.author.id) || 0) + ' sonhos!');
-  if (msg.content === '!daily') {
-    const atual = (sonhos.get(msg.author.id) || 0) + 100;
-    sonhos.set(msg.author.id, atual);
-    return msg.reply('Voce ganhou 100 sonhos! Total: ' + atual);
-  }
-  if (msg.content === '!loja') return msg.reply('**LOJA:** !comprar vip - 1000 sonhos | !comprar cargo - 500 sonhos | !comprar emoji - 200 sonhos');
-  if (msg.content.startsWith('!comprar')) {
-    const item = msg.content.replace('!comprar', '').trim().toLowerCase();
-    let preco = 0;
-    if (item === 'vip') preco = 1000;
-    if (item === 'cargo') preco = 500;
-    if (item === 'emoji') preco = 200;
-    if (!preco) return msg.reply('Item invalido! Use !loja');
-    const saldo = sonhos.get(msg.author.id) || 0;
-    if (saldo < preco) return msg.reply('Voce nao tem sonhos suficientes! Saldo: ' + saldo);
-    sonhos.set(msg.author.id, saldo - preco);
-    return msg.reply('Voce comprou ' + item + '! Restou: ' + (saldo - preco));
-  }
-  if (msg.content.startsWith('!apostar')) {
-    const valor = parseInt(msg.content.split(' ')[1]);
-    if (!valor || valor <= 0) return msg.reply('Use: !apostar 100');
-    const saldo = sonhos.get(msg.author.id) || 0;
-    if (saldo < valor) return msg.reply('Voce nao tem sonhos suficientes!');
-    const ganhou = Math.random() > 0.5;
-    if (ganhou) {
-      sonhos.set(msg.author.id, saldo + valor);
-      return msg.reply('Voce GANHOU ' + valor + ' sonhos!');
-    } else {
-      sonhos.set(msg.author.id, saldo - valor);
-      return msg.reply('Voce PERDEU ' + valor + ' sonhos!');
-    }
-  }
-  if (msg.content === '!top') {
-    const lista = [...sonhos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-    if (lista.length === 0) return msg.reply('Ninguem tem sonhos ainda! Use !daily');
-    let texto = '**TOP RICOS:**\n';
-    lista.forEach((item, i) => { texto += (i + 1) + ' - <@' + item[0] + '> : ' + item[1] + ' sonhos\n'; });
-    return msg.reply(texto);
-  }
-  if (msg.content === '!perfil') return msg.reply('**PERFIL de ' + msg.author.username + '**\nSonhos: ' + (sonhos.get(msg.author.id) || 0) + '\nMensagens: ' + (rank.get(msg.author.id) || 0));
-  if (msg.content === '!rank') return msg.reply('Voce mandou ' + (rank.get(msg.author.id) || 0) + ' mensagens!');
-  if (msg.content === '!level') return msg.reply('Seu nivel: ' + Math.floor((rank.get(msg.author.id) || 0) / 50) + ' | XP: ' + (rank.get(msg.author.id) || 0));
+  if (cmd === '!saldo') return msg.reply('💰 Seu saldo: ' + saldos[id] + ' moedas');
+  if (cmd === '!daily') { saldos[id] += 100; return msg.reply('🎁 Daily! Você ganhou 100 moedas! Saldo: ' + saldos[id]); }
+  if (cmd === '!loja') return msg.channel.send('🛒 LOJA:\n1- VIP - 1000 moedas\n2- Cargo Colorido - 500 moedas\nUse !comprar <item>');
+  if (cmd === '!comprar') return msg.channel.send('✅ Você comprou: ' + texto);
+  if (cmd === '!apostar') { let v = parseInt(args[1]) || 0; if (v > saldos[id]) return msg.reply('Você não tem moedas!'); if (Math.random() > 0.5) { saldos[id] += v; return msg.reply('🎉 Você ganhou ' + v + '! Saldo: ' + saldos[id]); } else { saldos[id] -= v; return msg.reply('😭 Você perdeu ' + v + '! Saldo: ' + saldos[id]); } }
+  if (cmd === '!top') { let top = Object.entries(saldos).sort((a, b) => b[1] - a[1]).slice(0, 5).map((e, i) => (i + 1) + ' - <@' + e[0] + '> : ' + e[1]).join('\n'); return msg.channel.send('🏆 TOP:\n' + (top || 'Ninguém ainda')); }
+  if (cmd === '!perfil') return msg.channel.send('👤 Perfil de ' + user.username + '\nSaldo: ' + (saldos[user.id] || 0) + '\nLevel: ' + (levels[user.id] || 0) + '\nRep: ' + (reps[user.id] || 0));
+  if (cmd === '!rank') return msg.channel.send('📊 Rank de ' + msg.author.username + ' - Level: ' + levels[id]);
+  if (cmd === '!level') return msg.channel.send('⭐ ' + msg.author.username + ' está no level ' + levels[id]);
 
   // ADM
-  if (msg.content.startsWith('!limpar')) {
-    if (!msg.member.permissions.has(PermissionFlagsBits.ManageMessages)) return msg.reply('Sem permissao!');
-    const qtd = parseInt(msg.content.split(' ')[1]) || 5;
-    msg.channel.bulkDelete(qtd + 1).catch(() => msg.reply('Nao consegui apagar!'));
-    return;
-  }
-  if (msg.content.startsWith('!falar')) {
-    const texto = msg.content.replace('!falar', '').trim();
-    msg.delete().catch(() => {});
-    return msg.channel.send(texto);
-  }
-  if (msg.content.startsWith('!anuncio')) {
-    const texto = msg.content.replace('!anuncio', '').trim();
-    return msg.channel.send('@everyone **ANUNCIO:** ' + texto);
-  }
-  if (msg.content.startsWith('!ban')) {
-    if (!msg.member.permissions.has(PermissionFlagsBits.BanMembers)) return msg.reply('Sem permissao!');
-    const u = msg.mentions.members.first();
-    if (!u) return msg.reply('Marca alguem: !ban @pessoa');
-    u.ban().catch(() => {});
-    return msg.reply(u.user.username + ' foi banido!');
-  }
-  if (msg.content.startsWith('!kick')) {
-    if (!msg.member.permissions.has(PermissionFlagsBits.KickMembers)) return msg.reply('Sem permissao!');
-    const u = msg.mentions.members.first();
-    if (!u) return msg.reply('Marca alguem: !kick @pessoa');
-    u.kick().catch(() => {});
-    return msg.reply(u.user.username + ' foi expulso!');
-  }
-  if (msg.content.startsWith('!mute')) {
-    if (!msg.member.permissions.has(PermissionFlagsBits.ModerateMembers)) return msg.reply('Sem permissao!');
-    const u = msg.mentions.members.first();
-    if (!u) return msg.reply('Marca alguem: !mute @pessoa');
-    u.timeout(60000).catch(() => {});
-    return msg.reply(u.user.username + ' foi mutado 1 min!');
-  }
-  if (msg.content.startsWith('!darcargo')) {
-    if (!msg.member.permissions.has(PermissionFlagsBits.ManageRoles)) return msg.reply('Sem permissao!');
-    const m = msg.mentions.members.first();
-    const c = msg.mentions.roles.first();
-    if (!m || !c) return msg.reply('Use: !darcargo @pessoa @cargo');
-    m.roles.add(c).catch(() => {});
-    return msg.reply('Cargo ' + c.name + ' dado para ' + m.user.username);
-  }
-  if (msg.content.startsWith('!tirarcargo')) {
-    if (!msg.member.permissions.has(PermissionFlagsBits.ManageRoles)) return msg.reply('Sem permissao!');
-    const m = msg.mentions.members.first();
-    const c = msg.mentions.roles.first();
-    if (!m || !c) return msg.reply('Use: !tirarcargo @pessoa @cargo');
-    m.roles.remove(c).catch(() => {});
-    return msg.reply('Cargo ' + c.name + ' tirado de ' + m.user.username);
-  }
-  if (msg.content.startsWith('!autorole')) {
-    const c = msg.mentions.roles.first();
-    if (!c) return msg.reply('Marca um cargo: !autorole @cargo');
-    autorole = c.id;
-    return msg.reply('Autorole setado para: ' + c.name);
-  }
-  if (msg.content === '!ticket') {
-    const canal = await msg.guild.channels.create({ name: 'ticket-' + msg.author.username, type: ChannelType.GuildText });
-    canal.send('Ticket de ' + msg.author.username + ' | Use !fechar para fechar');
-    return msg.reply('Ticket criado: ' + canal);
-  }
-  if (msg.content === '!fechar') {
-    if (msg.channel.name.startsWith('ticket-')) return msg.channel.delete().catch(() => {});
-    return msg.reply('Use isso dentro de um ticket!');
-  }
-  if (msg.content === '!welcome') return msg.reply('Bem-vindo(a) ' + msg.author.username + ' ao servidor! Digite !ajuda');
-  if (msg.content.startsWith('!sugestao')) {
-    const texto = msg.content.replace('!sugestao', '').trim();
-    if (!texto) return msg.reply('Escreva: !sugestao minha ideia');
-    return msg.reply('Sugestao enviada: ' + texto);
-  }
-  if (msg.content.startsWith('!report')) {
-    const u = msg.mentions.users.first();
-    if (!u) return msg.reply('Marca alguem: !report @pessoa motivo');
-    return msg.reply('Denuncia de ' + u.username + ' enviada para os ADMs!');
-  }
+  if (cmd === '!limpar') { let q = parseInt(args[1]) || 10; msg.channel.bulkDelete(q).catch(() => msg.reply('Não consegui limpar!')); return; }
+  if (cmd === '!fala') return msg.channel.send(texto);
+  if (cmd === '!anuncio') return msg.channel.send('@everyone ANUNCIO: ' + texto);
+  if (cmd === '!ban') { let u = msg.mentions.members.first(); if (!u) return msg.reply('Marca alguém!'); u.ban().catch(() => {}); return msg.channel.send('🔨 ' + u.user.username + ' foi banido!'); }
+  if (cmd === '!kick') { let u = msg.mentions.members.first(); if (!u) return msg.reply('Marca alguém!'); u.kick().catch(() => {}); return msg.channel.send('👢 ' + u.user.username + ' foi expulso!'); }
+  if (cmd === '!mute') { let u = msg.mentions.members.first(); if (!u) return msg.reply('Marca alguém!'); u.timeout(60000).catch(() => {}); return msg.channel.send('🔇 ' + u.user.username + ' foi mutado por 1 min!'); }
+  if (cmd === '!darcargo') { let u = msg.mentions.members.first(); let cargo = msg.mentions.roles.first(); if (!u || !cargo) return msg.reply('Use: !darcargo @pessoa @cargo'); u.roles.add(cargo).catch(() => {}); return msg.channel.send('✅ Cargo ' + cargo.name + ' dado para ' + u.user.username); }
+  if (cmd === '!tirarcargo') { let u = msg.mentions.members.first(); let cargo = msg.mentions.roles.first(); if (!u || !cargo) return msg.reply('Use: !tirarcargo @pessoa @cargo'); u.roles.remove(cargo).catch(() => {}); return msg.channel.send('❌ Cargo removido de ' + u.user.username); }
+  if (cmd === '!autorole') { let cargo = msg.mentions.roles.first(); if (!cargo) return msg.reply('Marca um cargo!'); autoroleId = cargo.id; return msg.channel.send('✅ Autorole setado para ' + cargo.name); }
+  if (cmd === '!ticket') return msg.channel.send('🎫 Ticket de ' + msg.author.username + ' criado! Um ADM vai te atender!');
+  if (cmd === '!fechar') return msg.channel.send('🔒 Ticket fechado por ' + msg.author.username);
+  if (cmd === '!welcome') return msg.channel.send('👋 Bem-vindo ' + msg.author.username + ' ao servidor!');
+  if (cmd === '!sugestao') return msg.channel.send('💡 Sugestão de ' + msg.author.username + ': ' + texto);
+  if (cmd === '!report') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém! !report @pessoa motivo'); return msg.reply('Denúncia de ' + u.username + ' enviada para os ADMs!'); }
+
+  // X1
+  if (cmd === '!x1') return msg.channel.send(criarX1('1x1 EMULADOR', '5,00', msg.author.username));
+  if (cmd === '!x1mobile') return msg.channel.send(criarX1('1x1 MOBILE', '5,00', msg.author.username));
+  if (cmd === '!x1mobilador') return msg.channel.send(criarX1('1x1 MOBILADOR', '5,00', msg.author.username));
+  if (cmd === '!ajuda') return msg.channel.send('Comandos: !regras !ping !avatar !userinfo !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !report !x1 !x1mobile !x1mobilador');
 });
+
+client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });
 
 client.login(process.env.TOKEN);

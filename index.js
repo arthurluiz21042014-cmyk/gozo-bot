@@ -3,6 +3,34 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBit
 
 let saldos = {}; let levels = {}; let reps = {}; let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let idsFF = {}; let comprovantes = {};
 let CHAVE_PIX = '21980599808';
+let NOME_PIX = 'Arthur Luiz dos Anjos Silva';
+let CIDADE_PIX = 'RIO DE JANEIRO';
+
+function crc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
+      else crc <<= 1;
+      crc &= 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function gerarPix(chave, nome, cidade, valor, txid) {
+  let gui = '00' + '02' + 'BR' + '01' + String(chave.length).padStart(2, '0') + chave;
+  let campo26 = '26' + String(gui.length).padStart(2, '0') + gui;
+  let valorStr = valor.replace(',', '.');
+  let campo54 = '';
+  if (valorStr && parseFloat(valorStr) > 0) campo54 = '54' + String(valorStr.length).padStart(2, '0') + valorStr;
+  let campo59 = '59' + String(nome.length).padStart(2, '0') + nome;
+  let campo60 = '60' + String(cidade.length).padStart(2, '0') + cidade;
+  let campo62 = '62' + '07' + '03' + '03' + txid;
+  let semCrc = '00' + '02' + '01' + campo26 + '52040000' + '5303986' + campo54 + '5802BR' + campo59 + campo60 + campo62 + '6304';
+  return semCrc + crc16(semCrc);
+}
+
 const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!','Por que a galinha atravessou a rua? Pra chegar do outro lado!'];
 const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!','Seu pai e padeiro? Porque tu e um sonho!'];
 const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
@@ -30,7 +58,7 @@ function criarPainel(tipo, valor) {
 }
 async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
 
-// ===== BOTOES + TICKET + QR CODE + FECHAR + COMPROVANTE + DONO ON + MARCA DONO =====
+// ===== BOTOES + TICKET + QR CODE PIX DE VERDADE + FECHAR + COMPROVANTE + DONO ON + MARCA DONO =====
 client.on('interactionCreate', async (i) => {
   if (i.isButton() && i.customId === 'fechar_ticket') {
     await i.reply({ content: 'Fechando ticket em 5 segundos...' });
@@ -74,8 +102,9 @@ client.on('interactionCreate', async (i) => {
   let statusDono = dono ? (dono.presence ? dono.presence.status : 'offline') : 'offline';
   let donoOn = statusDono !== 'offline';
   let avisoDono = donoOn ? '✅ DONO ESTA ON! Pode pagar tranquilo!' : '⚠️ DONO ESTA OFF! NAO PAGA AINDA! Espera o dono entrar para confirmar o pagamento!';
-  let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(CHAVE_PIX);
-  let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + '\nSEM TELA! Nao vai ter com tela!\n\n' + avisoDono + '\nDono: ' + (dono ? dono.user.username : 'Dono') + ' - Status: ' + statusDono + '\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\n1- Ve se o dono ta ON\n2- Paguem o PIX pelo QR CODE\n3- Mandem o PRINT do comprovante aqui\n4- Cliquem no botao Mandei Comprovante\n5- Quando os 2 clicarem, o jogo e liberado!\n\nAGORA MANDEM SEU ID DO FREE FIRE:\nDigitem !id SEU-ID aqui no ticket!\nExemplo: !id 123456789\nServidor: Brasil';
+  let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, valor, 'ART' + Date.now().toString().slice(-8));
+  let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
+  let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + '\nSEM TELA! Nao vai ter com tela!\n\n' + avisoDono + '\nDono: ' + (dono ? dono.user.username : 'Dono') + ' - Status: ' + statusDono + '\n\nPAGUEM O PIX AQUI:\nNome: ' + NOME_PIX + '\nChave: ' + CHAVE_PIX + '\n\nPIX COPIA E COLA:\n' + codigoPix + '\n\n1- Escaneia o QR CODE ou copia o codigo acima\n2- Mandem o PRINT do comprovante aqui\n3- Cliquem no botao Mandei Comprovante\n4- Quando os 2 clicarem, o jogo e liberado!\n\nAGORA MANDEM SEU ID DO FREE FIRE:\nDigitem !id SEU-ID aqui no ticket!';
   let canal = await i.guild.channels.create({ name: 'ticket-x1-' + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
   if (canal) {
     let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO!').setDescription(textoTicket).setImage(qrUrl).setColor(donoOn ? 0x00FF00 : 0xFF0000).setFooter({ text: 'Apostas ART' });
@@ -84,7 +113,7 @@ client.on('interactionCreate', async (i) => {
       new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
     );
     await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
-    await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+    await canal.send('PIX COPIA E COLA:\n' + codigoPix).catch(() => {});
     await canal.send('<@' + i.guild.ownerId + '> 🔔 NOVO TICKET ABERTO! ' + jogador1 + ' VS ' + jogador2 + ' - Valor: R$ ' + valor).catch(() => {});
     await canal.send(avisoDono).catch(() => {});
   }
@@ -142,12 +171,13 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {} if (!dono2) return msg.reply('Nao achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st + (st === 'offline' ? ' - TA OFF! Espera ele entrar!' : ' - TA ON! Pode pagar!')); }
 
   if (cmd === '!testeticket') {
-    let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(CHAVE_PIX);
+    let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, '0,50', 'ART' + Date.now().toString().slice(-8));
+    let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
     let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch (e) {}
     let st = dono2 && dono2.presence ? dono2.presence.status : 'offline';
     let donoOn = st !== 'offline';
     let avisoDono = donoOn ? '✅ DONO ESTA ON! Pode pagar tranquilo!' : '⚠️ DONO ESTA OFF! NAO PAGA AINDA! Espera o dono entrar!';
-    let textoTicket = 'TICKET X1 ABERTO! (TESTE)\n\n' + msg.author.username + ' VS ' + msg.author.username + ' (TESTE)\nValor: R$ 0,50\nSEM TELA! Nao vai ter com tela!\n\n' + avisoDono + '\nDono: ' + (dono2 ? dono2.user.username : 'Dono') + ' - Status: ' + st + '\n\nPAGUEM O PIX AQUI:\nChave: ' + CHAVE_PIX + '\n\n1- Ve se o dono ta ON\n2- Paguem o PIX pelo QR CODE\n3- Mandem o PRINT do comprovante aqui\n4- Cliquem no botao Mandei Comprovante';
+    let textoTicket = 'TICKET X1 ABERTO! (TESTE)\n\n' + msg.author.username + ' VS ' + msg.author.username + ' (TESTE)\nValor: R$ 0,50\nSEM TELA! Nao vai ter com tela!\n\n' + avisoDono + '\nDono: ' + (dono2 ? dono2.user.username : 'Dono') + ' - Status: ' + st + '\n\nPAGUEM O PIX AQUI:\nNome: ' + NOME_PIX + '\nChave: ' + CHAVE_PIX + '\n\nPIX COPIA E COLA:\n' + codigoPix;
     let canal = await msg.guild.channels.create({ name: 'ticket-teste-' + msg.author.username, type: 0 }).catch(() => null);
     if (canal) {
       let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO! (TESTE)').setDescription(textoTicket).setImage(qrUrl).setColor(donoOn ? 0x00FF00 : 0xFF0000).setFooter({ text: 'Apostas ART' });
@@ -156,7 +186,7 @@ client.on('messageCreate', async (msg) => {
         new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
       );
       await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
-      await canal.send('QR CODE PIX: ' + qrUrl).catch(() => {});
+      await canal.send('PIX COPIA E COLA:\n' + codigoPix).catch(() => {});
       await canal.send('<@' + msg.guild.ownerId + '> 🔔 TICKET DE TESTE ABERTO!').catch(() => {});
       await canal.send(avisoDono).catch(() => {});
     }

@@ -65,7 +65,27 @@ client.on('messageCreate', msg => {
     msg.delete().catch(() => {});
     msg.channel.send(`📢 **ANÚNCIO**\n\n${texto}\n\n@everyone`);
   }
-    msg.reply(`${msg.author} abracou ${user}!`);
+    msg.reply(`${msg.author} abracou ${user}!`);  if (msg.content === '!ticket') {
+    const nome = `ticket-${msg.author.username.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+    const jaExiste = msg.guild.channels.cache.find(c => c.name === nome);
+    if (jaExiste) return msg.reply(`Tu já tem um ticket aberto! Vai lá: ${jaExiste}`);
+    const canal = await msg.guild.channels.create({
+      name: nome,
+      type: 0,
+      permissionOverwrites: [
+        { id: msg.guild.id, deny: ['ViewChannel'] },
+        { id: msg.author.id, allow: ['ViewChannel', 'SendMessages'] },
+      ],
+    });
+    canal.send(`🎫 Ticket aberto por ${msg.author}!\nFala aqui o que tu precisa!\nPra fechar, digita \`!fechar\``);
+    msg.reply(`Seu ticket foi criado! Vai lá: ${canal}`);
+  }
+  if (msg.content === '!fechar') {
+    if (!msg.channel.name.startsWith('ticket-')) return msg.reply('Isso aqui não é um ticket!');
+    msg.channel.send('Fechando ticket em 3 segundos...').then(() => {
+      setTimeout(() => msg.channel.delete().catch(() => {}), 3000);
+    });
+  }
   }
 });
 

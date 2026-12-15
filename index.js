@@ -2,16 +2,26 @@ const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder
 const fs = require('fs');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
-let banco = { saldos: {}, levels: {}, reps: {}, idsFF: {}, hist: {}, tickets: {} };
+let banco = { saldos: {}, levels: {}, reps: {}, idsFF: {}, hist: {}, tickets: {}, cuponsUsados: {} };
 try { if (fs.existsSync('banco.json')) banco = JSON.parse(fs.readFileSync('banco.json')); } catch(e) {}
+if (!banco.cuponsUsados) banco.cuponsUsados = {};
 function salvar() { fs.writeFileSync('banco.json', JSON.stringify(banco)); }
-let saldos = banco.saldos; let levels = banco.levels; let reps = banco.reps; let idsFF = banco.idsFF; let hist = banco.hist;
+let saldos = banco.saldos; let levels = banco.levels; let reps = banco.reps; let idsFF = banco.idsFF; let hist = banco.hist; let cuponsUsados = banco.cuponsUsados;
 let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let comprovantes = {}; let ultimoTeste = {}; let cooldownFila = {}; let ticketsAtivos = {};
 let CHAVE_PIX = '+5521980599808';
 let NOME_PIX = 'Arthur Luiz dos Anjos';
 let CIDADE_PIX = 'RIO DE JANEIRO';
 let TAXA_NORMAL = 0.10;
 let TAXA_VIP = 0.00;
+let PRECO_VIP = 4.99;
+let cupons = { 'BAIANO25': 25, 'ART10': 10, 'VIP100': 100, 'ART15': 15 };
+
+function isDono(msg) {
+  if (msg.author.id === msg.guild.ownerId) return true;
+  if (!msg.member) return false;
+  return msg.member.roles.cache.some(r => r.name.toLowerCase() === 'dono');
+}
+let COMANDOS_DONO = ['!painel','!painelemulador','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1mobile','!x1mobilador','!2x2','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons'];
 
 function crc16(str) {
   let crc = 0xFFFF;
@@ -44,6 +54,8 @@ function calcPremio(valorStr, isVip) {
   let total = v * 2; let taxaVal = total * taxa; let premio = total - taxaVal;
   return { total: total.toFixed(2), taxa: taxaVal.toFixed(2), premio: premio.toFixed(2), taxaPct: (taxa*100) + '%' };
 }
+function temVip(member) { if (!member) return false; return member.roles.cache.some(r => r.name.toLowerCase().includes('vip')); }
+function temVitalicio(member) { if (!member) return false; return member.roles.cache.some(r => r.name.toLowerCase().includes('vitalicio')); }
 
 const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!'];
 const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!'];
@@ -71,17 +83,16 @@ async function mandarPainelVip(channel, tipo) { for (let v of VALORES_VIP) { awa
 
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
-  // ===== APROVAR PAGAMENTO =====
   if (i.customId === 'aprovar_pagamento') {
-    if (i.user.id !== i.guild.ownerId) return i.reply({ content: 'Só o dono!', ephemeral: true });
+    if (!isDono(i)) return i.reply({ content: 'Só Dono pode aprovar!', ephemeral: true });
     let t = ticketsAtivos[i.channel.id]; if (!t) return i.reply({ content: 'Ticket não achado!', ephemeral: true });
     t.aprovados = (t.aprovados || 0) + 1;
     if (t.aprovados < 2) return i.reply({ content: '✅ Pagamento 1/2 aprovado! Falta 1!' });
-    await i.reply({ content: '✅✅ DONO APROVOU OS 2!\nPODEM COMEÇAR!\nPrêmio: R$ ' + t.premio + ' (Taxa: R$ ' + t.taxa + ')\nMandem !id SEU-ID\nQuando acabar, o vencedor clica em 🏆 GANHEI e manda o print do histórico!' });
+    await i.reply({ content: '✅✅ DONO APROVOU OS 2!\nPODEM COMEÇAR!\nPrêmio: R$ ' + t.premio + ' (Taxa: R$ ' + t.taxa + ')\nMandem !id SEU-ID\nQuando acabar, vencedor clica em 🏆 GANHEI e manda print do histórico!' });
     return;
   }
   if (i.customId === 'reprovar_pagamento') {
-    if (i.user.id !== i.guild.ownerId) return i.reply({ content: 'Só o dono!', ephemeral: true });
+    if (!isDono(i)) return i.reply({ content: 'Só Dono!', ephemeral: true });
     return i.reply({ content: '❌ REPROVADO! Manda comprovante de verdade!' });
   }
   if (i.customId === 'fechar_ticket') { await i.reply({ content: 'Fechando em 5 seg...' }); setTimeout(() => { i.channel.delete().catch(() => {}); }, 5000); return; }
@@ -99,23 +110,22 @@ client.on('interactionCreate', async (i) => {
     await i.channel.send({ content: '<@' + i.guild.ownerId + '> 🔔 CONFERE OS COMPROVANTES!', components: [rowDono] });
     return;
   }
-  // ===== GANHEI AUTOMÁTICO =====
   if (i.customId === 'ganhei') {
     let t = ticketsAtivos[i.channel.id];
-    if (!t) return i.reply({ content: 'Ticket não achado! Usa !vencedor', ephemeral: true });
-    if (t.ganhador) return i.reply({ content: 'Já tem um ganhador aguardando confirmação: ' + t.ganhadorNome, ephemeral: true });
+    if (!t) return i.reply({ content: 'Ticket não achado!', ephemeral: true });
+    if (t.ganhador) return i.reply({ content: 'Já tem ganhador aguardando: ' + t.ganhadorNome, ephemeral: true });
     t.ganhador = i.user.id; t.ganhadorNome = i.user.username; t.aguardando = true;
-    await i.reply({ content: '🏆 ' + i.user.username + ' disse que GANHOU!\n\n📸 MANDA O PRINT DO HISTÓRICO DO FREE FIRE AQUI AGORA!' });
+    await i.reply({ content: '🏆 ' + i.user.username + ' disse que GANHOU!\n\n📸 MANDA O PRINT DO HISTÓRICO DO FREE FIRE AQUI!' });
     let rowConfirma = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId('confirmo_derrota').setLabel('✅ CONFIRMO QUE PERDI').setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId('contestar').setLabel('❌ ELE TÁ MENTINDO').setStyle(ButtonStyle.Primary)
     );
-    await i.channel.send({ content: 'Adversário, tu confirma? Se tu não responder em 5 minutos, a vitória vai automática pro ' + i.user.username + '!\nConfere o print dele!', components: [rowConfirma] });
+    await i.channel.send({ content: 'Adversário, confirma? Se não responder em 5 min, vitória automática pro ' + i.user.username + '!', components: [rowConfirma] });
     setTimeout(async () => {
       let tt = ticketsAtivos[i.channel.id];
       if (tt && tt.aguardando && tt.ganhador === i.user.id) {
         let h = getHist(tt.ganhador); h.v++; h.lucro += parseFloat(tt.premio); salvar();
-        await i.channel.send('⏰ Ninguém contestou em 5 min!\n🏆 VITÓRIA AUTOMÁTICA!\n**' + tt.ganhadorNome + ' GANHOU e levou R$ ' + tt.premio + '!**\nParabéns! 🔥\nDono, paga ele!');
+        await i.channel.send('⏰ Ninguém contestou!\n🏆 VITÓRIA AUTOMÁTICA!\n**' + tt.ganhadorNome + ' GANHOU e levou R$ ' + tt.premio + '!**');
         delete ticketsAtivos[i.channel.id]; salvar();
       }
     }, 5 * 60 * 1000);
@@ -127,26 +137,31 @@ client.on('interactionCreate', async (i) => {
     let ganhadorNome = t.ganhadorNome; let premio = t.premio; let ganhadorId = t.ganhador;
     let h = getHist(ganhadorId); h.v++; h.lucro += parseFloat(premio); salvar();
     await i.reply({ content: '✅ Derrota confirmada!' });
-    await i.channel.send('🏆 **FIM DO X1! ' + ganhadorNome + ' GANHOU e levou R$ ' + premio + '!**\nParabéns! 🔥\nDono, paga ele! Histórico atualizado! Usa !historico pra ver!');
+    // SEGURO VITALÍCIO: quem perdeu e é vitalício ganha 50% de volta
+    let perdedorId = i.user.id;
+    let membroPerdedor = await i.guild.members.fetch(perdedorId).catch(() => null);
+    let msgSeguro = '';
+    if (temVitalicio(membroPerdedor)) {
+      let volta = (parseFloat(t.valor.replace(',', '.')) * 0.5).toFixed(2);
+      msgSeguro = '\n💎 SEGURO VITALÍCIO! ' + i.user.username + ' perdeu mas tem seguro! Devolvido R$' + volta + '! Dono, devolve o PIX dele!';
+    }
+    await i.channel.send('🏆 **FIM DO X1! ' + ganhadorNome + ' GANHOU e levou R$ ' + premio + '!** 🔥' + msgSeguro);
     delete ticketsAtivos[i.channel.id]; salvar();
     return;
   }
   if (i.customId === 'contestar') {
-    let t = ticketsAtivos[i.channel.id];
-    if (t) t.aguardando = false;
+    let t = ticketsAtivos[i.channel.id]; if (t) t.aguardando = false;
     await i.reply({ content: '🚨 CONTESTADO!' });
-    await i.channel.send('<@' + i.guild.ownerId + '> 🚨 TRETA! Um disse que ganhou e o outro disse que é mentira! Olha o print do histórico e decide quem ganhou! Usa !vencedor @quem-ganhou');
+    await i.channel.send('<@' + i.guild.ownerId + '> 🚨 TRETA! Olha o print e decide! Usa !vencedor @quem-ganhou');
     return;
   }
-  // ===== FILA NORMAL + VIP =====
   let isVip = i.customId.startsWith('vip_');
   let customSemVip = i.customId.replace('vip_', '');
   let partes = customSemVip.split('_'); let valor = partes[partes.length - 1];
   let tipoFila = customSemVip.replace('gel_normal_', '').replace('gel_inf_', '').replace('entrar_', '').replace('sair_', '');
   if (isVip) {
     let membro = await i.guild.members.fetch(i.user.id).catch(() => null);
-    let temVip = membro && membro.roles.cache.some(r => r.name.toLowerCase().includes('vip'));
-    if (!temVip && i.user.id !== i.guild.ownerId) return i.reply({ content: '💎 Esse painel é só pra VIP!', ephemeral: true });
+    if (!temVip(membro) && !isDono(i)) return i.reply({ content: '💎 Só pra VIP!', ephemeral: true });
   }
   if (!fila[tipoFila]) fila[tipoFila] = [];
   if (customSemVip.startsWith('sair')) { fila[tipoFila] = fila[tipoFila].filter(u => u !== i.user.username); return i.reply({ content: i.user.username + ' saiu da fila!' }); }
@@ -163,7 +178,7 @@ client.on('interactionCreate', async (i) => {
   let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, valor);
   let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
   let calc = calcPremio(valor, isVip);
-  let textoTicket = (isVip ? '💎 TICKET VIP - SEM TAXA! 💎\n\n' : 'TICKET X1 ABERTO!\n\n') + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + ' cada\nTotal: R$ ' + calc.total + '\n🏆 Prêmio: R$ ' + calc.premio + '\n💰 Taxa ART (' + calc.taxaPct + '): R$ ' + calc.taxa + '\nSEM TELA!\n\n' + avisoDono + '\n\nPAGUEM O PIX:\nNome: ' + NOME_PIX + '\nChave: ' + CHAVE_PIX + '\n\nPIX COPIA E COLA:\n' + codigoPix + '\n\n1- Paga o PIX\n2- Manda FOTO do comprovante\n3- Clica Mandei Comprovante\n4- Dono aprova\n5- Jogou? Vencedor clica 🏆 GANHEI e manda print do histórico!';
+  let textoTicket = (isVip ? '💎 TICKET VIP - SEM TAXA! 💎\n\n' : 'TICKET X1 ABERTO!\n\n') + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + ' cada\nTotal: R$ ' + calc.total + '\n🏆 Prêmio: R$ ' + calc.premio + '\n💰 Taxa ART (' + calc.taxaPct + '): R$ ' + calc.taxa + '\nSEM TELA!\n\n' + avisoDono + '\n\nPAGUEM O PIX:\nNome: ' + NOME_PIX + '\nChave: ' + CHAVE_PIX + '\n\nPIX COPIA E COLA:\n' + codigoPix;
   let canal = await i.guild.channels.create({ name: (isVip ? 'ticket-vip-' : 'ticket-x1-') + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
   if (canal) {
     ticketsAtivos[canal.id] = { jogadores: [i.user.id], j1: jogador1, j2: jogador2, valor, premio: calc.premio, taxa: calc.taxa, taxaPct: calc.taxaPct, aprovados: 0, isVip };
@@ -184,9 +199,33 @@ client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   const args = msg.content.split(' '); const cmd = args[0].toLowerCase(); const texto = msg.content.slice(cmd.length).trim();
   const user = msg.mentions.users.first() || msg.author; const id = msg.author.id;
+
+  // ===== TRAVA SÓ DONO =====
+  if (COMANDOS_DONO.includes(cmd) && !isDono(msg)) return msg.reply('⛔ Só quem tem cargo **Dono** pode usar esse comando!');
+
   if (!saldos[id]) saldos[id] = 0; if (!levels[id]) levels[id] = 0; levels[id] += 1; salvar();
   if (afks[id]) { afks[id] = null; msg.reply('Você voltou do AFK!'); }
   if (msg.mentions.users.size > 0) { msg.mentions.users.forEach(u => { if (afks[u.id]) msg.reply(u.username + ' está AFK: ' + afks[u.id]); }); }
+
+  // ===== CUPOM 1x POR PESSOA =====
+  if (cmd === '!usarcupom') {
+    let codigo = (args[1] || '').toUpperCase();
+    if (!cupons[codigo]) return msg.reply('Cupom inválido! Usa: !usarcupom BAIANO25');
+    if (cuponsUsados[id]) return msg.reply('⛔ Tu já usou um cupom! É só 1 por pessoa! Tu usou: ' + cuponsUsados[id]);
+    let pct = cupons[codigo];
+    let precoFinal = (PRECO_VIP * (1 - pct / 100)).toFixed(2);
+    cuponsUsados[id] = codigo; salvar();
+    return msg.channel.send('🎟️ CUPOM APLICADO!\n' + msg.author.username + ' usou ' + codigo + ' - ' + pct + '% OFF!\nVIP de R$' + PRECO_VIP + ' sai por **R$' + precoFinal + '**!\nPaga o PIX: ' + CHAVE_PIX + '\nManda comprovante no ticket de Compra!\n⚠️ 1 cupom por pessoa!');
+  }
+  if (cmd === '!cupons') {
+    let lista = Object.entries(cuponsUsados).map(([uid, cod]) => '<@' + uid + '> usou ' + cod).join('\n');
+    return msg.channel.send('🎟️ QUEM JÁ USOU CUPOM:\n' + (lista || 'Ninguém usou ainda'));
+  }
+  if (cmd === '!criarcupom') {
+    let cod = (args[1] || '').toUpperCase(); let pct = parseInt(args[2]);
+    if (!cod || !pct) return msg.reply('Usa: !criarcupom CODIGO 25');
+    cupons[cod] = pct; return msg.channel.send('🎟️ Cupom criado! ' + cod + ' = ' + pct + '% OFF! Só sexta, sábado e domingo! Só os 5 primeiros!');
+  }
 
   if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo 5- Aposta só pra +18');
   if (cmd === '!ping') return msg.reply('Pong! ' + client.ws.ping + 'ms');
@@ -221,42 +260,48 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!perfil') return msg.channel.send('Perfil de ' + user.username + '\nSaldo: ' + (saldos[user.id] || 0) + '\nLevel: ' + (levels[user.id] || 0) + '\nRep: ' + (reps[user.id] || 0));
   if (cmd === '!rank') return msg.channel.send('Rank de ' + msg.author.username + ' - Level: ' + levels[id]);
   if (cmd === '!level') return msg.channel.send(msg.author.username + ' está no level ' + levels[id]);
-
-  // ===== VIP VENDER =====
-  if (cmd === '!comprarvip') return msg.channel.send('💎 COMPRAR VIP 💎\n\n🔥 MENSAL: R$14,90 - 30 dias\n👑 VITALÍCIO: R$49,90 - Pra sempre\n\nVantagens:\n- Canal VIP com X1 pela METADE do preço\n- SEM TAXA! Paga R$5 leva R$10!\n- Prioridade nos tickets\n\nPra comprar:\n1- Paga o PIX: ' + CHAVE_PIX + ' (' + NOME_PIX + ')\n2- Manda o comprovante aqui\n3- Marca o dono\n4- Ganha o cargo na hora!');
+  if (cmd === '!comprarvip') return msg.channel.send('💎 COMPRAR VIP 💎\n\n🔥 MENSAL: R$' + PRECO_VIP + ' - 30 dias\n👑 VITALÍCIO: R$29,99 - Pra sempre + SEGURO 50% de volta se perder!\n\nVantagens:\n- Canal VIP com X1 pela METADE\n- SEM TAXA! Paga R$5 leva R$10!\n\nPra comprar:\n1- Paga o PIX: ' + CHAVE_PIX + ' (' + NOME_PIX + ')\n2- Abre ticket em Compra e manda comprovante\n3- Ganha o cargo na hora!\n\nTem cupom? Usa !usarcupom CODIGO antes de pagar! 1 por pessoa!');
   if (cmd === '!darvip') {
-    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono pode dar VIP!');
     let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !darvip @pessoa');
     let cargoVip = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vip'));
     if (!cargoVip) return msg.reply('Cria o cargo VIP primeiro!');
     await m.roles.add(cargoVip).catch(() => {});
-    return msg.channel.send('💎 ' + m.user.username + ' AGORA É VIP! Bem-vindo ao canal VIP! Preços pela metade e SEM TAXA!');
+    return msg.channel.send('💎 ' + m.user.username + ' AGORA É VIP! Bem-vindo!');
   }
   if (cmd === '!tirarvip') {
-    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!');
     let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !tirarvip @pessoa');
     let cargoVip = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vip'));
     if (cargoVip) await m.roles.remove(cargoVip).catch(() => {});
     return msg.channel.send('💎 VIP removido de ' + m.user.username);
   }
-
+  if (cmd === '!darvitalicio') {
+    let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !darvitalicio @pessoa');
+    let cargoVit = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vitalicio'));
+    if (!cargoVit) return msg.reply('Cria o cargo VIP Vitalício primeiro!');
+    await m.roles.add(cargoVit).catch(() => {});
+    return msg.channel.send('👑 ' + m.user.username + ' AGORA É VIP VITALÍCIO! Tem SEGURO! Se perder ganha 50% de volta!');
+  }
+  if (cmd === '!tirarvitalicio') {
+    let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !tirarvitalicio @pessoa');
+    let cargoVit = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vitalicio'));
+    if (cargoVit) await m.roles.remove(cargoVit).catch(() => {});
+    return msg.channel.send('👑 Vitalício removido de ' + m.user.username);
+  }
   if (cmd === '!historico') { let u = msg.mentions.users.first() || msg.author; let h = getHist(u.id); return msg.channel.send('📊 HISTÓRICO DE ' + u.username + '\n✅ Vitórias: ' + h.v + '\n❌ Derrotas: ' + h.d + '\n💰 Lucro total: R$ ' + h.lucro.toFixed(2)); }
   if (cmd === '!topapostador') { let top = Object.entries(hist).sort((a, b) => b[1].lucro - a[1].lucro).slice(0, 5).map((e, i) => (i + 1) + ' - <@' + e[0] + '> Lucro: R$ ' + e[1].lucro.toFixed(2) + ' | ' + e[1].v + 'V - ' + e[1].d + 'D').join('\n'); return msg.channel.send('🏆 TOP APOSTADORES:\n' + (top || 'Ninguém apostou ainda')); }
   if (cmd === '!vencedor') {
-    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono pode marcar vencedor!');
     let win = msg.mentions.users.first(); if (!win) return msg.reply('Usa: !vencedor @quem-ganhou');
     let t = ticketsAtivos[msg.channel.id]; if (!t) return msg.reply('Usa isso dentro do ticket!');
     let hWin = getHist(win.id); hWin.v++; hWin.lucro += parseFloat(t.premio); salvar();
-    await msg.channel.send('🏆 **' + win.username + ' GANHOU e levou R$ ' + t.premio + '!**\n💰 Taxa ART: R$ ' + t.taxa + ' (' + t.taxaPct + ')\nHistórico atualizado!');
+    await msg.channel.send('🏆 **' + win.username + ' GANHOU e levou R$ ' + t.premio + '!**\n💰 Taxa ART: R$ ' + t.taxa + ' (' + t.taxaPct + ')');
     delete ticketsAtivos[msg.channel.id]; salvar(); return;
   }
   if (cmd === '!reembolso') {
-    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!');
     let u = msg.mentions.users.first(); if (!u) return msg.reply('Usa: !reembolso @pessoa motivo');
     delete ticketsAtivos[msg.channel.id];
     return msg.channel.send('💸 REEMBOLSO pra ' + u.username + '!\nMotivo: ' + texto);
   }
-  if (cmd === '!lucro') { if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!'); let totalTaxa = Object.values(ticketsAtivos).reduce((s, t) => s + parseFloat(t.taxa || 0), 0); return msg.channel.send('💰 Teu lucro em tickets abertos: R$ ' + totalTaxa.toFixed(2)); }
+  if (cmd === '!lucro') { let totalTaxa = Object.values(ticketsAtivos).reduce((s, t) => s + parseFloat(t.taxa || 0), 0); return msg.channel.send('💰 Teu lucro em tickets abertos: R$ ' + totalTaxa.toFixed(2)); }
   if (cmd === '!id') { let meuId = args[1]; if (!meuId) return msg.reply('Usa assim: !id 123456789'); idsFF[id] = meuId; salvar(); return msg.channel.send('ID SALVO! ' + msg.author.username + ' - ID Free Fire: ' + meuId); }
   if (cmd === '!verid') { let u = msg.mentions.users.first() || msg.author; return msg.channel.send('ID de ' + u.username + ': ' + (idsFF[u.id] || 'Ainda não mandou! Digita !id SEU-ID')); }
   if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch(e) {} if (!dono2) return msg.reply('Não achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st); }
@@ -278,7 +323,7 @@ client.on('messageCreate', async (msg) => {
       await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
       await canal.send('PIX COPIA E COLA:\n' + codigoPix).catch(() => {});
     }
-    return msg.channel.send('Ticket de teste criado! Testa o botão 🏆 GANHEI lá!');
+    return msg.channel.send('Ticket de teste criado!');
   }
   if (cmd === '!limpar') { let q = parseInt(args[1]) || 10; msg.channel.bulkDelete(q).catch(() => msg.reply('Não consegui limpar!')); return; }
   if (cmd === '!fala') return msg.channel.send(texto);
@@ -324,7 +369,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os painéis criados!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('NOVOS: !painelvip !comprarvip !darvip @pessoa !tirarvip @pessoa\n!historico !topapostador !vencedor @pessoa !reembolso @pessoa !lucro\nAntigos: !x1 !x1mobile !x1mobilador !2x2 !2x2mobile !2x2mobilador !2x2misto !3x3 !3x3mobile !3x3mobilador !3x3misto !4x4 !4x4mobile !4x4mobilador !4x4misto !setupall !testeticket !dono !id');
+  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons\nTODO MUNDO: !usarcupom BAIANO25 !comprarvip !id !historico !topapostador\nLembra: só Dono usa comando de ADM! Cupom é 1 por pessoa!');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });

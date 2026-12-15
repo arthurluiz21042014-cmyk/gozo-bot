@@ -15,13 +15,16 @@ let TAXA_NORMAL = 0.10;
 let TAXA_VIP = 0.00;
 let PRECO_VIP = 4.99;
 let cupons = { 'BAIANO25': 25, 'ART10': 10, 'VIP100': 100, 'ART15': 15 };
+let CANAL_CUPOM_ID = 'COLOCA O ID DO CANAL DE CUPONS AQUI'; // <-- TROCA ISSO! Botão direito no canal > Copiar ID
 
 function isDono(msg) {
   if (msg.author.id === msg.guild.ownerId) return true;
-  if (!msg.member) return false;
-  return msg.member.roles.cache.some(r => r.name.toLowerCase() === 'dono');
+  if (!msg.member && !msg.author) return false;
+  let member = msg.member || msg.guild?.members.cache.get(msg.author.id);
+  if (!member) return false;
+  return member.roles.cache.some(r => r.name.toLowerCase() === 'dono');
 }
-let COMANDOS_DONO = ['!painel','!painelemulador','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1mobile','!x1mobilador','!2x2','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons'];
+let COMANDOS_DONO = ['!painel','!painelemulador','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1mobile','!x1mobilador','!2x2','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons','!criarcupom'];
 
 function crc16(str) {
   let crc = 0xFFFF;
@@ -57,6 +60,15 @@ function calcPremio(valorStr, isVip) {
 function temVip(member) { if (!member) return false; return member.roles.cache.some(r => r.name.toLowerCase().includes('vip')); }
 function temVitalicio(member) { if (!member) return false; return member.roles.cache.some(r => r.name.toLowerCase().includes('vitalicio')); }
 
+// ===== BOT CRIA CUPOM SOZINHO =====
+let cuponsAutoNomes = ['SEXTOU', 'SABADAO', 'DOMINGAO', 'ARTLUCK', 'BAIANO', 'X1LOKO'];
+function criarCupomAuto() {
+  let codigo = cuponsAutoNomes[Math.floor(Math.random() * cuponsAutoNomes.length)] + Math.floor(Math.random() * 100);
+  let pct = Math.random() < 0.05 ? 100 : 10 + Math.floor(Math.random() * 16); // 95% = 10-25% | 5% = 100% RARO
+  cupons[codigo] = pct;
+  return { codigo, pct };
+}
+
 const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!'];
 const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!'];
 const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
@@ -84,7 +96,7 @@ async function mandarPainelVip(channel, tipo) { for (let v of VALORES_VIP) { awa
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
   if (i.customId === 'aprovar_pagamento') {
-    if (!isDono(i)) return i.reply({ content: 'Só Dono pode aprovar!', ephemeral: true });
+    if (!isDono(i)) return i.reply({ content: 'Só Dono!', ephemeral: true });
     let t = ticketsAtivos[i.channel.id]; if (!t) return i.reply({ content: 'Ticket não achado!', ephemeral: true });
     t.aprovados = (t.aprovados || 0) + 1;
     if (t.aprovados < 2) return i.reply({ content: '✅ Pagamento 1/2 aprovado! Falta 1!' });
@@ -137,9 +149,7 @@ client.on('interactionCreate', async (i) => {
     let ganhadorNome = t.ganhadorNome; let premio = t.premio; let ganhadorId = t.ganhador;
     let h = getHist(ganhadorId); h.v++; h.lucro += parseFloat(premio); salvar();
     await i.reply({ content: '✅ Derrota confirmada!' });
-    // SEGURO VITALÍCIO: quem perdeu e é vitalício ganha 50% de volta
-    let perdedorId = i.user.id;
-    let membroPerdedor = await i.guild.members.fetch(perdedorId).catch(() => null);
+    let membroPerdedor = await i.guild.members.fetch(i.user.id).catch(() => null);
     let msgSeguro = '';
     if (temVitalicio(membroPerdedor)) {
       let volta = (parseFloat(t.valor.replace(',', '.')) * 0.5).toFixed(2);
@@ -199,15 +209,11 @@ client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   const args = msg.content.split(' '); const cmd = args[0].toLowerCase(); const texto = msg.content.slice(cmd.length).trim();
   const user = msg.mentions.users.first() || msg.author; const id = msg.author.id;
-
-  // ===== TRAVA SÓ DONO =====
   if (COMANDOS_DONO.includes(cmd) && !isDono(msg)) return msg.reply('⛔ Só quem tem cargo **Dono** pode usar esse comando!');
-
   if (!saldos[id]) saldos[id] = 0; if (!levels[id]) levels[id] = 0; levels[id] += 1; salvar();
   if (afks[id]) { afks[id] = null; msg.reply('Você voltou do AFK!'); }
   if (msg.mentions.users.size > 0) { msg.mentions.users.forEach(u => { if (afks[u.id]) msg.reply(u.username + ' está AFK: ' + afks[u.id]); }); }
 
-  // ===== CUPOM 1x POR PESSOA =====
   if (cmd === '!usarcupom') {
     let codigo = (args[1] || '').toUpperCase();
     if (!cupons[codigo]) return msg.reply('Cupom inválido! Usa: !usarcupom BAIANO25');
@@ -224,7 +230,11 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!criarcupom') {
     let cod = (args[1] || '').toUpperCase(); let pct = parseInt(args[2]);
     if (!cod || !pct) return msg.reply('Usa: !criarcupom CODIGO 25');
-    cupons[cod] = pct; return msg.channel.send('🎟️ Cupom criado! ' + cod + ' = ' + pct + '% OFF! Só sexta, sábado e domingo! Só os 5 primeiros!');
+    cupons[cod] = pct; return msg.channel.send('🎟️ Cupom criado! ' + cod + ' = ' + pct + '% OFF! Só sexta, sábado e domingo! Só 1 por pessoa!');
+  }
+  if (cmd === '!cupomteste') {
+    let c = criarCupomAuto();
+    return msg.channel.send('🎟️ CUPOM TESTE CRIADO PELO BOT!\nCódigo: **' + c.codigo + '** - ' + c.pct + '% OFF!\nTesta: !usarcupom ' + c.codigo);
   }
 
   if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo 5- Aposta só pra +18');
@@ -279,7 +289,7 @@ client.on('messageCreate', async (msg) => {
     let cargoVit = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vitalicio'));
     if (!cargoVit) return msg.reply('Cria o cargo VIP Vitalício primeiro!');
     await m.roles.add(cargoVit).catch(() => {});
-    return msg.channel.send('👑 ' + m.user.username + ' AGORA É VIP VITALÍCIO! Tem SEGURO! Se perder ganha 50% de volta!');
+    return msg.channel.send('👑 ' + m.user.username + ' AGORA É VIP VITALÍCIO! Tem SEGURO!');
   }
   if (cmd === '!tirarvitalicio') {
     let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !tirarvitalicio @pessoa');
@@ -369,8 +379,27 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os painéis criados!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons\nTODO MUNDO: !usarcupom BAIANO25 !comprarvip !id !historico !topapostador\nLembra: só Dono usa comando de ADM! Cupom é 1 por pessoa!');
+  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons !cupomteste\nTODO MUNDO: !usarcupom CODIGO !comprarvip !id !historico !topapostador\nCupom auto: sexta/sab/dom 18h bot cria sozinho! 1 por pessoa!');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });
+
+// ===== BOT CRIA CUPOM SOZINHO - SEXTA/SAB/DOM 18h =====
+let jaCriouHoje = '';
+setInterval(() => {
+  let agora = new Date();
+  let dia = agora.getDay(); // 5=sexta, 6=sabado, 0=domingo
+  let hora = agora.getHours(); let minuto = agora.getMinutes();
+  let chaveDia = agora.toDateString();
+  if ((dia === 5 || dia === 6 || dia === 0) && hora === 18 && minuto === 0 && jaCriouHoje !== chaveDia) {
+    jaCriouHoje = chaveDia;
+    let c = criarCupomAuto();
+    let canal = client.channels.cache.get(CANAL_CUPOM_ID);
+    if (canal) {
+      if (c.pct === 100) canal.send('@everyone 🔥🔥 CUPOM RARO 100%!!! 🔥🔥\nCódigo: **' + c.codigo + '**\nVIP DE GRAÇA! Só o primeiro que usar ganha!\nCorre! Usa !usarcupom ' + c.codigo);
+      else canal.send('@everyone 🎟️ CUPOM NOVO!\nCódigo: **' + c.codigo + '** - ' + c.pct + '% OFF no VIP!\nSó hoje! Só 1 por pessoa! Só os 5 primeiros!\nUsa !usarcupom ' + c.codigo);
+    }
+  }
+}, 60 * 1000);
+
 client.login(process.env.TOKEN);

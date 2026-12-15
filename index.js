@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - TUDO + AJUDA BONITA
+// X!T ARTHUR BOT - index.js - SÓ ADM USA
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -24,6 +24,11 @@ client.on('messageCreate', async (msg) => {
   const user = msg.mentions.users.first();
   const target = user || msg.author;
 
+  // 🔒 SÓ ADM USA O BOT - NINGUÉM MAIS!
+  if (!msg.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+    return msg.reply('❌ **Só ADM pode usar o bot!**');
+  }
+
   // AJUDA BONITA - EMBED
   if (cmd === 'ajuda' || cmd === 'help') {
     const embed = new EmbedBuilder()
@@ -40,7 +45,7 @@ client.on('messageCreate', async (msg) => {
         { name: '💸 APOSTAS', value: '`!historico` `!topapostador` `!vencedor` `!reembolso` `!lucro`', inline: false },
         { name: '🛠️ ADM / PAINEL', value: '`!limpar` `!fala` `!anuncio` `!ban` `!kick` `!mute` `!darcargo` `!tirarcargo` `!autorole` `!ticket` `!fechar` `!welcome` `!sugestao` `!setupall`\n`!painel x1` `!painel loja` `!painelemulador` `!painelmobile` `!painelmobilador` `!painelmisto`', inline: false },
       )
-      .setFooter({ text: 'X!T ARTHUR • Loja Oficial' })
+      .setFooter({ text: 'X!T ARTHUR • Loja Oficial • SÓ ADM' })
       .setTimestamp();
     return msg.reply({ embeds: [embed] });
   }
@@ -97,7 +102,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'emulador') return msg.reply(`🖥️ **EMULADOR:** !x1emulador !x2emulador !x3emulador !x4emulador`);
 
   // ADM
-  if (cmd === 'limpar') { if(!msg.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return msg.reply('❌ Sem permissão!'); const q=parseInt(args[0])||10; await msg.channel.bulkDelete(q+1).catch(()=>{}); return msg.channel.send(`🧹 ${q} mensagens limpas!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),3000)); }
+  if (cmd === 'limpar') { const q=parseInt(args[0])||10; await msg.channel.bulkDelete(q+1).catch(()=>{}); return msg.channel.send(`🧹 ${q} mensagens limpas!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),3000)); }
   if (cmd === 'fala') return msg.reply(`🗣️ ${args.join(' ')}`);
   if (cmd === 'anuncio') return msg.channel.send(`📢 **ANÚNCIO:**\n${args.join(' ')}`);
   if (cmd === 'ban') { if(!user) return msg.reply('Marca: !ban @pessoa'); return msg.reply(`🔨 ${user} foi banido! Motivo: ${args.slice(1).join(' ')||'Sem motivo'}`); }

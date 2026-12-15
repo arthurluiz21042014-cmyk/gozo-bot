@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + REGRAS GIGANTES + 20 FALAS
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + 20 MEMES BRASILEIROS
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,7 +11,28 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-const memes = ["https://i.imgflip.com/4t0m.jpg", "https://i.imgflip.com/1bij.jpg", "https://i.imgflip.com/26am.jpg"];
+const memes = [
+  "😂 É O BRABO! Tem nome? ARTHUR!",
+  "🤣 SÓ OS CRIA VAI ENTENDER!",
+  "😭 QUEM PERDEU O X1 FICOU ASSIM: 🤡",
+  "🔥 FALA DO MEU X1 NÃO, QUE EU FICO BRAVO!",
+  "💀 QUANDO TU APOSTA 50 E PERDE NO PRIMEIRO ROUND...",
+  "😎 EU NO X1: 7x0 SEM SUOR!",
+  "🤡 TU JOGANDO X1: CAIU DE PARAQUEDAS E JÁ MORREU!",
+  "👀 QUANDO O ADM ENTRA NO SERVER: TODO MUNDO FICA QUIETINHO!",
+  "💸 EU: VOU APOSTAR SÓ 10... TAMBÉM EU 5 MIN DEPOIS: APOSTEI 50!",
+  "😤 MOBILADOR NÃO, EU SOU BRABO NO DEDO!",
+  "📱 MINHA MÃE: LARGA ESSE CELULAR! EU: SÓ MAIS UM X1, MÃE!",
+  "🏆 QUEM GANHA O X1 GANHA RESPEITO E DINHEIRO!",
+  "🤣 QUANDO TU MANDA O COMPROVANTE FALSO E O ADM DESCOBRE!",
+  "😳 QUANDO TU FALA QUE É BOM E PERDE DE 7x1!",
+  "🔥 X!T ARTHUR > QUALQUER OUTRO SERVER!",
+  "😂 MEU AMIGO FALANDO QUE É BOM: EU LEMBRANDO QUE ELE PERDEU DE 7x0!",
+  "💀 QUANDO A INTERNET CAI NO MEIO DO X1!",
+  "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!",
+  "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!",
+  "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!"
+];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
   "ALÔ ALÔ! Quem quer apostar no X1 hoje?",
@@ -124,12 +145,15 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO
+  // DIVERSÃO - MEME BRASILEIRO!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
-  if (cmd === 'meme') return msg.reply(memes[Math.floor(Math.random()*memes.length)]);
+  if (cmd === 'meme') {
+    const m = memes[Math.floor(Math.random()*memes.length)];
+    return msg.reply(`🇧🇷 **MEME BRASILEIRO:**\n${m}`);
+  }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);
   if (cmd === 'sorte') return msg.reply(`🍀 Sua sorte hoje: **${Math.floor(Math.random()*101)}%**`);
   if (cmd === 'roleta') return msg.reply(Math.random()>0.5?`💀 ${msg.author} MORREU na roleta!`:`😎 ${msg.author} sobreviveu!`);

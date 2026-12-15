@@ -1,5 +1,5 @@
-// X!T ARTHUR BOT - index.js - TUDO JUNTO SEM REPETIR
-const { Client, GatewayIntentBits, ChannelType, PermissionsBitField } = require('discord.js');
+// X!T ARTHUR BOT - index.js - TUDO + AJUDA BONITA
+const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
 const PREFIX = '!';
@@ -13,7 +13,6 @@ const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se t
 const memes = ["https://i.imgflip.com/4t0m.jpg", "https://i.imgflip.com/1bij.jpg", "https://i.imgflip.com/26am.jpg"];
 
 client.once('ready', () => console.log(`✅ Bot online: ${client.user.tag}`));
-
 function saldo(id){ if(!saldos[id]) saldos[id]=100; return saldos[id]; }
 
 client.on('messageCreate', async (msg) => {
@@ -25,8 +24,26 @@ client.on('messageCreate', async (msg) => {
   const user = msg.mentions.users.first();
   const target = user || msg.author;
 
-  // AJUDA
-  if (cmd === 'ajuda' || cmd === 'help') return msg.reply(`📋 **AJUDA X!T ARTHUR**\n**GERAL:** !regras !ping !avatar !userinfo !id !bot !invite !report\n**DIVERSÃO:** !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio\n**ECONOMIA:** !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level\n**ADM:** !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !setupall\n**X1-X4:** !x1 !x1mobile !x1mobilador !x1emulador !x2 !x2mobile !x2mobilador !x2misto !x2emulador !x3 !x3mobile !x3mobilador !x3misto !x3emulador !x4 !x4mobile !x4mobilador !x4misto !x4emulador\n**APOSTAS:** !historico !topapostador !vencedor !reembolso !lucro\n**PAINEL:** !painel x1 !painel loja !painelemulador !painelmobile !painelmobilador !painelmisto`);
+  // AJUDA BONITA - EMBED
+  if (cmd === 'ajuda' || cmd === 'help') {
+    const embed = new EmbedBuilder()
+      .setColor('#FF0000')
+      .setTitle('📋 AJUDA - X!T ARTHUR')
+      .setDescription('Prefixo: `!` | Dono: Arthur\nUsa os comandos abaixo!')
+      .setThumbnail(msg.guild.iconURL({ size: 512 }))
+      .addFields(
+        { name: '📜 GERAL', value: '`!regras` `!ping` `!avatar` `!userinfo` `!id` `!bot` `!invite` `!report`', inline: false },
+        { name: '🎲 DIVERSÃO', value: '`!piada` `!dado` `!moeda` `!ball` `!meme` `!cantada` `!sorte` `!roleta` `!duelo` `!sorteio` `!enquete`', inline: false },
+        { name: '💘 INTERAÇÃO', value: '`!abraco` `!tapa` `!beijo` `!ship` `!crush` `!casar` `!divorcio`', inline: false },
+        { name: '💰 ECONOMIA', value: '`!rep` `!afk` `!saldo` `!daily` `!loja` `!comprar` `!apostar` `!top` `!perfil` `!rank` `!level`', inline: false },
+        { name: '⚔️ X1 - X4', value: '`!x1` `!x1mobile` `!x1mobilador` `!x1emulador`\n`!x2` `!x2mobile` `!x2mobilador` `!x2misto` `!x2emulador`\n`!x3` `!x3mobile` `!x3mobilador` `!x3misto` `!x3emulador`\n`!x4` `!x4mobile` `!x4mobilador` `!x4misto` `!x4emulador`', inline: false },
+        { name: '💸 APOSTAS', value: '`!historico` `!topapostador` `!vencedor` `!reembolso` `!lucro`', inline: false },
+        { name: '🛠️ ADM / PAINEL', value: '`!limpar` `!fala` `!anuncio` `!ban` `!kick` `!mute` `!darcargo` `!tirarcargo` `!autorole` `!ticket` `!fechar` `!welcome` `!sugestao` `!setupall`\n`!painel x1` `!painel loja` `!painelemulador` `!painelmobile` `!painelmobilador` `!painelmisto`', inline: false },
+      )
+      .setFooter({ text: 'X!T ARTHUR • Loja Oficial' })
+      .setTimestamp();
+    return msg.reply({ embeds: [embed] });
+  }
 
   // GERAIS
   if (cmd === 'ping') return msg.reply(`🏓 Pong! ${client.ws.ping}ms`);
@@ -48,14 +65,14 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'sorte') return msg.reply(`🍀 Sua sorte hoje: **${Math.floor(Math.random()*101)}%**`);
   if (cmd === 'roleta') return msg.reply(Math.random()>0.5?`💀 ${msg.author} MORREU na roleta!`:`😎 ${msg.author} sobreviveu!`);
   if (cmd === 'duelo') { if(!user) return msg.reply('Marca alguém: !duelo @pessoa'); return msg.reply(`⚔️ **DUELO:** ${msg.author} VS ${user} - Vencedor: ${Math.random()>0.5?msg.author:user} 🏆`); }
-  if (cmd === 'sorteio') return msg.reply(`🎉 **SORTEIO:** ${args.join(' ')||'Prêmio'} - Participa reagindo! Sorteio em 24h!`);
+  if (cmd === 'sorteio') return msg.reply(`🎉 **SORTEIO:** ${args.join(' ')||'Prêmio'} - Participa reagindo!`);
   if (cmd === 'enquete') return msg.reply(`📊 **ENQUETE:** ${args.join(' ')||'Pergunta?'}\n✅ Sim | ❌ Não`);
   if (cmd === 'abraco') { if(!user) return msg.reply('Marca alguém: !abraco @pessoa'); return msg.reply(`🤗 ${msg.author} abraçou ${user}!`); }
   if (cmd === 'tapa') { if(!user) return msg.reply('Marca alguém: !tapa @pessoa'); return msg.reply(`👋 ${msg.author} deu um tapa em ${user}!`); }
   if (cmd === 'beijo') { if(!user) return msg.reply('Marca alguém: !beijo @pessoa'); return msg.reply(`😘 ${msg.author} beijou ${user}!`); }
-  if (cmd === 'ship') { if(!user) return msg.reply('Marca alguém: !ship @pessoa'); return msg.reply(`💘 **SHIP:** ${msg.author} + ${user} = **${Math.floor(Math.random()*101)}%** de compatibilidade!`); }
+  if (cmd === 'ship') { if(!user) return msg.reply('Marca alguém: !ship @pessoa'); return msg.reply(`💘 **SHIP:** ${msg.author} + ${user} = **${Math.floor(Math.random()*101)}%**!`); }
   if (cmd === 'crush') { if(!user) return msg.reply('Marca teu crush: !crush @pessoa'); return msg.reply(`💌 ${msg.author} tem crush em ${user}! 😳`); }
-  if (cmd === 'casar') { if(!user) return msg.reply('Marca alguém: !casar @pessoa'); casados[msg.author.id]=user.id; return msg.reply(`💍 ${msg.author} e ${user} agora estão CASADOS! Parabéns!`); }
+  if (cmd === 'casar') { if(!user) return msg.reply('Marca alguém: !casar @pessoa'); casados[msg.author.id]=user.id; return msg.reply(`💍 ${msg.author} e ${user} agora estão CASADOS!`); }
   if (cmd === 'divorcio') { delete casados[msg.author.id]; return msg.reply(`💔 ${msg.author} se divorciou!`); }
 
   // ECONOMIA / PERFIL
@@ -70,7 +87,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'perfil') return msg.reply(`👤 **PERFIL ${target.tag}**\n💰 Saldo: ${saldo(target.id)} coins\n💍 Casado com: ${casados[target.id]?`<@${casados[target.id]}>`:'Solteiro(a)'}`);
   if (cmd === 'rank' || cmd === 'level') return msg.reply(`📈 **LEVEL ${target.tag}:** Level ${Math.floor(saldo(target.id)/100)+1} | Coins: ${saldo(target.id)}`);
 
-  // APOSTAS ANTIGAS
+  // APOSTAS
   if (cmd === 'historico') return msg.reply(`📜 **HISTÓRICO:**\n${historico.length?historico.join('\n'):'Nenhuma aposta ainda.'}`);
   if (cmd === 'topapostador') return msg.reply(`🏆 **TOP APOSTADOR:** Ninguém ainda`);
   if (cmd === 'vencedor') { if(!user) return msg.reply('Usa: !vencedor @pessoa'); historico.push(`Vencedor: ${user.tag}`); return msg.reply(`🏆 Vencedor: ${user} parabéns!`); }

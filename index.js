@@ -15,7 +15,7 @@ let TAXA_NORMAL = 0.10;
 let TAXA_VIP = 0.00;
 let PRECO_VIP = 4.99;
 let cupons = { 'BAIANO25': 25, 'ART10': 10, 'VIP100': 100, 'ART15': 15 };
-let CANAL_CUPOM_ID = 'COLOCA O ID DO CANAL DE CUPONS AQUI'; // <-- TROCA ISSO! Botão direito no canal > Copiar ID
+let CANAL_CUPOM_ID = '1582197949394325604';
 
 function isDono(msg) {
   if (msg.author.id === msg.guild.ownerId) return true;
@@ -59,12 +59,10 @@ function calcPremio(valorStr, isVip) {
 }
 function temVip(member) { if (!member) return false; return member.roles.cache.some(r => r.name.toLowerCase().includes('vip')); }
 function temVitalicio(member) { if (!member) return false; return member.roles.cache.some(r => r.name.toLowerCase().includes('vitalicio')); }
-
-// ===== BOT CRIA CUPOM SOZINHO =====
 let cuponsAutoNomes = ['SEXTOU', 'SABADAO', 'DOMINGAO', 'ARTLUCK', 'BAIANO', 'X1LOKO'];
 function criarCupomAuto() {
   let codigo = cuponsAutoNomes[Math.floor(Math.random() * cuponsAutoNomes.length)] + Math.floor(Math.random() * 100);
-  let pct = Math.random() < 0.05 ? 100 : 10 + Math.floor(Math.random() * 16); // 95% = 10-25% | 5% = 100% RARO
+  let pct = Math.random() < 0.05 ? 100 : 10 + Math.floor(Math.random() * 16);
   cupons[codigo] = pct;
   return { codigo, pct };
 }
@@ -383,12 +381,10 @@ client.on('messageCreate', async (msg) => {
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });
-
-// ===== BOT CRIA CUPOM SOZINHO - SEXTA/SAB/DOM 18h =====
 let jaCriouHoje = '';
 setInterval(() => {
   let agora = new Date();
-  let dia = agora.getDay(); // 5=sexta, 6=sabado, 0=domingo
+  let dia = agora.getDay();
   let hora = agora.getHours(); let minuto = agora.getMinutes();
   let chaveDia = agora.toDateString();
   if ((dia === 5 || dia === 6 || dia === 0) && hora === 18 && minuto === 0 && jaCriouHoje !== chaveDia) {
@@ -401,5 +397,4 @@ setInterval(() => {
     }
   }
 }, 60 * 1000);
-
 client.login(process.env.TOKEN);

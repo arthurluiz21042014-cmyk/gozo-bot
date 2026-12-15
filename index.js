@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + REGRAS GIGANTES
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -20,21 +20,18 @@ client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   if (afks[msg.author.id]) { delete afks[msg.author.id]; msg.reply('👋 Voltou do AFK!'); }
 
-  // 🛡️ PROTEÇÃO - FUNCIONA PRA TODO MUNDO, MENOS ADM
+  // 🛡️ PROTEÇÃO
   if (!msg.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-    // Anti-link
     if (msg.content.includes('discord.gg') || msg.content.includes('discord.com/invite') || msg.content.includes('https://') || msg.content.includes('http://')) {
       await msg.delete().catch(()=>{});
       return msg.channel.send(`❌ ${msg.author}, **proibido mandar link aqui!**`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
     }
-    // Anti-xingamento
     const palavroes = ['fdp','vsf','krl','porra','caralho','merda','otario','idiota','bosta','arrombado'];
     const texto = msg.content.toLowerCase();
     if (palavroes.some(p => texto.includes(p))) {
       await msg.delete().catch(()=>{});
       return msg.channel.send(`⚠️ ${msg.author}, **sem xingar aqui!** Respeita o server X!T!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
     }
-    // Anti-spam
     const agora = Date.now();
     const dados = spamMap.get(msg.author.id) || { count: 0, time: agora };
     if (agora - dados.time < 5000) {
@@ -88,7 +85,16 @@ client.on('messageCreate', async (msg) => {
 
   // GERAIS
   if (cmd === 'ping') return msg.reply(`🏓 Pong! ${client.ws.ping}ms`);
-  if (cmd === 'regras') return msg.reply(`📜 **REGRAS X!T:**\n1. Sem xingar ADM\n2. Sem vazar aposta\n3. Pague antes de jogar\n4. Comprovante no ticket\n5. Sem hack`);
+  if (cmd === 'regras') {
+    const embed = new EmbedBuilder()
+      .setColor('#FF0000')
+      .setTitle('📜 REGRAS X!T - LEIA TUDO!')
+      .setDescription('**QUEM NÃO SEGUIR, TOMA BAN!**\n\n**1.** 🚫 **SEM XINGAR ADM**\nRespeita quem tá trabalhando!\n\n**2.** 🚫 **SEM VAZAR APOSTA**\nVazou = Ban na hora!\n\n**3.** 💰 **PAGUE ANTES DE JOGAR**\nSem comprovante, sem X1!\n\n**4.** 🧾 **COMPROVANTE NO TICKET**\nManda o print no ticket, não no chat!\n\n**5.** 🚫 **SEM HACK / TRAPAÇA**\nPegou hack = Ban permanente!\n\n**6.** 🚫 **SEM LINK DE OUTRO SERVER**\nBot apaga na hora!\n\n**7.** 🤝 **RESPEITA TODO MUNDO**\nSem racismo, sem preconceito!\n\n**8.** 📩 **DÚVIDA? ABRE TICKET**\nUsa `!ticket` e fala com ADM!')
+      .setThumbnail(msg.guild.iconURL({ size: 512 }))
+      .setFooter({ text: 'X!T ARTHUR • Ao entrar, você aceita as regras!' })
+      .setTimestamp();
+    return msg.reply({ embeds: [embed] });
+  }
   if (cmd === 'avatar') return msg.reply(target.displayAvatarURL({ size: 512 }));
   if (cmd === 'userinfo') return msg.reply(`👤 **${target.tag}**\nID: ${target.id}\nConta criada: ${target.createdAt.toLocaleDateString('pt-BR')}`);
   if (cmd === 'id') return msg.reply(`🆔 Seu ID: ${msg.author.id} | Server: ${msg.guild.id}`);

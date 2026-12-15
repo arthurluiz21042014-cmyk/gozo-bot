@@ -2,18 +2,16 @@ const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder
 const fs = require('fs');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
-// ===== BANCO - SALVA TUDO =====
 let banco = { saldos: {}, levels: {}, reps: {}, idsFF: {}, hist: {}, tickets: {} };
 try { if (fs.existsSync('banco.json')) banco = JSON.parse(fs.readFileSync('banco.json')); } catch(e) {}
 function salvar() { fs.writeFileSync('banco.json', JSON.stringify(banco)); }
 let saldos = banco.saldos; let levels = banco.levels; let reps = banco.reps; let idsFF = banco.idsFF; let hist = banco.hist;
-if (!banco.tickets) banco.tickets = {};
-
 let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let comprovantes = {}; let ultimoTeste = {}; let cooldownFila = {}; let ticketsAtivos = {};
 let CHAVE_PIX = '+5521980599808';
 let NOME_PIX = 'Arthur Luiz dos Anjos';
 let CIDADE_PIX = 'RIO DE JANEIRO';
-let TAXA = 0.10; // 10% PRA TU
+let TAXA_NORMAL = 0.10;
+let TAXA_VIP = 0.00;
 
 function crc16(str) {
   let crc = 0xFFFF;
@@ -40,107 +38,146 @@ function gerarPix(chave, nome, cidade, valor) {
   return semCrc + crc16(semCrc);
 }
 function getHist(id) { if (!hist[id]) hist[id] = { v: 0, d: 0, lucro: 0 }; return hist[id]; }
-function calcPremio(valorStr) {
+function calcPremio(valorStr, isVip) {
   let v = parseFloat(valorStr.replace(',', '.'));
-  let total = v * 2; let taxa = total * TAXA; let premio = total - taxa;
-  return { total: total.toFixed(2), taxa: taxa.toFixed(2), premio: premio.toFixed(2) };
+  let taxa = isVip ? TAXA_VIP : TAXA_NORMAL;
+  let total = v * 2; let taxaVal = total * taxa; let premio = total - taxaVal;
+  return { total: total.toFixed(2), taxa: taxaVal.toFixed(2), premio: premio.toFixed(2), taxaPct: (taxa*100) + '%' };
 }
 
-const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!','Por que a galinha atravessou a rua? Pra chegar do outro lado!'];
-const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!','Seu pai e padeiro? Porque tu e um sonho!'];
+const piadas = ['Por que o pato caiu? Porque ele era pato...','Qual o peixe que cai do ceu? O peixe-chuva!'];
+const cantadas = ['Se beleza fosse tempo, tu seria eternidade!','Tu e Wi-Fi? Porque eu to sentindo conexao!'];
 const memes = ['https://i.imgur.com/8Km9tLL.png','https://i.imgur.com/3Gvw5sV.jpg'];
 const VALORES = ['100,00','50,00','20,00','10,00','5,00','3,00','2,00','1,00','0,50'];
+const VALORES_VIP = ['50,00','25,00','10,00','5,00','2,50','1,50','1,00','0,50','0,25'];
 
-function criarPainel(tipo, valor) {
+function criarPainel(tipo, valor, isVip = false) {
   let is1x1 = tipo.startsWith('1x1');
   let desc = is1x1 ? 'Gelo Normal:\nNenhum jogador na fila\nGelo Infinito:\nNenhum jogador na fila' : 'Jogadores:\nNenhum jogador na fila';
-  const embed = new EmbedBuilder().setTitle(tipo + ' | R$ ' + valor).setDescription(desc).setColor(0xFFCC00).setFooter({ text: 'Apostas ART - Taxa 10%' }).setTimestamp();
+  if (isVip) desc += '\n\n💎 CANAL VIP - SEM TAXA! 💎';
+  const embed = new EmbedBuilder().setTitle(tipo + ' | R$ ' + valor + (isVip ? ' 💎' : '')).setDescription(desc).setColor(isVip ? 0x00FFFF : 0xFFCC00).setFooter({ text: isVip ? 'Apostas ART - VIP 0% taxa' : 'Apostas ART - Taxa 10%' }).setTimestamp();
   let row = is1x1 ? new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('gel_normal_' + tipo + '_' + valor).setLabel('Gelo Normal').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId('gel_inf_' + tipo + '_' + valor).setLabel('Gelo Infinito').setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId('sair_' + tipo + '_' + valor).setLabel('Sair').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId((isVip ? 'vip_' : '') + 'gel_normal_' + tipo + '_' + valor).setLabel('Gelo Normal').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId((isVip ? 'vip_' : '') + 'gel_inf_' + tipo + '_' + valor).setLabel('Gelo Infinito').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId((isVip ? 'vip_' : '') + 'sair_' + tipo + '_' + valor).setLabel('Sair').setStyle(ButtonStyle.Danger)
     ) : new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('entrar_' + tipo + '_' + valor).setLabel('Entrar').setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId('sair_' + tipo + '_' + valor).setLabel('Sair').setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId((isVip ? 'vip_' : '') + 'entrar_' + tipo + '_' + valor).setLabel('Entrar').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId((isVip ? 'vip_' : '') + 'sair_' + tipo + '_' + valor).setLabel('Sair').setStyle(ButtonStyle.Danger)
     );
   return { embeds: [embed], components: [row] };
 }
-async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v)); } }
+async function mandarPainel(channel, tipo) { for (let v of VALORES) { await channel.send(criarPainel(tipo, v, false)); } }
+async function mandarPainelVip(channel, tipo) { for (let v of VALORES_VIP) { await channel.send(criarPainel(tipo + ' [VIP 💎]', v, true)); } }
 
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
-  // ===== APROVAÇÃO DO DONO - ANTI GOLPE =====
+  // ===== APROVAR PAGAMENTO =====
   if (i.customId === 'aprovar_pagamento') {
-    if (i.user.id !== i.guild.ownerId) return i.reply({ content: 'Só o dono pode aprovar!', ephemeral: true });
-    let cid = i.channel.id;
-    if (!ticketsAtivos[cid]) return i.reply({ content: 'Ticket não achado!', ephemeral: true });
-    ticketsAtivos[cid].aprovados = (ticketsAtivos[cid].aprovados || 0) + 1;
-    if (ticketsAtivos[cid].aprovados < 2) return i.reply({ content: '✅ Pagamento 1/2 aprovado pelo dono! Falta 1!' });
-    let t = ticketsAtivos[cid];
-    await i.reply({ content: '✅✅ DONO APROVOU OS 2 PAGAMENTOS!\n\nPODEM COMEÇAR!\nPremio: R$ ' + t.premio + ' (Taxa ART: R$ ' + t.taxa + ')\nMandem !id SEU-ID\nBoa sorte! 🔥' });
-    await i.channel.send('🏆 QUEM GANHOU? Dono usa !vencedor @pessoa pra registrar!');
+    if (i.user.id !== i.guild.ownerId) return i.reply({ content: 'Só o dono!', ephemeral: true });
+    let t = ticketsAtivos[i.channel.id]; if (!t) return i.reply({ content: 'Ticket não achado!', ephemeral: true });
+    t.aprovados = (t.aprovados || 0) + 1;
+    if (t.aprovados < 2) return i.reply({ content: '✅ Pagamento 1/2 aprovado! Falta 1!' });
+    await i.reply({ content: '✅✅ DONO APROVOU OS 2!\nPODEM COMEÇAR!\nPrêmio: R$ ' + t.premio + ' (Taxa: R$ ' + t.taxa + ')\nMandem !id SEU-ID\nQuando acabar, o vencedor clica em 🏆 GANHEI e manda o print do histórico!' });
     return;
   }
   if (i.customId === 'reprovar_pagamento') {
-    if (i.user.id !== i.guild.ownerId) return i.reply({ content: 'Só o dono pode reprovar!', ephemeral: true });
-    return i.reply({ content: '❌ Pagamento REPROVADO pelo dono! Manda o comprovante de verdade ou vai tomar ban!' });
+    if (i.user.id !== i.guild.ownerId) return i.reply({ content: 'Só o dono!', ephemeral: true });
+    return i.reply({ content: '❌ REPROVADO! Manda comprovante de verdade!' });
   }
-  if (i.customId === 'fechar_ticket') {
-    await i.reply({ content: 'Fechando ticket em 5 segundos...' });
-    setTimeout(() => { i.channel.delete().catch(() => {}); }, 5000); return;
-  }
+  if (i.customId === 'fechar_ticket') { await i.reply({ content: 'Fechando em 5 seg...' }); setTimeout(() => { i.channel.delete().catch(() => {}); }, 5000); return; }
   if (i.customId === 'mandei_comprovante') {
     let cid = i.channel.id;
     if (!comprovantes[cid]) comprovantes[cid] = [];
-    if (comprovantes[cid].includes(i.user.id)) return i.reply({ content: 'Tu já clicou! Manda a FOTO do comprovante aqui!', ephemeral: true });
+    if (comprovantes[cid].includes(i.user.id)) return i.reply({ content: 'Tu já clicou! Manda a FOTO!', ephemeral: true });
     comprovantes[cid].push(i.user.id);
-    if (comprovantes[cid].length < 2) {
-      await i.reply({ content: '📸 ' + i.user.username + ' disse que mandou! (1/2)\n⚠️ MANDA A FOTO DO COMPROVANTE AQUI! O dono vai conferir!' });
-      await i.channel.send('<@' + i.guild.ownerId + '> 👀 ' + i.user.username + ' clicou! Confere a FOTO dele! (1/2)');
-      return;
-    }
-    await i.reply({ content: '📸 OS 2 CLICARAM!\n\nDONO, confere as 2 FOTOS e clica em APROVAR!\nSe for falso, clica em REPROVAR!' });
+    if (comprovantes[cid].length < 2) { await i.reply({ content: '📸 ' + i.user.username + ' mandou! (1/2) Manda a FOTO!' }); await i.channel.send('<@' + i.guild.ownerId + '> 👀 Confere a FOTO! (1/2)'); return; }
+    await i.reply({ content: '📸 OS 2 CLICARAM! Dono confere as FOTOS!' });
     let rowDono = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId('aprovar_pagamento').setLabel('✅ APROVAR OS 2').setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId('reprovar_pagamento').setLabel('❌ REPROVAR').setStyle(ButtonStyle.Danger)
     );
-    await i.channel.send({ content: '<@' + i.guild.ownerId + '> 🔔 CONFERE OS COMPROVANTES! São verdadeiros?', components: [rowDono] });
+    await i.channel.send({ content: '<@' + i.guild.ownerId + '> 🔔 CONFERE OS COMPROVANTES!', components: [rowDono] });
     return;
   }
-  // ===== ENTRAR NA FILA COM COOLDOWN + ANTI-SPAM =====
-  let partes = i.customId.split('_'); let valor = partes[partes.length - 1];
-  let tipoFila = i.customId.replace('gel_normal_', '').replace('gel_inf_', '').replace('entrar_', '').replace('sair_', '');
+  // ===== GANHEI AUTOMÁTICO =====
+  if (i.customId === 'ganhei') {
+    let t = ticketsAtivos[i.channel.id];
+    if (!t) return i.reply({ content: 'Ticket não achado! Usa !vencedor', ephemeral: true });
+    if (t.ganhador) return i.reply({ content: 'Já tem um ganhador aguardando confirmação: ' + t.ganhadorNome, ephemeral: true });
+    t.ganhador = i.user.id; t.ganhadorNome = i.user.username; t.aguardando = true;
+    await i.reply({ content: '🏆 ' + i.user.username + ' disse que GANHOU!\n\n📸 MANDA O PRINT DO HISTÓRICO DO FREE FIRE AQUI AGORA!' });
+    let rowConfirma = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('confirmo_derrota').setLabel('✅ CONFIRMO QUE PERDI').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId('contestar').setLabel('❌ ELE TÁ MENTINDO').setStyle(ButtonStyle.Primary)
+    );
+    await i.channel.send({ content: 'Adversário, tu confirma? Se tu não responder em 5 minutos, a vitória vai automática pro ' + i.user.username + '!\nConfere o print dele!', components: [rowConfirma] });
+    setTimeout(async () => {
+      let tt = ticketsAtivos[i.channel.id];
+      if (tt && tt.aguardando && tt.ganhador === i.user.id) {
+        let h = getHist(tt.ganhador); h.v++; h.lucro += parseFloat(tt.premio); salvar();
+        await i.channel.send('⏰ Ninguém contestou em 5 min!\n🏆 VITÓRIA AUTOMÁTICA!\n**' + tt.ganhadorNome + ' GANHOU e levou R$ ' + tt.premio + '!**\nParabéns! 🔥\nDono, paga ele!');
+        delete ticketsAtivos[i.channel.id]; salvar();
+      }
+    }, 5 * 60 * 1000);
+    return;
+  }
+  if (i.customId === 'confirmo_derrota') {
+    let t = ticketsAtivos[i.channel.id];
+    if (!t || !t.ganhador) return i.reply({ content: 'Ninguém clicou em GANHEI ainda!', ephemeral: true });
+    let ganhadorNome = t.ganhadorNome; let premio = t.premio; let ganhadorId = t.ganhador;
+    let h = getHist(ganhadorId); h.v++; h.lucro += parseFloat(premio); salvar();
+    await i.reply({ content: '✅ Derrota confirmada!' });
+    await i.channel.send('🏆 **FIM DO X1! ' + ganhadorNome + ' GANHOU e levou R$ ' + premio + '!**\nParabéns! 🔥\nDono, paga ele! Histórico atualizado! Usa !historico pra ver!');
+    delete ticketsAtivos[i.channel.id]; salvar();
+    return;
+  }
+  if (i.customId === 'contestar') {
+    let t = ticketsAtivos[i.channel.id];
+    if (t) t.aguardando = false;
+    await i.reply({ content: '🚨 CONTESTADO!' });
+    await i.channel.send('<@' + i.guild.ownerId + '> 🚨 TRETA! Um disse que ganhou e o outro disse que é mentira! Olha o print do histórico e decide quem ganhou! Usa !vencedor @quem-ganhou');
+    return;
+  }
+  // ===== FILA NORMAL + VIP =====
+  let isVip = i.customId.startsWith('vip_');
+  let customSemVip = i.customId.replace('vip_', '');
+  let partes = customSemVip.split('_'); let valor = partes[partes.length - 1];
+  let tipoFila = customSemVip.replace('gel_normal_', '').replace('gel_inf_', '').replace('entrar_', '').replace('sair_', '');
+  if (isVip) {
+    let membro = await i.guild.members.fetch(i.user.id).catch(() => null);
+    let temVip = membro && membro.roles.cache.some(r => r.name.toLowerCase().includes('vip'));
+    if (!temVip && i.user.id !== i.guild.ownerId) return i.reply({ content: '💎 Esse painel é só pra VIP!', ephemeral: true });
+  }
   if (!fila[tipoFila]) fila[tipoFila] = [];
-  if (i.customId.startsWith('sair')) { fila[tipoFila] = fila[tipoFila].filter(u => u !== i.user.username); return i.reply({ content: i.user.username + ' saiu da fila!' }); }
-  if (cooldownFila[i.user.id] && Date.now() - cooldownFila[i.user.id] < 10000) return i.reply({ content: 'Calma! Espera 10 seg pra entrar de novo!', ephemeral: true });
+  if (customSemVip.startsWith('sair')) { fila[tipoFila] = fila[tipoFila].filter(u => u !== i.user.username); return i.reply({ content: i.user.username + ' saiu da fila!' }); }
+  if (cooldownFila[i.user.id] && Date.now() - cooldownFila[i.user.id] < 10000) return i.reply({ content: 'Calma! Espera 10 seg!', ephemeral: true });
   if (fila[tipoFila].includes(i.user.username)) return i.reply({ content: 'Tu já tá na fila!', ephemeral: true });
-  // Anti conta fake: já tá em outro ticket?
-  for (let cid in ticketsAtivos) { if (ticketsAtivos[cid].jogadores && ticketsAtivos[cid].jogadores.includes(i.user.id)) return i.reply({ content: 'Tu já tá em um ticket aberto! Termina ele primeiro!', ephemeral: true }); }
   cooldownFila[i.user.id] = Date.now();
   fila[tipoFila].push(i.user.username);
-  if (fila[tipoFila].length < 2) return i.reply({ content: 'TICKET X1\nJogador: ' + i.user.username + ' entrou!\nAguardando adversário... (1/2)' });
+  if (fila[tipoFila].length < 2) return i.reply({ content: (isVip ? '💎 TICKET VIP\n' : 'TICKET X1\n') + i.user.username + ' entrou! (1/2)' });
   let jogador1 = fila[tipoFila][0]; let jogador2 = fila[tipoFila][1]; fila[tipoFila] = [];
   let dono = null; try { dono = await i.guild.members.fetch(i.guild.ownerId); } catch(e) {}
   let statusDono = dono ? (dono.presence ? dono.presence.status : 'offline') : 'offline';
   let donoOn = statusDono !== 'offline';
-  let avisoDono = donoOn ? '✅ DONO ESTÁ ON! Pode pagar tranquilo!' : '⚠️ DONO ESTÁ OFF! NÃO PAGA AINDA!';
+  let avisoDono = donoOn ? '✅ DONO ESTÁ ON!' : '⚠️ DONO ESTÁ OFF! NÃO PAGA AINDA!';
   let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, valor);
   let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
-  let calc = calcPremio(valor);
-  let textoTicket = 'TICKET X1 ABERTO!\n\n' + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + ' cada\nTotal: R$ ' + calc.total + '\n🏆 Prêmio vencedor: R$ ' + calc.premio + '\n💰 Taxa ART (10%): R$ ' + calc.taxa + '\nSEM TELA!\n\n' + avisoDono + '\n\nPAGUEM O PIX:\nNome: ' + NOME_PIX + '\nChave: ' + CHAVE_PIX + '\n\nPIX COPIA E COLA:\n' + codigoPix + '\n\n1- Paga o PIX\n2- Manda a FOTO do comprovante aqui\n3- Clica em Mandei Comprovante\n4- Dono aprova e libera o jogo!';
-  let canal = await i.guild.channels.create({ name: 'ticket-x1-' + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
+  let calc = calcPremio(valor, isVip);
+  let textoTicket = (isVip ? '💎 TICKET VIP - SEM TAXA! 💎\n\n' : 'TICKET X1 ABERTO!\n\n') + jogador1 + ' VS ' + jogador2 + '\nValor: R$ ' + valor + ' cada\nTotal: R$ ' + calc.total + '\n🏆 Prêmio: R$ ' + calc.premio + '\n💰 Taxa ART (' + calc.taxaPct + '): R$ ' + calc.taxa + '\nSEM TELA!\n\n' + avisoDono + '\n\nPAGUEM O PIX:\nNome: ' + NOME_PIX + '\nChave: ' + CHAVE_PIX + '\n\nPIX COPIA E COLA:\n' + codigoPix + '\n\n1- Paga o PIX\n2- Manda FOTO do comprovante\n3- Clica Mandei Comprovante\n4- Dono aprova\n5- Jogou? Vencedor clica 🏆 GANHEI e manda print do histórico!';
+  let canal = await i.guild.channels.create({ name: (isVip ? 'ticket-vip-' : 'ticket-x1-') + jogador1 + '-' + jogador2, type: 0 }).catch(() => null);
   if (canal) {
-    ticketsAtivos[canal.id] = { jogadores: [i.user.id], j1: jogador1, j2: jogador2, valor, premio: calc.premio, taxa: calc.taxa, aprovados: 0 };
-    let embedQR = new EmbedBuilder().setTitle('TICKET X1 ABERTO!').setDescription(textoTicket).setImage(qrUrl).setColor(donoOn ? 0x00FF00 : 0xFF0000).setFooter({ text: 'Apostas ART' });
+    ticketsAtivos[canal.id] = { jogadores: [i.user.id], j1: jogador1, j2: jogador2, valor, premio: calc.premio, taxa: calc.taxa, taxaPct: calc.taxaPct, aprovados: 0, isVip };
+    let embedQR = new EmbedBuilder().setTitle(isVip ? '💎 TICKET VIP ABERTO!' : 'TICKET X1 ABERTO!').setDescription(textoTicket).setImage(qrUrl).setColor(isVip ? 0x00FFFF : (donoOn ? 0x00FF00 : 0xFF0000)).setFooter({ text: 'Apostas ART' });
     let rowBotoes = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId('mandei_comprovante').setLabel('Mandei Comprovante').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('ganhei').setLabel('🏆 GANHEI').setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
     );
     await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
     await canal.send('PIX COPIA E COLA:\n' + codigoPix).catch(() => {});
-    await canal.send('<@' + i.guild.ownerId + '> 🔔 NOVO TICKET! ' + jogador1 + ' VS ' + jogador2 + ' - R$ ' + valor + ' - Teu lucro: R$ ' + calc.taxa).catch(() => {});
+    await canal.send('<@' + i.guild.ownerId + '> 🔔 NOVO TICKET ' + (isVip ? 'VIP 💎' : '') + '! ' + jogador1 + ' VS ' + jogador2 + ' - R$ ' + valor + ' - Teu lucro: R$ ' + calc.taxa).catch(() => {});
   }
-  return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\nPrêmio: R$ ' + calc.premio + ' | Taxa ART: R$ ' + calc.taxa });
+  return i.reply({ content: '2 JOGADORES! TICKET ABERTO!\n' + jogador1 + ' VS ' + jogador2 + '\nPrêmio: R$ ' + calc.premio + ' | Taxa: R$ ' + calc.taxa });
 });
 
 client.on('messageCreate', async (msg) => {
@@ -151,7 +188,7 @@ client.on('messageCreate', async (msg) => {
   if (afks[id]) { afks[id] = null; msg.reply('Você voltou do AFK!'); }
   if (msg.mentions.users.size > 0) { msg.mentions.users.forEach(u => { if (afks[u.id]) msg.reply(u.username + ' está AFK: ' + afks[u.id]); }); }
 
-  if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo');
+  if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo 5- Aposta só pra +18');
   if (cmd === '!ping') return msg.reply('Pong! ' + client.ws.ping + 'ms');
   if (cmd === '!avatar') return msg.channel.send(user.displayAvatarURL({ size: 512 }));
   if (cmd === '!userinfo') return msg.channel.send('Usuário: ' + user.username + '\nID: ' + user.id + '\nConta criada: ' + user.createdAt);
@@ -175,7 +212,6 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!divorcio') { casados[id] = null; return msg.channel.send(msg.author.username + ' se divorciou!'); }
   if (cmd === '!rep') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém!'); if (!reps[u.id]) reps[u.id] = 0; reps[u.id]++; salvar(); return msg.channel.send(u.username + ' ganhou +1 rep! Total: ' + reps[u.id]); }
   if (cmd === '!afk') { afks[id] = texto || 'AFK'; return msg.reply('Você está AFK: ' + afks[id]); }
-
   if (cmd === '!saldo') return msg.reply('Seu saldo: ' + saldos[id] + ' moedas');
   if (cmd === '!daily') { saldos[id] += 100; salvar(); return msg.reply('Daily! Você ganhou 100 moedas! Saldo: ' + saldos[id]); }
   if (cmd === '!loja') return msg.channel.send('LOJA:\n1- VIP - 1000 moedas\n2- Cargo Colorido - 500 moedas\nUse !comprar <item>');
@@ -186,52 +222,64 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!rank') return msg.channel.send('Rank de ' + msg.author.username + ' - Level: ' + levels[id]);
   if (cmd === '!level') return msg.channel.send(msg.author.username + ' está no level ' + levels[id]);
 
-  // ===== HISTÓRICO + TOP APOSTADOR + VENCEDOR + REEMBOLSO =====
-  if (cmd === '!historico') { let u = msg.mentions.users.first() || msg.author; let h = getHist(u.id); return msg.channel.send('📊 HISTÓRICO DE ' + u.username + '\n✅ Vitórias: ' + h.v + '\n❌ Derrotas: ' + h.d + '\n💰 Lucro total: R$ ' + h.lucro.toFixed(2) + '\nWinRate: ' + (h.v + h.d === 0 ? '0%' : Math.round(h.v / (h.v + h.d) * 100) + '%')); }
+  // ===== VIP VENDER =====
+  if (cmd === '!comprarvip') return msg.channel.send('💎 COMPRAR VIP 💎\n\n🔥 MENSAL: R$14,90 - 30 dias\n👑 VITALÍCIO: R$49,90 - Pra sempre\n\nVantagens:\n- Canal VIP com X1 pela METADE do preço\n- SEM TAXA! Paga R$5 leva R$10!\n- Prioridade nos tickets\n\nPra comprar:\n1- Paga o PIX: ' + CHAVE_PIX + ' (' + NOME_PIX + ')\n2- Manda o comprovante aqui\n3- Marca o dono\n4- Ganha o cargo na hora!');
+  if (cmd === '!darvip') {
+    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono pode dar VIP!');
+    let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !darvip @pessoa');
+    let cargoVip = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vip'));
+    if (!cargoVip) return msg.reply('Cria o cargo VIP primeiro!');
+    await m.roles.add(cargoVip).catch(() => {});
+    return msg.channel.send('💎 ' + m.user.username + ' AGORA É VIP! Bem-vindo ao canal VIP! Preços pela metade e SEM TAXA!');
+  }
+  if (cmd === '!tirarvip') {
+    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!');
+    let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !tirarvip @pessoa');
+    let cargoVip = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vip'));
+    if (cargoVip) await m.roles.remove(cargoVip).catch(() => {});
+    return msg.channel.send('💎 VIP removido de ' + m.user.username);
+  }
+
+  if (cmd === '!historico') { let u = msg.mentions.users.first() || msg.author; let h = getHist(u.id); return msg.channel.send('📊 HISTÓRICO DE ' + u.username + '\n✅ Vitórias: ' + h.v + '\n❌ Derrotas: ' + h.d + '\n💰 Lucro total: R$ ' + h.lucro.toFixed(2)); }
   if (cmd === '!topapostador') { let top = Object.entries(hist).sort((a, b) => b[1].lucro - a[1].lucro).slice(0, 5).map((e, i) => (i + 1) + ' - <@' + e[0] + '> Lucro: R$ ' + e[1].lucro.toFixed(2) + ' | ' + e[1].v + 'V - ' + e[1].d + 'D').join('\n'); return msg.channel.send('🏆 TOP APOSTADORES:\n' + (top || 'Ninguém apostou ainda')); }
   if (cmd === '!vencedor') {
     if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono pode marcar vencedor!');
     let win = msg.mentions.users.first(); if (!win) return msg.reply('Usa: !vencedor @quem-ganhou');
     let t = ticketsAtivos[msg.channel.id]; if (!t) return msg.reply('Usa isso dentro do ticket!');
     let hWin = getHist(win.id); hWin.v++; hWin.lucro += parseFloat(t.premio); salvar();
-    // Acha o perdedor
-    let perdedorId = t.jogadores.find(x => x !== win.id);
-    // Como só salvamos 1 id, tenta achar pelo nome - se não achar, só registra vencedor
-    await msg.channel.send('🏆 ' + win.username + ' VENCEU e levou R$ ' + t.premio + '!\n💰 Taxa ART: R$ ' + t.taxa + '\nHistórico atualizado! Usa !historico pra ver!');
+    await msg.channel.send('🏆 **' + win.username + ' GANHOU e levou R$ ' + t.premio + '!**\n💰 Taxa ART: R$ ' + t.taxa + ' (' + t.taxaPct + ')\nHistórico atualizado!');
     delete ticketsAtivos[msg.channel.id]; salvar(); return;
   }
   if (cmd === '!reembolso') {
-    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono pode dar reembolso!');
+    if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!');
     let u = msg.mentions.users.first(); if (!u) return msg.reply('Usa: !reembolso @pessoa motivo');
     delete ticketsAtivos[msg.channel.id];
-    return msg.channel.send('💸 REEMBOLSO pra ' + u.username + '!\nMotivo: ' + texto + '\nDono, devolve o PIX dele manualmente!');
+    return msg.channel.send('💸 REEMBOLSO pra ' + u.username + '!\nMotivo: ' + texto);
   }
-  if (cmd === '!lucro') { if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!'); let totalTaxa = Object.values(ticketsAtivos).reduce((s, t) => s + parseFloat(t.taxa || 0), 0); return msg.channel.send('💰 Teu lucro em tickets abertos agora: R$ ' + totalTaxa.toFixed(2) + ' (10% de cada)'); }
-
+  if (cmd === '!lucro') { if (msg.author.id !== msg.guild.ownerId) return msg.reply('Só o dono!'); let totalTaxa = Object.values(ticketsAtivos).reduce((s, t) => s + parseFloat(t.taxa || 0), 0); return msg.channel.send('💰 Teu lucro em tickets abertos: R$ ' + totalTaxa.toFixed(2)); }
   if (cmd === '!id') { let meuId = args[1]; if (!meuId) return msg.reply('Usa assim: !id 123456789'); idsFF[id] = meuId; salvar(); return msg.channel.send('ID SALVO! ' + msg.author.username + ' - ID Free Fire: ' + meuId); }
   if (cmd === '!verid') { let u = msg.mentions.users.first() || msg.author; return msg.channel.send('ID de ' + u.username + ': ' + (idsFF[u.id] || 'Ainda não mandou! Digita !id SEU-ID')); }
-  if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch(e) {} if (!dono2) return msg.reply('Não achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st + (st === 'offline' ? ' - TÁ OFF!' : ' - TÁ ON!')); }
-
+  if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch(e) {} if (!dono2) return msg.reply('Não achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st); }
   if (cmd === '!testeticket') {
     if (ultimoTeste[id] && Date.now() - ultimoTeste[id] < 10000) return msg.reply('Calma! Espera 10 segundos!');
     ultimoTeste[id] = Date.now();
     let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, '0,50');
     let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
-    let calc = calcPremio('0,50');
+    let calc = calcPremio('0,50', false);
     let canal = await msg.guild.channels.create({ name: 'ticket-teste-' + msg.author.username, type: 0 }).catch(() => null);
     if (canal) {
-      ticketsAtivos[canal.id] = { jogadores: [id], j1: msg.author.username, j2: msg.author.username, valor: '0,50', premio: calc.premio, taxa: calc.taxa, aprovados: 0 };
+      ticketsAtivos[canal.id] = { jogadores: [id], j1: msg.author.username, j2: msg.author.username, valor: '0,50', premio: calc.premio, taxa: calc.taxa, taxaPct: calc.taxaPct, aprovados: 0 };
       let embedQR = new EmbedBuilder().setTitle('TICKET TESTE').setDescription('TESTE - Valor R$ 0,50\nPrêmio: R$ ' + calc.premio + ' | Taxa: R$ ' + calc.taxa + '\nPIX:\n' + codigoPix).setImage(qrUrl).setColor(0x00FF00);
       let rowBotoes = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('mandei_comprovante').setLabel('Mandei Comprovante').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId('ganhei').setLabel('🏆 GANHEI').setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId('fechar_ticket').setLabel('Fechar Ticket').setStyle(ButtonStyle.Danger)
       );
       await canal.send({ embeds: [embedQR], components: [rowBotoes] }).catch(() => {});
       await canal.send('PIX COPIA E COLA:\n' + codigoPix).catch(() => {});
     }
-    return msg.channel.send('Ticket de teste criado!');
+    return msg.channel.send('Ticket de teste criado! Testa o botão 🏆 GANHEI lá!');
   }
-
   if (cmd === '!limpar') { let q = parseInt(args[1]) || 10; msg.channel.bulkDelete(q).catch(() => msg.reply('Não consegui limpar!')); return; }
   if (cmd === '!fala') return msg.channel.send(texto);
   if (cmd === '!anuncio') return msg.channel.send('@everyone ANÚNCIO: ' + texto);
@@ -262,6 +310,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!4x4mobile') { await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! Só painel 4x4 Mobile!'); }
   if (cmd === '!4x4mobilador') { await mandarPainel(msg.channel, '4x4 Mobilador'); return msg.channel.send('PRONTO! Só painel 4x4 Mobilador!'); }
   if (cmd === '!4x4misto') { await mandarPainel(msg.channel, '4x4 Misto'); return msg.channel.send('PRONTO! Só painel 4x4 Misto!'); }
+  if (cmd === '!painelvip') { await mandarPainelVip(msg.channel, '1x1 Emulador'); return msg.channel.send('PRONTO! Painel VIP criado! Preços pela metade e SEM TAXA! 💎'); }
   if (cmd === '!painel') { let tipo = texto || '1x1 Emulador'; await mandarPainel(msg.channel, tipo); return msg.reply('Painel ' + tipo + ' criado!'); }
   if (cmd === '!painelemulador') { await mandarPainel(msg.channel, '1x1 Emulador'); await mandarPainel(msg.channel, '2x2 Emulador'); await mandarPainel(msg.channel, '3x3 Emulador'); await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Painéis Emulador!'); }
   if (cmd === '!painelmobile') { await mandarPainel(msg.channel, '1x1 Mobile'); await mandarPainel(msg.channel, '2x2 Mobile'); await mandarPainel(msg.channel, '3x3 Mobile'); await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! Painéis Mobile!'); }
@@ -275,7 +324,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os painéis criados!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('NOVOS: !historico !topapostador !vencedor @pessoa !reembolso @pessoa !lucro\nAntigos: !x1 !x1mobile !x1mobilador !2x2 !2x2mobile !2x2mobilador !2x2misto !3x3 !3x3mobile !3x3mobilador !3x3misto !4x4 !4x4mobile !4x4mobilador !4x4misto !setupall !testeticket !dono !id');
+  if (cmd === '!ajuda') return msg.channel.send('NOVOS: !painelvip !comprarvip !darvip @pessoa !tirarvip @pessoa\n!historico !topapostador !vencedor @pessoa !reembolso @pessoa !lucro\nAntigos: !x1 !x1mobile !x1mobilador !2x2 !2x2mobile !2x2mobilador !2x2misto !3x3 !3x3mobile !3x3mobilador !3x3misto !4x4 !4x4mobile !4x4mobilador !4x4misto !setupall !testeticket !dono !id');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });

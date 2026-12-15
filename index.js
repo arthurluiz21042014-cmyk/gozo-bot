@@ -1,79 +1,127 @@
-// X!T ARTHUR BOT - index.js - COMPLETO
+// X!T ARTHUR BOT - index.js - TUDO JUNTO SEM REPETIR
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
 const PREFIX = '!';
 let historico = [];
+let saldos = {};
+let afks = {};
+let casados = {};
+
+const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
+const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
+const memes = ["https://i.imgflip.com/4t0m.jpg", "https://i.imgflip.com/1bij.jpg", "https://i.imgflip.com/26am.jpg"];
 
 client.once('ready', () => console.log(`✅ Bot online: ${client.user.tag}`));
 
+function saldo(id){ if(!saldos[id]) saldos[id]=100; return saldos[id]; }
+
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
+  if (afks[msg.author.id]) { delete afks[msg.author.id]; msg.reply('👋 Voltou do AFK!'); }
   if (!msg.content.startsWith(PREFIX)) return;
   const args = msg.content.slice(1).trim().split(/ +/);
   const cmd = args.shift().toLowerCase();
   const user = msg.mentions.users.first();
+  const target = user || msg.author;
 
   // AJUDA
-  if (cmd === 'ajuda' || cmd === 'help') {
-    return msg.reply(`📋 **AJUDA - X!T ARTHUR**\n**GERAL:** !regras !ping !avatar !info !loja !dono !id !bot !invite !ticket !report\n**APOSTAS:** !historico !topapostador !vencedor @pessoa !reembolso @pessoa !lucro\n**X1:** !x1 !x1mobile !x1mobilador !x1emulador\n**X2:** !x2 !x2mobile !x2mobilador !x2misto !x2emulador\n**X3:** !x3 !x3mobile !x3mobilador !x3misto !x3emulador\n**X4:** !x4 !x4mobile !x4mobilador !x4misto !x4emulador\n**ADM:** !setupall !testeticket !painel x1 !painel loja !emulador`);
-  }
-
-  // NOVOS
-  if (cmd === 'historico') return msg.reply(`📜 **HISTÓRICO:**\n${historico.length ? historico.join('\n') : 'Nenhuma aposta ainda.'}`);
-  if (cmd === 'topapostador') return msg.reply(`🏆 **TOP APOSTADOR:** Ninguém ainda`);
-  if (cmd === 'vencedor') { if(!user) return msg.reply('Usa: !vencedor @pessoa'); historico.push(`Vencedor: ${user.tag}`); return msg.reply(`🏆 Vencedor: ${user} parabéns!`); }
-  if (cmd === 'reembolso') { if(!user) return msg.reply('Usa: !reembolso @pessoa'); return msg.reply(`💸 Reembolso feito pra ${user}`); }
-  if (cmd === 'lucro') return msg.reply(`💰 **LUCRO:** R$ ${historico.length * 10}`);
+  if (cmd === 'ajuda' || cmd === 'help') return msg.reply(`📋 **AJUDA X!T ARTHUR**\n**GERAL:** !regras !ping !avatar !userinfo !id !bot !invite !report\n**DIVERSÃO:** !piada !dado !moeda !ball !meme !cantada !sorte !roleta !duelo !sorteio !enquete !abraco !tapa !beijo !ship !crush !casar !divorcio\n**ECONOMIA:** !rep !afk !saldo !daily !loja !comprar !apostar !top !perfil !rank !level\n**ADM:** !limpar !fala !anuncio !ban !kick !mute !darcargo !tirarcargo !autorole !ticket !fechar !welcome !sugestao !setupall\n**X1-X4:** !x1 !x1mobile !x1mobilador !x1emulador !x2 !x2mobile !x2mobilador !x2misto !x2emulador !x3 !x3mobile !x3mobilador !x3misto !x3emulador !x4 !x4mobile !x4mobilador !x4misto !x4emulador\n**APOSTAS:** !historico !topapostador !vencedor !reembolso !lucro\n**PAINEL:** !painel x1 !painel loja !painelemulador !painelmobile !painelmobilador !painelmisto`);
 
   // GERAIS
   if (cmd === 'ping') return msg.reply(`🏓 Pong! ${client.ws.ping}ms`);
   if (cmd === 'regras') return msg.reply(`📜 **REGRAS X!T:**\n1. Sem xingar ADM\n2. Sem vazar aposta\n3. Pague antes de jogar\n4. Comprovante no ticket\n5. Sem hack`);
-  if (cmd === 'avatar') return msg.reply((user || msg.author).displayAvatarURL({ size: 512 }));
-  if (cmd === 'id') return msg.reply(`🆔 Seu ID: ${msg.author.id}`);
-  if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
-  if (cmd === 'loja') return msg.reply(`🛒 **LOJA X!T**\n👑 VIP R$15/mês\n🔥 X1 - R$10/20/50\n📩 !ticket pra comprar`);
-  if (cmd === 'dono') {
-    const dono = await msg.guild.fetchOwner();
-    const membro = await msg.guild.members.fetch(dono.id).catch(()=>null);
-    const status = membro?.presence?.status || 'off';
-    const on = status === 'online' || status === 'dnd' || status === 'idle' ? '🟢 ON' : '🔴 OFF';
-    return msg.reply(`👑 Dono: ${dono.user.tag} está ${on}`);
-  }
+  if (cmd === 'avatar') return msg.reply(target.displayAvatarURL({ size: 512 }));
+  if (cmd === 'userinfo') return msg.reply(`👤 **${target.tag}**\nID: ${target.id}\nConta criada: ${target.createdAt.toLocaleDateString('pt-BR')}`);
+  if (cmd === 'id') return msg.reply(`🆔 Seu ID: ${msg.author.id} | Server: ${msg.guild.id}`);
   if (cmd === 'bot') return msg.reply(`🤖 **X!T BOT** | Prefixo: ! | Usa !ajuda`);
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
-  if (cmd === 'ticket') {
-    const canal = await msg.guild.channels.create({ name: `ticket-${msg.author.username}`, type: ChannelType.GuildText, permissionOverwrites: [{ id: msg.guild.id, deny: [PermissionsBitField.Flags.ViewChannel] }, { id: msg.author.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] }] });
-    return msg.reply(`✅ Ticket criado: ${canal}`);
-  }
-  if (cmd === 'testeticket') return msg.reply(`✅ **TESTE TICKET** Funcionando! Testa: !ticket`);
-  if (cmd === 'report') return msg.reply(`🚨 Report enviado: ${args.join(' ') || 'sem motivo'}`);
+  if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
+
+  // DIVERSÃO
+  if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
+  if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
+  if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
+  if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
+  if (cmd === 'meme') return msg.reply(memes[Math.floor(Math.random()*memes.length)]);
+  if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);
+  if (cmd === 'sorte') return msg.reply(`🍀 Sua sorte hoje: **${Math.floor(Math.random()*101)}%**`);
+  if (cmd === 'roleta') return msg.reply(Math.random()>0.5?`💀 ${msg.author} MORREU na roleta!`:`😎 ${msg.author} sobreviveu!`);
+  if (cmd === 'duelo') { if(!user) return msg.reply('Marca alguém: !duelo @pessoa'); return msg.reply(`⚔️ **DUELO:** ${msg.author} VS ${user} - Vencedor: ${Math.random()>0.5?msg.author:user} 🏆`); }
+  if (cmd === 'sorteio') return msg.reply(`🎉 **SORTEIO:** ${args.join(' ')||'Prêmio'} - Participa reagindo! Sorteio em 24h!`);
+  if (cmd === 'enquete') return msg.reply(`📊 **ENQUETE:** ${args.join(' ')||'Pergunta?'}\n✅ Sim | ❌ Não`);
+  if (cmd === 'abraco') { if(!user) return msg.reply('Marca alguém: !abraco @pessoa'); return msg.reply(`🤗 ${msg.author} abraçou ${user}!`); }
+  if (cmd === 'tapa') { if(!user) return msg.reply('Marca alguém: !tapa @pessoa'); return msg.reply(`👋 ${msg.author} deu um tapa em ${user}!`); }
+  if (cmd === 'beijo') { if(!user) return msg.reply('Marca alguém: !beijo @pessoa'); return msg.reply(`😘 ${msg.author} beijou ${user}!`); }
+  if (cmd === 'ship') { if(!user) return msg.reply('Marca alguém: !ship @pessoa'); return msg.reply(`💘 **SHIP:** ${msg.author} + ${user} = **${Math.floor(Math.random()*101)}%** de compatibilidade!`); }
+  if (cmd === 'crush') { if(!user) return msg.reply('Marca teu crush: !crush @pessoa'); return msg.reply(`💌 ${msg.author} tem crush em ${user}! 😳`); }
+  if (cmd === 'casar') { if(!user) return msg.reply('Marca alguém: !casar @pessoa'); casados[msg.author.id]=user.id; return msg.reply(`💍 ${msg.author} e ${user} agora estão CASADOS! Parabéns!`); }
+  if (cmd === 'divorcio') { delete casados[msg.author.id]; return msg.reply(`💔 ${msg.author} se divorciou!`); }
+
+  // ECONOMIA / PERFIL
+  if (cmd === 'rep') { if(!user) return msg.reply('Marca alguém: !rep @pessoa'); return msg.reply(`⭐ ${msg.author} deu +1 rep pra ${user}!`); }
+  if (cmd === 'afk') { afks[msg.author.id]=args.join(' ')||'AFK'; return msg.reply(`💤 ${msg.author} está AFK: ${afks[msg.author.id]}`); }
+  if (cmd === 'saldo') return msg.reply(`💰 Seu saldo: **${saldo(msg.author.id)} coins**`);
+  if (cmd === 'daily') { saldos[msg.author.id]=saldo(msg.author.id)+100; return msg.reply(`🎁 Daily! +100 coins! Saldo: ${saldos[msg.author.id]}`); }
+  if (cmd === 'loja') return msg.reply(`🛒 **LOJA X!T**\n👑 VIP R$15/mês\n🔥 X1 - R$10/20/50\n💎 Diamantes / Passe Booyah\n📩 !ticket pra comprar | !comprar vip`);
+  if (cmd === 'comprar') return msg.reply(`🛒 Tu quer comprar: ${args.join(' ')||'nada'} - Abre ticket: !ticket`);
+  if (cmd === 'apostar') { const v=parseInt(args[0])||10; saldos[msg.author.id]=saldo(msg.author.id)-v; if(Math.random()>0.5){ saldos[msg.author.id]+=v*2; return msg.reply(`🎉 GANHOU! +${v*2} coins! Saldo: ${saldos[msg.author.id]}`);} return msg.reply(`💀 PERDEU ${v} coins! Saldo: ${saldos[msg.author.id]}`); }
+  if (cmd === 'top') return msg.reply(`🏆 **TOP:** 1. ${msg.author} - ${saldo(msg.author.id)} coins`);
+  if (cmd === 'perfil') return msg.reply(`👤 **PERFIL ${target.tag}**\n💰 Saldo: ${saldo(target.id)} coins\n💍 Casado com: ${casados[target.id]?`<@${casados[target.id]}>`:'Solteiro(a)'}`);
+  if (cmd === 'rank' || cmd === 'level') return msg.reply(`📈 **LEVEL ${target.tag}:** Level ${Math.floor(saldo(target.id)/100)+1} | Coins: ${saldo(target.id)}`);
+
+  // APOSTAS ANTIGAS
+  if (cmd === 'historico') return msg.reply(`📜 **HISTÓRICO:**\n${historico.length?historico.join('\n'):'Nenhuma aposta ainda.'}`);
+  if (cmd === 'topapostador') return msg.reply(`🏆 **TOP APOSTADOR:** Ninguém ainda`);
+  if (cmd === 'vencedor') { if(!user) return msg.reply('Usa: !vencedor @pessoa'); historico.push(`Vencedor: ${user.tag}`); return msg.reply(`🏆 Vencedor: ${user} parabéns!`); }
+  if (cmd === 'reembolso') { if(!user) return msg.reply('Usa: !reembolso @pessoa'); return msg.reply(`💸 Reembolso feito pra ${user}`); }
+  if (cmd === 'lucro') return msg.reply(`💰 **LUCRO:** R$ ${historico.length*10}`);
+  if (cmd === 'dono') { const dono=await msg.guild.fetchOwner(); const m=await msg.guild.members.fetch(dono.id).catch(()=>null); const s=m?.presence?.status||'off'; return msg.reply(`👑 Dono: ${dono.user.tag} está ${(s==='online'||s==='dnd'||s==='idle')?'🟢 ON':'🔴 OFF'}`); }
   if (cmd === 'emulador') return msg.reply(`🖥️ **EMULADOR:** !x1emulador !x2emulador !x3emulador !x4emulador`);
+
+  // ADM
+  if (cmd === 'limpar') { if(!msg.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return msg.reply('❌ Sem permissão!'); const q=parseInt(args[0])||10; await msg.channel.bulkDelete(q+1).catch(()=>{}); return msg.channel.send(`🧹 ${q} mensagens limpas!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),3000)); }
+  if (cmd === 'fala') return msg.reply(`🗣️ ${args.join(' ')}`);
+  if (cmd === 'anuncio') return msg.channel.send(`📢 **ANÚNCIO:**\n${args.join(' ')}`);
+  if (cmd === 'ban') { if(!user) return msg.reply('Marca: !ban @pessoa'); return msg.reply(`🔨 ${user} foi banido! Motivo: ${args.slice(1).join(' ')||'Sem motivo'}`); }
+  if (cmd === 'kick') { if(!user) return msg.reply('Marca: !kick @pessoa'); return msg.reply(`👢 ${user} foi expulso!`); }
+  if (cmd === 'mute') { if(!user) return msg.reply('Marca: !mute @pessoa'); return msg.reply(`🔇 ${user} foi mutado!`); }
+  if (cmd === 'darcargo') return msg.reply(`✅ Cargo dado pra ${user||'ninguém'}: ${args.slice(1).join(' ')}`);
+  if (cmd === 'tirarcargo') return msg.reply(`❌ Cargo tirado de ${user||'ninguém'}: ${args.slice(1).join(' ')}`);
+  if (cmd === 'autorole') return msg.reply(`⚙️ Autorole configurado: ${args.join(' ')}`);
+  if (cmd === 'ticket') { const canal=await msg.guild.channels.create({ name:`ticket-${msg.author.username}`, type:ChannelType.GuildText, permissionOverwrites:[{id:msg.guild.id,deny:[PermissionsBitField.Flags.ViewChannel]},{id:msg.author.id,allow:[PermissionsBitField.Flags.ViewChannel,PermissionsBitField.Flags.SendMessages]}] }); return msg.reply(`✅ Ticket criado: ${canal}`); }
+  if (cmd === 'testeticket') return msg.reply(`✅ **TESTE TICKET** Funcionando! Testa: !ticket`);
+  if (cmd === 'fechar') return msg.reply(`🔒 Ticket fechado!`);
+  if (cmd === 'welcome') return msg.reply(`👋 Bem-vindo(a) ao **${msg.guild.name}**! Usa !ajuda pra ver os comandos!`);
+  if (cmd === 'sugestao') return msg.reply(`💡 Sugestão enviada: ${args.join(' ')||'vazia'} - Obrigado!`);
+  if (cmd === 'report') return msg.reply(`🚨 Report enviado: ${args.join(' ')||'sem motivo'}`);
 
   // PAINEL
   if (cmd === 'painel') {
-    const nome = args[0]?.toLowerCase();
-    if (!nome) return msg.reply('Usa: !painel x1 | !painel loja | !painel vip');
-    if (nome === 'x1') return msg.reply(`🔥 **PAINEL X1**\n!x1 !x1mobile !x1mobilador !x1emulador\nValor: R$10/20/50`);
-    if (nome === 'x2') return msg.reply(`🔥 **PAINEL X2**\n!x2 !x2mobile !x2mobilador !x2misto !x2emulador`);
-    if (nome === 'x3') return msg.reply(`🔥 **PAINEL X3**\n!x3 !x3mobile !x3mobilador !x3misto !x3emulador`);
-    if (nome === 'x4') return msg.reply(`🔥 **PAINEL X4**\n!x4 !x4mobile !x4mobilador !x4misto !x4emulador`);
-    if (nome === 'loja') return msg.reply(`🛒 **PAINEL LOJA**\nVIP R$15 | Diamantes | Passe Booyah | !ticket`);
-    if (nome === 'vip') return msg.reply(`👑 **PAINEL VIP**\nR$15/mês - Sala VIP, X1 sem taxa, Sorteios`);
+    const nome=args[0]?.toLowerCase();
+    if(!nome) return msg.reply('Usa: !painel x1 | !painel loja | !painel vip');
+    if(nome==='x1') return msg.reply(`🔥 **PAINEL X1**\n!x1 !x1mobile !x1mobilador !x1emulador\nValor: R$10/20/50`);
+    if(nome==='x2') return msg.reply(`🔥 **PAINEL X2**\n!x2 !x2mobile !x2mobilador !x2misto !x2emulador`);
+    if(nome==='x3') return msg.reply(`🔥 **PAINEL X3**\n!x3 !x3mobile !x3mobilador !x3misto !x3emulador`);
+    if(nome==='x4') return msg.reply(`🔥 **PAINEL X4**\n!x4 !x4mobile !x4mobilador !x4misto !x4emulador`);
+    if(nome==='loja') return msg.reply(`🛒 **PAINEL LOJA**\nVIP R$15 | Diamantes | Passe Booyah | !ticket`);
+    if(nome==='vip') return msg.reply(`👑 **PAINEL VIP**\nR$15/mês - Sala VIP, X1 sem taxa, Sorteios`);
     return msg.reply(`❌ Painel não existe. Tenta: x1, x2, x3, x4, loja, vip`);
   }
+  if (cmd === 'painelemulador') return msg.reply(`🖥️ **PAINEL EMULADOR**\n!x1emulador !x2emulador !x3emulador !x4emulador`);
+  if (cmd === 'painelmobile') return msg.reply(`📱 **PAINEL MOBILE**\n!x1mobile !x2mobile !x3mobile !x4mobile`);
+  if (cmd === 'painelmobilador') return msg.reply(`📱 **PAINEL MOBILADOR**\n!x1mobilador !x2mobilador !x3mobilador !x4mobilador`);
+  if (cmd === 'painelmisto') return msg.reply(`🔀 **PAINEL MISTO**\n!x2misto !x3misto !x4misto`);
 
   // X1 - X4
-  const xCommands = ['x1','x1mobile','x1mobilador','x1emulador','x2','x2mobile','x2mobilador','x2misto','x2emulador','x3','x3mobile','x3mobilador','x3misto','x3emulador','x4','x4mobile','x4mobilador','x4misto','x4emulador'];
-  if (xCommands.includes(cmd)) {
-    return msg.reply(`⚔️ **${cmd.toUpperCase()} - X!T ARTHUR**\nQuem quer apostar no ${cmd.toUpperCase()}?\n💰 R$10 / R$20 / R$50\n📩 !ticket`);
-  }
+  const xCommands=['x1','x1mobile','x1mobilador','x1emulador','x2','x2mobile','x2mobilador','x2misto','x2emulador','x3','x3mobile','x3mobilador','x3misto','x3emulador','x4','x4mobile','x4mobilador','x4misto','x4emulador'];
+  if (xCommands.includes(cmd)) return msg.reply(`⚔️ **${cmd.toUpperCase()} - X!T ARTHUR**\nQuem quer apostar no ${cmd.toUpperCase()}?\n💰 R$10 / R$20 / R$50\n📩 !ticket`);
 
   // SETUPALL
   if (cmd === 'setupall') {
     if (msg.author.id !== msg.guild.ownerId) return msg.reply('❌ Só o dono pode usar!');
-    const canais = ['regras','comandos','loja','x1','x2','x3','x4','tickets','comprovantes','painel'];
-    for (const nome of canais) { await msg.guild.channels.create({ name: nome, type: ChannelType.GuildText }).catch(()=>{}); }
+    const canais=['regras','comandos','loja','x1','x2','x3','x4','tickets','comprovantes','painel'];
+    for(const nome of canais){ await msg.guild.channels.create({ name:nome, type:ChannelType.GuildText }).catch(()=>{}); }
     return msg.reply(`✅ **SETUPALL FEITO!** Canais: ${canais.join(', ')}`);
   }
 });

@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + REGRAS GIGANTES
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + REGRAS GIGANTES + FALA NOVO
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -12,6 +12,7 @@ const spamMap = new Map();
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
 const memes = ["https://i.imgflip.com/4t0m.jpg", "https://i.imgflip.com/1bij.jpg", "https://i.imgflip.com/26am.jpg"];
+const falas = ["FALA GALERA DO X!T! Bora pro X1 valendo 50?", "ALÔ ALÔ! Quem quer apostar no X1 hoje?", "X!T ARTHUR É O MELHOR SERVER! Quem concorda?", "Bora jogar? Tô esperando no X1!", "FALA MEU POVO! Hoje tem X1, tem aposta, tem tudo!", "QUEM É O DONO DESSE SERVER? É O ARTHUR!"];
 
 client.once('ready', () => console.log(`✅ Bot online: ${client.user.tag}`));
 function saldo(id){ if(!saldos[id]) saldos[id]=100; return saldos[id]; }
@@ -143,9 +144,17 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'dono') { const dono=await msg.guild.fetchOwner(); const m=await msg.guild.members.fetch(dono.id).catch(()=>null); const s=m?.presence?.status||'off'; return msg.reply(`👑 Dono: ${dono.user.tag} está ${(s==='online'||s==='dnd'||s==='idle')?'🟢 ON':'🔴 OFF'}`); }
   if (cmd === 'emulador') return msg.reply(`🖥️ **EMULADOR:** !x1emulador !x2emulador !x3emulador !x4emulador`);
 
-  // ADM
+  // ADM - FALA NOVO!
+  if (cmd === 'fala') {
+    const texto = args.join(' ');
+    if (!texto) {
+      const frase = falas[Math.floor(Math.random()*falas.length)];
+      return msg.reply(`🗣️ ${frase}`);
+    }
+    await msg.delete().catch(()=>{});
+    return msg.channel.send(`🗣️ ${texto}`);
+  }
   if (cmd === 'limpar') { const q=parseInt(args[0])||10; await msg.channel.bulkDelete(q+1).catch(()=>{}); return msg.channel.send(`🧹 ${q} mensagens limpas!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),3000)); }
-  if (cmd === 'fala') return msg.reply(`🗣️ ${args.join(' ')}`);
   if (cmd === 'anuncio') return msg.channel.send(`📢 **ANÚNCIO:**\n${args.join(' ')}`);
   if (cmd === 'ban') { if(!user) return msg.reply('Marca: !ban @pessoa'); return msg.reply(`🔨 ${user} foi banido! Motivo: ${args.slice(1).join(' ')||'Sem motivo'}`); }
   if (cmd === 'kick') { if(!user) return msg.reply('Marca: !kick @pessoa'); return msg.reply(`👢 ${user} foi expulso!`); }

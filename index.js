@@ -2,9 +2,10 @@ const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder
 const fs = require('fs');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
-let banco = { saldos: {}, levels: {}, reps: {}, idsFF: {}, hist: {}, tickets: {}, cuponsUsados: {} };
+let banco = { saldos: {}, levels: {}, reps: {}, idsFF: {}, hist: {}, tickets: {}, cuponsUsados: {}, lucroTotal: 0 };
 try { if (fs.existsSync('banco.json')) banco = JSON.parse(fs.readFileSync('banco.json')); } catch(e) {}
 if (!banco.cuponsUsados) banco.cuponsUsados = {};
+if (!banco.lucroTotal) banco.lucroTotal = 0;
 function salvar() { fs.writeFileSync('banco.json', JSON.stringify(banco)); }
 let saldos = banco.saldos; let levels = banco.levels; let reps = banco.reps; let idsFF = banco.idsFF; let hist = banco.hist; let cuponsUsados = banco.cuponsUsados;
 let afks = {}; let casados = {}; let autoroleId = null; let fila = {}; let comprovantes = {}; let ultimoTeste = {}; let cooldownFila = {}; let ticketsAtivos = {};
@@ -134,7 +135,7 @@ client.on('interactionCreate', async (i) => {
     setTimeout(async () => {
       let tt = ticketsAtivos[i.channel.id];
       if (tt && tt.aguardando && tt.ganhador === i.user.id) {
-        let h = getHist(tt.ganhador); h.v++; h.lucro += parseFloat(tt.premio); salvar();
+        let h = getHist(tt.ganhador); h.v++; h.lucro += parseFloat(tt.premio); banco.lucroTotal += parseFloat(tt.taxa); salvar();
         await i.channel.send('⏰ Ninguém contestou!\n🏆 VITÓRIA AUTOMÁTICA!\n**' + tt.ganhadorNome + ' GANHOU e levou R$ ' + tt.premio + '!**');
         delete ticketsAtivos[i.channel.id]; salvar();
       }
@@ -145,7 +146,7 @@ client.on('interactionCreate', async (i) => {
     let t = ticketsAtivos[i.channel.id];
     if (!t || !t.ganhador) return i.reply({ content: 'Ninguém clicou em GANHEI ainda!', ephemeral: true });
     let ganhadorNome = t.ganhadorNome; let premio = t.premio; let ganhadorId = t.ganhador;
-    let h = getHist(ganhadorId); h.v++; h.lucro += parseFloat(premio); salvar();
+    let h = getHist(ganhadorId); h.v++; h.lucro += parseFloat(premio); banco.lucroTotal += parseFloat(t.taxa); salvar();
     await i.reply({ content: '✅ Derrota confirmada!' });
     let membroPerdedor = await i.guild.members.fetch(i.user.id).catch(() => null);
     let msgSeguro = '';
@@ -307,7 +308,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!vencedor') {
     let win = msg.mentions.users.first(); if (!win) return msg.reply('Usa: !vencedor @quem-ganhou');
     let t = ticketsAtivos[msg.channel.id]; if (!t) return msg.reply('Usa isso dentro do ticket!');
-    let hWin = getHist(win.id); hWin.v++; hWin.lucro += parseFloat(t.premio); salvar();
+    let hWin = getHist(win.id); hWin.v++; hWin.lucro += parseFloat(t.premio); banco.lucroTotal += parseFloat(t.taxa); salvar();
     await msg.channel.send('🏆 **' + win.username + ' GANHOU e levou R$ ' + t.premio + '!**\n💰 Taxa ART: R$ ' + t.taxa + ' (' + t.taxaPct + ')');
     delete ticketsAtivos[msg.channel.id]; salvar(); return;
   }
@@ -316,7 +317,10 @@ client.on('messageCreate', async (msg) => {
     delete ticketsAtivos[msg.channel.id];
     return msg.channel.send('💸 REEMBOLSO pra ' + u.username + '!\nMotivo: ' + texto);
   }
-  if (cmd === '!lucro') { let totalTaxa = Object.values(ticketsAtivos).reduce((s, t) => s + parseFloat(t.taxa || 0), 0); return msg.channel.send('💰 Teu lucro em tickets abertos: R$ ' + totalTaxa.toFixed(2)); }
+  if (cmd === '!lucro') { 
+    let aberto = Object.values(ticketsAtivos).reduce((s, t) => s + parseFloat(t.taxa || 0), 0); 
+    return msg.channel.send('💰 Teu lucro TOTAL: R$ ' + banco.lucroTotal.toFixed(2) + '\n💰 Em tickets abertos agora: R$ ' + aberto.toFixed(2) + ' (10% de cada)'); 
+  }
   if (cmd === '!id') { let meuId = args[1]; if (!meuId) return msg.reply('Usa assim: !id 123456789'); idsFF[id] = meuId; salvar(); return msg.channel.send('ID SALVO! ' + msg.author.username + ' - ID Free Fire: ' + meuId); }
   if (cmd === '!verid') { let u = msg.mentions.users.first() || msg.author; return msg.channel.send('ID de ' + u.username + ': ' + (idsFF[u.id] || 'Ainda não mandou! Digita !id SEU-ID')); }
   if (cmd === '!dono') { let dono2 = null; try { dono2 = await msg.guild.members.fetch(msg.guild.ownerId); } catch(e) {} if (!dono2) return msg.reply('Não achei o dono!'); let st = dono2.presence ? dono2.presence.status : 'offline'; return msg.channel.send('Dono: ' + dono2.user.username + ' - Status: ' + st); }

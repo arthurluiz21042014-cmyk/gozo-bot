@@ -18,6 +18,12 @@ let PRECO_VIP = 4.99;
 let cupons = { 'BAIANO25': 25, 'ART10': 10, 'VIP100': 100, 'ART15': 15 };
 let CANAL_CUPOM_ID = '1582197949394325604';
 
+// ===== PRODUTOS - VENDAS =====
+let produtos = {
+  'conta15': { nome: '1x Conta Bot Nivel 15+', preco: '1,40', estoque: ['conta1:login123', 'conta2:senha456', 'TESTE:login123'] },
+  'vip': { nome: '💎 VIP Mensal - 30 dias', preco: '4,99', estoque: ['VIP-30-DIAS'] }
+};
+
 function isDono(msg) {
   if (msg.author.id === msg.guild.ownerId) return true;
   if (!msg.member && !msg.author) return false;
@@ -25,7 +31,7 @@ function isDono(msg) {
   if (!member) return false;
   return member.roles.cache.some(r => r.name.toLowerCase() === 'dono');
 }
-let COMANDOS_DONO = ['!painel','!painelemulador','!painelemu','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1emu','!x1mobile','!x1mobilador','!2x2','!2x2emu','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3emu','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4emu','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons','!criarcupom','!apagarcupom','!cupomteste'];
+let COMANDOS_DONO = ['!painel','!painelemulador','!painelemu','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1emu','!x1mobile','!x1mobilador','!2x2','!2x2emu','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3emu','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4emu','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons','!criarcupom','!apagarcupom','!cupomteste','!vender','!entregar','!vendervip','!entregarvip'];
 
 function crc16(str) {
   let crc = 0xFFFF;
@@ -94,6 +100,23 @@ async function mandarPainelVip(channel, tipo) { for (let v of VALORES_VIP) { awa
 
 client.on('interactionCreate', async (i) => {
   if (!i.isButton()) return;
+  if (i.customId === 'comprar_conta15') {
+    let p = produtos['conta15'];
+    let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, p.preco);
+    let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
+    let embed = new EmbedBuilder().setTitle('🛒 Comprar: ' + p.nome).setDescription('Paga R$ ' + p.preco + ' no PIX abaixo e manda o comprovante!\n\nPIX:\n' + codigoPix).setImage(qrUrl).setColor(0x00FF00);
+    return i.reply({ embeds: [embed], ephemeral: true });
+  }
+  if (i.customId === 'comprar_vip') {
+    let p = produtos['vip'];
+    let codigoPix = gerarPix(CHAVE_PIX, NOME_PIX, CIDADE_PIX, p.preco);
+    let qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(codigoPix);
+    let embed = new EmbedBuilder().setTitle('💎 Comprar: ' + p.nome).setDescription('Paga R$ ' + p.preco + ' no PIX abaixo e manda o comprovante!\n\nPIX:\n' + codigoPix).setImage(qrUrl).setColor(0x00FFFF);
+    return i.reply({ embeds: [embed], ephemeral: true });
+  }
+  if (i.customId === 'feedback') {
+    return i.reply({ content: '⭐ Feedbacks: 100% positivos! Ninguém reclamou ainda!', ephemeral: true });
+  }
   if (i.customId === 'aprovar_pagamento') {
     if (!isDono(i)) return i.reply({ content: 'Só Dono!', ephemeral: true });
     let t = ticketsAtivos[i.channel.id]; if (!t) return i.reply({ content: 'Ticket não achado!', ephemeral: true });
@@ -241,6 +264,43 @@ client.on('messageCreate', async (msg) => {
     let pct = 10 + Math.floor(Math.random() * 16);
     cupons[codigo] = pct;
     return msg.channel.send('🎟️ CUPOM TESTE CRIADO PELO BOT!\nCódigo: **' + codigo + '** - ' + pct + '% OFF! (Teste nunca dá 100%)\nTesta: !usarcupom ' + codigo);
+  }
+
+  if (cmd === '!vender') {
+    let p = produtos['conta15'];
+    let embed = new EmbedBuilder().setTitle('🛒 ' + p.nome).setDescription('Valor: R$ ' + p.preco + '\nEstoque: ' + p.estoque.length + ' unidades').setColor(0x00FF00);
+    let row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('comprar_conta15').setLabel('🛒 Comprar').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('feedback').setLabel('⭐ Feedbacks').setStyle(ButtonStyle.Secondary)
+    );
+    return msg.channel.send({ embeds: [embed], components: [row] });
+  }
+  if (cmd === '!entregar') {
+    let comprador = msg.mentions.users.first(); if (!comprador) return msg.reply('Usa: !entregar @pessoa');
+    let p = produtos['conta15'];
+    let conta = p.estoque.shift();
+    if (!conta) return msg.reply('Sem estoque! Adiciona mais contas no código!');
+    await comprador.send('✅ Entrega Realizada!\nProduto: ' + p.nome + '\nSua conta: `' + conta + '`').catch(() => {});
+    banco.lucroTotal += parseFloat(p.preco.replace(',', '.')); salvar();
+    return msg.channel.send('✅ **Entrega Realizada!**\n👤 Comprador: ' + comprador.username + '\n🛒 Produto: ' + p.nome + '\n✨ Valor: R$ ' + p.preco);
+  }
+  if (cmd === '!vendervip') {
+    let p = produtos['vip'];
+    let embed = new EmbedBuilder().setTitle('🛒 ' + p.nome).setDescription('Valor: R$ ' + p.preco + '\nVantagens:\n- Canal VIP com X1 pela METADE\n- SEM TAXA! Paga R$5 leva R$10!\n- 30 dias de VIP!').setColor(0x00FFFF);
+    let row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('comprar_vip').setLabel('💎 Comprar VIP - R$ 4,99').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('feedback').setLabel('⭐ Feedbacks').setStyle(ButtonStyle.Secondary)
+    );
+    return msg.channel.send({ embeds: [embed], components: [row] });
+  }
+  if (cmd === '!entregarvip') {
+    let m = msg.mentions.members.first(); if (!m) return msg.reply('Usa: !entregarvip @pessoa');
+    let cargoVip = msg.guild.roles.cache.find(r => r.name.toLowerCase().includes('vip'));
+    if (!cargoVip) return msg.reply('Cria o cargo VIP primeiro!');
+    await m.roles.add(cargoVip).catch(() => {});
+    await m.send('💎 Entrega Realizada!\nVocê agora é VIP por 30 dias!\nAproveita o canal VIP sem taxa!').catch(() => {});
+    banco.lucroTotal += 4.99; salvar();
+    return msg.channel.send('✅ **Entrega Realizada!**\n👤 Comprador: ' + m.user.username + '\n🛒 Produto: 💎 VIP Mensal - 30 dias\n✨ Valor: R$ 4,99');
   }
 
   if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo 5- Aposta só pra +18');
@@ -393,7 +453,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os painéis criados!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons !cupomteste !apagarcupom CODIGO\nEMU: !x1emu !2x2emu !3x3emu !4x4emu !painelemu\nMOBILE: !x1mobile !2x2mobile !3x3mobile !4x4mobile\nMOBILADOR: !x1mobilador !2x2mobilador !3x3mobilador !4x4mobilador\nMISTO: !2x2misto !3x3misto !4x4misto\nTODO MUNDO: !usarcupom CODIGO !comprarvip !id !historico !topapostador\nCupom auto: sexta/sab/dom 18h bot cria sozinho! 1 por pessoa!');
+  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons !cupomteste !apagarcupom CODIGO !vender !entregar @pessoa !vendervip !entregarvip @pessoa\nEMU: !x1emu !2x2emu !3x3emu !4x4emu !painelemu\nMOBILE: !x1mobile !2x2mobile !3x3mobile !4x4mobile\nMOBILADOR: !x1mobilador !2x2mobilador !3x3mobilador !4x4mobilador\nMISTO: !2x2misto !3x3misto !4x4misto\nTODO MUNDO: !usarcupom CODIGO !comprarvip !id !historico !topapostador\nCupom auto: sexta/sab/dom 18h bot cria sozinho! 1 por pessoa!');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });

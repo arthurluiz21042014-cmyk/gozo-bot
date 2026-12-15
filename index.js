@@ -14,7 +14,7 @@ const CARGO_LENDA = 'XIT Lenda';
 const CARGO_INSCRITO = 'Inscrito no canal do arthur X!T';
 
 let lucroTotal = 0, vendasTotal = 0, comprasPorUser = {};
-let moedas = {}, ultimoDaily = {}, vitoriasX1 = {}, filaX1 = [], sorteiosAtivos = {};
+let moedas = {}, ultimoDaily = {}, vitoriasX1 = {}, filaX1 = [];
 let vipExpira = {};
 
 function isDono(m,g){ if(!m) return false; if(g.ownerId===m.id) return true; return m.roles.cache.some(r=>r.name===CARGO_DONO); }
@@ -33,29 +33,38 @@ client.once('ready', async () => {
       await canal.send({embeds:[embed], components:[row]});
     }
   }catch(e){console.log(e);}
+
+  // ===== 📢 ANÚNCIO AUTOMÁTICO - DE 1 EM 1 HORA =====
+  setInterval(async () => {
+    try{
+      const canalAnuncio = client.channels.cache.find(c=>c.name && (c.name.includes('vender') || c.name.includes('loja') || c.name.includes('geral') || c.name.includes('chat') || c.name.includes('anuncio')));
+      if(canalAnuncio){
+        const embed = new EmbedBuilder().setTitle('📢 COMPRE X1 - LOJA ABERTA!').setDescription('⚔️ **X1** por R$ 10!\n😈 **Emo** por R$ 10!\n💰 **Recarga** SEM TAXA pra VIP!\n\nDigita `!vender` pra comprar agora!\nDigita `!fila` pra entrar na fila do X1!\nDigita `!daily` pra ganhar 20 moedas grátis!').setColor('#FF0000');
+        await canalAnuncio.send({embeds:[embed]});
+      }
+    }catch(e){console.log(e);}
+  }, 60 * 60 * 1000);
 });
 
 client.on('messageCreate', async (msg) => {
   if(msg.author.bot) return;
 
-  // ===== 🚫 ANTI-FAKE - APAGA LINK DE OUTRO SERVER E PALAVRÃO =====
+  // ===== 🚫 ANTI-FAKE =====
   const textoLower = msg.content.toLowerCase();
   if(!isDono(msg.member, msg.guild)){
-    if(textoLower.includes('discord.gg') || textoLower.includes('discord.com/invite') || textoLower.includes('discordapp.com/invite')){
+    if(textoLower.includes('discord.gg') || textoLower.includes('discord.com/invite')){
       try{ await msg.delete(); }catch(e){}
-      return msg.channel.send(`🚫 ${msg.author} não pode mandar link de outro server aqui!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}), 5000));
+      return msg.channel.send(`🚫 ${msg.author} não pode mandar link de outro server!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
     }
     const palavroes = ['arrombado','fdp','filho da puta','vai se foder','otario'];
     if(palavroes.some(p=>textoLower.includes(p))){
       try{ await msg.delete(); }catch(e){}
-      return msg.channel.send(`🚫 ${msg.author} sem palavrão aqui!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}), 5000));
+      return msg.channel.send(`🚫 ${msg.author} sem palavrão!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
     }
   }
 
-  // ===== 💰 GANHA MOEDA POR MANDAR MENSAGEM =====
-  if(msg.content.length > 5){
-    moedas[msg.author.id] = (moedas[msg.author.id]||0) + 1;
-  }
+  // ===== 💰 MOEDA POR MENSAGEM =====
+  if(msg.content.length > 5){ moedas[msg.author.id]=(moedas[msg.author.id]||0)+1; }
 
   // ===== AUTO VERIFICAR - 5 SEG =====
   if((msg.channel.name.includes('se-verifica-se') || msg.channel.name.includes('verificar-acesso')) && (msg.attachments.size>0 || msg.content.toLowerCase().includes('inscrito no canal'))){
@@ -80,43 +89,44 @@ client.on('messageCreate', async (msg) => {
 
   if(cmd==='ping') return msg.reply(`Pong! ${client.ws.ping}ms`);
 
-  // ===== 💰 SALDO / CARTEIRA =====
+  // ===== 📢 ANÚNCIO - TESTA NA HORA =====
+  if(cmd==='anuncio'){
+    if(!isDono(member,guild)) return msg.reply('Só Dono!');
+    const embed = new EmbedBuilder().setTitle('📢 COMPRE X1 - LOJA ABERTA!').setDescription('⚔️ **X1** por R$ 10!\n😈 **Emo** por R$ 10!\n💰 **Recarga** SEM TAXA pra VIP!\n\nDigita `!vender` pra comprar agora!\nDigita `!fila` pra entrar na fila!\nDigita `!daily` pra ganhar 20 moedas!').setColor('#FF0000');
+    return msg.channel.send({embeds:[embed]});
+  }
+
+  // ===== 💰 SALDO =====
   if(cmd==='saldo' || cmd==='carteira' || cmd==='moedas'){
-    return msg.reply(`💰 **Seu saldo: ${moedas[msg.author.id]||0} moedas**\nManda mensagem pra ganhar +1 moeda!\nUse \`!daily\` pra ganhar 20 moedas todo dia!\nUse \`!loja-moedas\` pra ver o que compra com moeda!`);
+    return msg.reply(`💰 **Seu saldo: ${moedas[msg.author.id]||0} moedas**\nManda msg pra ganhar +1!\nUse \`!daily\` pra +20 todo dia!\nUse \`!loja-moedas\` pra ver o que compra!`);
   }
   if(cmd==='loja-moedas'){
-    const embed = new EmbedBuilder().setTitle('🪙 LOJA COM MOEDAS').setDescription('**50 moedas = 1 X1**\n**100 moedas = VIP 1 dia**\n\nUse `!comprar-x1-moedas` pra comprar X1 com moeda!').setColor('#FFD700');
+    const embed = new EmbedBuilder().setTitle('🪙 LOJA COM MOEDAS').setDescription('**50 moedas = 1 X1**\n**100 moedas = VIP 1 dia**\n\nUse `!comprar-x1-moedas`!').setColor('#FFD700');
     return msg.channel.send({embeds:[embed]});
   }
   if(cmd==='comprar-x1-moedas'){
-    if((moedas[msg.author.id]||0) < 50) return msg.reply(`❌ Tu tem ${moedas[msg.author.id]||0} moedas, precisa de 50!`);
+    if((moedas[msg.author.id]||0)<50) return msg.reply(`❌ Tu tem ${moedas[msg.author.id]||0}, precisa de 50!`);
     moedas[msg.author.id]-=50;
     vitoriasX1[msg.author.id]=(vitoriasX1[msg.author.id]||0)+1;
-    return msg.reply(`✅ Comprou **1 X1** com 50 moedas! Restam ${moedas[msg.author.id]} moedas! Chama o ADM pra jogar!`);
+    return msg.reply(`✅ Comprou **1 X1** com 50 moedas! Restam ${moedas[msg.author.id]}! Chama o ADM!`);
   }
 
   // ===== 🎁 DAILY =====
   if(cmd==='daily' || cmd==='resgate'){
     const agora = Date.now();
     const ultimo = ultimoDaily[msg.author.id]||0;
-    if(agora - ultimo < 24*60*60*1000){
-      const falta = Math.ceil((24*60*60*1000 - (agora-ultimo))/3600000);
-      return msg.reply(`❌ Tu já pegou hoje! Volta em ${falta}h!`);
-    }
+    if(agora - ultimo < 24*60*60*1000) return msg.reply(`❌ Já pegou hoje! Volta amanhã!`);
     ultimoDaily[msg.author.id]=agora;
     moedas[msg.author.id]=(moedas[msg.author.id]||0)+20;
-    return msg.reply(`🎁 **Daily!** Tu ganhou **20 moedas**! Saldo: ${moedas[msg.author.id]} moedas!`);
+    return msg.reply(`🎁 **Daily!** +20 moedas! Saldo: ${moedas[msg.author.id]}!`);
   }
 
   // ===== 🏆 RANKING =====
   if(cmd==='ranking' || cmd==='top'){
     const sorted = Object.entries(vitoriasX1).sort((a,b)=>b[1]-a[1]).slice(0,5);
-    if(sorted.length===0) return msg.reply('🏆 Ninguém ganhou X1 ainda! Seja o primeiro!');
-    let txt = '🏆 **RANKING X1 - TOP 5**\n\n';
-    sorted.forEach(([id,qtd],i)=>{
-      const medalha = ['🥇','🥈','🥉','4️⃣','5️⃣'][i];
-      txt += `${medalha} <@${id}> - ${qtd} vitórias\n`;
-    });
+    if(sorted.length===0) return msg.reply('🏆 Ninguém ganhou X1 ainda!');
+    let txt='🏆 **RANKING X1 - TOP 5**\n\n';
+    sorted.forEach(([id,qtd],i)=>{ txt+=`${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} <@${id}> - ${qtd} vitórias\n`; });
     return msg.reply(txt);
   }
   if(cmd==='vitoria'){
@@ -124,51 +134,43 @@ client.on('messageCreate', async (msg) => {
     const alvo = msg.mentions.members.first();
     if(!alvo) return msg.reply('Ex: `!vitoria @cara`');
     vitoriasX1[alvo.id]=(vitoriasX1[alvo.id]||0)+1;
-    return msg.reply(`🏆 ${alvo} ganhou +1 vitória! Total: ${vitoriasX1[alvo.id]}`);
+    return msg.reply(`🏆 ${alvo} +1 vitória! Total: ${vitoriasX1[alvo.id]}`);
   }
 
   // ===== 🎁 SORTEIO =====
   if(cmd==='sorteio'){
     if(!isDono(member,guild)) return msg.reply('Só Dono!');
     const premio = args.join(' ') || '1 X1';
-    const embed = new EmbedBuilder().setTitle('🎁 SORTEIO!').setDescription(`**Prêmio: ${premio}**\n\nReage com 🎁 pra participar!\nSorteio em 60 segundos!`).setColor('#FF00FF');
+    const embed = new EmbedBuilder().setTitle('🎁 SORTEIO!').setDescription(`**Prêmio: ${premio}**\n\nReage 🎁 pra participar!\nSorteio em 60 seg!`).setColor('#FF00FF');
     const m = await msg.channel.send({embeds:[embed]});
     await m.react('🎁');
     setTimeout(async()=>{
-      try{
-        const reacao = m.reactions.cache.get('🎁');
-        const users = await reacao.users.fetch();
-        const participantes = users.filter(u=>!u.bot);
-        if(participantes.size===0) return msg.channel.send('❌ Ninguém participou do sorteio!');
-        const ganhador = participantes.random();
-        msg.channel.send(`🎉 **SORTEIO!** O ganhador de **${premio}** foi: ${ganhador}! Parabéns!`);
-        vitoriasX1[ganhador.id]=(vitoriasX1[ganhador.id]||0)+1;
-      }catch(e){console.log(e);}
+      const reacao = m.reactions.cache.get('🎁');
+      const users = await reacao.users.fetch();
+      const part = users.filter(u=>!u.bot);
+      if(part.size===0) return msg.channel.send('❌ Ninguém participou!');
+      const ganhador = part.random();
+      msg.channel.send(`🎉 **SORTEIO!** Ganhador de **${premio}**: ${ganhador}!`);
+      vitoriasX1[ganhador.id]=(vitoriasX1[ganhador.id]||0)+1;
     },60*1000);
     return;
   }
 
-  // ===== 🎮 FILA X1 =====
+  // ===== 🎮 FILA =====
   if(cmd==='fila'){
     const sub = args[0]?.toLowerCase();
-    if(sub==='sair' || sub==='leave'){
-      filaX1 = filaX1.filter(id=>id!==msg.author.id);
-      return msg.reply(`👋 Saiu da fila! Fila agora: ${filaX1.length}/2`);
-    }
-    if(filaX1.includes(msg.author.id)) return msg.reply(`Tu já tá na fila! ${filaX1.length}/2`);
+    if(sub==='sair'){ filaX1=filaX1.filter(id=>id!==msg.author.id); return msg.reply(`👋 Saiu! Fila: ${filaX1.length}/2`); }
+    if(filaX1.includes(msg.author.id)) return msg.reply(`Já tá na fila! ${filaX1.length}/2`);
     filaX1.push(msg.author.id);
-    if(filaX1.length>=2){
-      const p1 = filaX1.shift(), p2 = filaX1.shift();
-      return msg.channel.send(`🎮 **X1 FORMADO!**\n<@${p1}> VS <@${p2}>\nEntrem na sala! Boa sorte! Quem ganhar, Dono dá \`!vitoria @ganhador\`!`);
-    }
-    return msg.reply(`✅ Entrou na fila! Fila: ${filaX1.length}/2 - Esperando mais 1!`);
+    if(filaX1.length>=2){ const p1=filaX1.shift(), p2=filaX1.shift(); return msg.channel.send(`🎮 **X1 FORMADO!**\n<@${p1}> VS <@${p2}>\nEntrem na sala!`); }
+    return msg.reply(`✅ Entrou! Fila: ${filaX1.length}/2 - Esperando mais 1!`);
   }
-  if(cmd==='ver-fila') return msg.reply(`🎮 Fila X1: ${filaX1.length}/2 - ${filaX1.map(id=>`<@${id}>`).join(' vs ') || 'vazia'}`);
+  if(cmd==='ver-fila') return msg.reply(`🎮 Fila: ${filaX1.length}/2 - ${filaX1.map(id=>`<@${id}>`).join(' vs ')||'vazia'}`);
 
-  // ===== 📊 PAINEL VENDAS =====
+  // ===== 📊 PAINEL =====
   if(cmd==='painel' || cmd==='vendas' || cmd==='lucro'){
     if(!isDono(member,guild)) return msg.reply('Só Dono!');
-    return msg.reply(`📊 **PAINEL DE VENDAS**\n\n💰 Lucro Total: R$ ${lucroTotal.toFixed(2)}\n📦 Vendas: ${vendasTotal}\n🎮 Filas: ${filaX1.length} esperando\n🪙 Moedas distribuídas: ${Object.values(moedas).reduce((a,b)=>a+b,0)}\n🏆 Total vitórias X1: ${Object.values(vitoriasX1).reduce((a,b)=>a+b,0)}`);
+    return msg.reply(`📊 **PAINEL**\n\n💰 Lucro: R$ ${lucroTotal.toFixed(2)}\n📦 Vendas: ${vendasTotal}\n🎮 Fila: ${filaX1.length} esperando\n🪙 Moedas: ${Object.values(moedas).reduce((a,b)=>a+b,0)}\n🏆 Vitórias: ${Object.values(vitoriasX1).reduce((a,b)=>a+b,0)}`);
   }
 
   // ===== ⏰ LEMBRETE VIP =====
@@ -176,11 +178,11 @@ client.on('messageCreate', async (msg) => {
     if(!isDono(member,guild)) return msg.reply('Só Dono!');
     const alvo = msg.mentions.members.first();
     if(!alvo) return msg.reply('Ex: `!lembrete-vip @cara`');
-    await alvo.send(`⏰ **Seu VIP vai vencer!** Renova com \`!vendervip\` pra não perder! R$ 4,99!`).catch(()=>{});
+    await alvo.send(`⏰ **Seu VIP vai vencer!** Renova com \`!vendervip\`! R$ 4,99!`).catch(()=>{});
     return msg.reply(`✅ Lembrete enviado pra ${alvo}!`);
   }
 
-  // ===== 🧪 TESTES - TUDO =====
+  // ===== 🧪 TESTES =====
   if(cmd==='teste-verificar'){
     await msg.react('✅');
     const msgEsperaTeste = await msg.reply('🧪 TESTE! ESPERA 5 SEGUNDINHOS!');
@@ -189,58 +191,37 @@ client.on('messageCreate', async (msg) => {
       if(cargoInscrito){
         await member.roles.add(cargoInscrito);
         await msg.author.send(`✅ **Seu cargo de Inscrito foi concedido com sucesso!**`).catch(()=>{});
-        const msgOkTeste = await msg.channel.send(`✅ TESTE OK! Ganhou cargo **${CARGO_INSCRITO}**! Olha teu PV!`);
+        const msgOkTeste = await msg.channel.send(`✅ TESTE OK! Ganhou cargo **${CARGO_INSCRITO}**!`);
         setTimeout(async()=>{ try{await msg.delete();}catch(e){} try{await msgEsperaTeste.delete();}catch(e){} try{await msgOkTeste.delete();}catch(e){} },5000);
       } else await msg.channel.send(`⚠️ TESTE FALHOU! Cria o cargo **${CARGO_INSCRITO}**!`);
     },5000);
     return;
   }
   if(cmd==='teste-sorteio'){
-    const m = await msg.channel.send('🧪 **TESTE SORTEIO!** Reage 🎁 em 10 segundos!');
+    const m = await msg.channel.send('🧪 **TESTE SORTEIO!** Reage 🎁 em 10 seg!');
     await m.react('🎁');
     setTimeout(async()=>{
       const reacao = m.reactions.cache.get('🎁');
       const users = await reacao.users.fetch();
       const part = users.filter(u=>!u.bot);
-      if(part.size===0) return msg.channel.send('🧪 Ninguém reagiu no teste!');
+      if(part.size===0) return msg.channel.send('🧪 Ninguém reagiu!');
       const ganhador = part.random();
       msg.channel.send(`🧪 **TESTE SORTEIO OK!** Ganhador: ${ganhador}!`);
     },10000);
     return;
   }
-  if(cmd==='teste-daily'){
-    moedas[msg.author.id]=(moedas[msg.author.id]||0)+20;
-    return msg.reply(`🧪 **TESTE DAILY OK!** +20 moedas! Saldo: ${moedas[msg.author.id]}`);
-  }
-  if(cmd==='teste-moedas'){
-    moedas[msg.author.id]=(moedas[msg.author.id]||0)+100;
-    return msg.reply(`🧪 **TESTE MOEDAS OK!** +100 moedas! Saldo: ${moedas[msg.author.id]} - Agora testa \`!saldo\` e \`!comprar-x1-moedas\`!`);
-  }
-  if(cmd==='teste-fila'){
-    filaX1 = [msg.author.id, '123456'];
-    return msg.reply(`🧪 **TESTE FILA OK!** Fila simulada com 2 pessoas! Agora testa \`!fila\` de verdade!`);
-  }
-  if(cmd==='teste-vip-lembrete'){
-    await msg.author.send(`⏰ **TESTE: Seu VIP vai vencer!** Renova! R$ 4,99!`).catch(()=>{});
-    return msg.reply('🧪 **TESTE VIP LEMBRETE OK!** Olha teu PV!');
-  }
-  if(cmd==='teste-x1'){
-    if(!isDono(member,guild)) return msg.reply('Só Dono!');
-    const cargoCliente = guild.roles.cache.find(r=>r.name===CARGO_CLIENTE);
-    if(cargoCliente) await member.roles.add(cargoCliente);
-    comprasPorUser[msg.author.id]=(comprasPorUser[msg.author.id]||0)+1;
-    return msg.reply(`🧪 **TESTE X1 OK!** Ganhou Cliente!`);
-  }
-  if(cmd==='teste-antifake'){
-    return msg.reply(`🧪 **TESTE ANTI-FAKE:** Manda um link discord.gg de outro server que o bot apaga! E manda palavrão que ele apaga também!`);
-  }
-  if(cmd==='teste-painel'){
-    return msg.reply(`🧪 **TESTE PAINEL:**\n📊 Lucro: R$ ${lucroTotal.toFixed(2)}\n📦 Vendas: ${vendasTotal}\n🪙 Tuas moedas: ${moedas[msg.author.id]||0}`);
-  }
+  if(cmd==='teste-daily'){ moedas[msg.author.id]=(moedas[msg.author.id]||0)+20; return msg.reply(`🧪 **TESTE DAILY OK!** +20! Saldo: ${moedas[msg.author.id]}`); }
+  if(cmd==='teste-moedas'){ moedas[msg.author.id]=(moedas[msg.author.id]||0)+100; return msg.reply(`🧪 **TESTE MOEDAS OK!** +100! Saldo: ${moedas[msg.author.id]}`); }
+  if(cmd==='teste-fila'){ filaX1=[msg.author.id,'123456']; return msg.reply(`🧪 **TESTE FILA OK!** Fila simulada!`); }
+  if(cmd==='teste-vip-lembrete'){ await msg.author.send(`⏰ **TESTE: Seu VIP vai vencer!** Renova! R$ 4,99!`).catch(()=>{}); return msg.reply('🧪 **TESTE VIP OK!** Olha teu PV!'); }
+  if(cmd==='teste-x1'){ if(!isDono(member,guild)) return msg.reply('Só Dono!'); const cc=guild.roles.cache.find(r=>r.name===CARGO_CLIENTE); if(cc) await member.roles.add(cc); comprasPorUser[msg.author.id]=(comprasPorUser[msg.author.id]||0)+1; return msg.reply(`🧪 **TESTE X1 OK!** Ganhou Cliente!`); }
+  if(cmd==='teste-antifake'){ return msg.reply(`🧪 **TESTE ANTI-FAKE:** Manda discord.gg que o bot apaga!`); }
+  if(cmd==='teste-painel'){ return msg.reply(`🧪 **TESTE PAINEL:** Lucro R$ ${lucroTotal.toFixed(2)} | Vendas ${vendasTotal} | Tuas moedas ${moedas[msg.author.id]||0}`); }
+  if(cmd==='teste-anuncio'){ const embed=new EmbedBuilder().setTitle('📢 TESTE ANÚNCIO!').setDescription('Se apareceu, o anúncio automático vai funcionar!').setColor('#FF0000'); return msg.channel.send({embeds:[embed]}); }
 
   // ===== LOJA =====
   if(cmd==='verificar'){
-    const embed = new EmbedBuilder().setTitle('✅ VERIFICAÇÃO - Mostre provas que você é inscrito no canal do Arthur X!T').setDescription('1️⃣ Se inscreve: https://www.youtube.com/@Arthurxit-yt\n2️⃣ LIKE e comenta\n3️⃣ Manda print OU escreve: `Inscrito no canal do arthur X!T`\n\n⏰ **Em 5 segundos** teu cargo é liberado!').setColor('#FF0000');
+    const embed = new EmbedBuilder().setTitle('✅ VERIFICAÇÃO - Mostre provas que você é inscrito no canal do Arthur X!T').setDescription('1️⃣ Se inscreve: https://www.youtube.com/@Arthurxit-yt\n2️⃣ LIKE e comenta\n3️⃣ Manda print OU escreve: `Inscrito no canal do arthur X!T`').setColor('#FF0000');
     const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('chamar_adm').setLabel('📞 Chamar ADM').setStyle(ButtonStyle.Danger));
     return msg.channel.send({embeds:[embed], components:[row]});
   }
@@ -251,7 +232,7 @@ client.on('messageCreate', async (msg) => {
     return msg.channel.send({embeds:[embed], components:[row]});
   }
   if(cmd==='vendervip'){
-    const embed = new EmbedBuilder().setTitle('💎 VIP Mensal - 30 dias').setDescription('**Valor: R$ 4,99**\n\n- Canal VIP!\n- Recarga e Apostas SEM TAXA!\n- Prioridade!\n- Sorteio só VIP!').setColor('#FFD700');
+    const embed = new EmbedBuilder().setTitle('💎 VIP Mensal - 30 dias').setDescription('**Valor: R$ 4,99**\n\n- Canal VIP!\n- SEM TAXA!\n- Prioridade!').setColor('#FFD700');
     const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('buy_vip').setLabel('Comprar VIP - R$ 4,99').setStyle(ButtonStyle.Success));
     return msg.channel.send({embeds:[embed], components:[row]});
   }
@@ -291,7 +272,7 @@ client.on('messageCreate', async (msg) => {
   }
   if(cmd==='meuscargos'){
     const qtd = comprasPorUser[msg.author.id]||0;
-    return msg.reply(`Seus cargos: ${member.roles.cache.map(r=>r.name).join(', ')}\n🛒 Compras: ${qtd}\n🪙 Moedas: ${moedas[msg.author.id]||0}\n🏆 Vitórias X1: ${vitoriasX1[msg.author.id]||0}`);
+    return msg.reply(`Seus cargos: ${member.roles.cache.map(r=>r.name).join(', ')}\n🛒 Compras: ${qtd}\n🪙 Moedas: ${moedas[msg.author.id]||0}\n🏆 Vitórias: ${vitoriasX1[msg.author.id]||0}`);
   }
 });
 
@@ -301,7 +282,7 @@ client.on('interactionCreate', async (i) => {
   if(i.customId==='chamar_adm'){
     await i.deferReply({ephemeral:true});
     const dono = i.guild.roles.cache.find(r=>r.name===CARGO_DONO);
-    await i.channel.send(`📞 ${dono?`<@&${dono.id}>`:'@Dono'}! O ${i.user} precisa de ajuda na verificação!`);
+    await i.channel.send(`📞 ${dono?`<@&${dono.id}>`:'@Dono'}! O ${i.user} precisa de ajuda!`);
     return i.editReply('✅ **ADM chamado!**');
   }
   if(i.customId==='abrir_ticket'){
@@ -324,7 +305,7 @@ client.on('interactionCreate', async (i) => {
   if(i.customId==='buy_recarga') await i.reply({embeds:[embedPix('RECARGA', vip?'5,00 leva 10,00 (SEM TAXA)':'5,00 leva 4,50', i.user.username)], ephemeral:true});
 });
 
-// ===== ✅ MANUAL X1/VIP =====
+// ===== ✅ MANUAL =====
 client.on('messageReactionAdd', async (reaction, user) => {
   try{
     if(reaction.partial) await reaction.fetch();

@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM USA
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -7,6 +7,7 @@ let historico = [];
 let saldos = {};
 let afks = {};
 let casados = {};
+const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
@@ -18,13 +19,42 @@ function saldo(id){ if(!saldos[id]) saldos[id]=100; return saldos[id]; }
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   if (afks[msg.author.id]) { delete afks[msg.author.id]; msg.reply('👋 Voltou do AFK!'); }
+
+  // 🛡️ PROTEÇÃO - FUNCIONA PRA TODO MUNDO, MENOS ADM
+  if (!msg.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+    // Anti-link
+    if (msg.content.includes('discord.gg') || msg.content.includes('discord.com/invite') || msg.content.includes('https://') || msg.content.includes('http://')) {
+      await msg.delete().catch(()=>{});
+      return msg.channel.send(`❌ ${msg.author}, **proibido mandar link aqui!**`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
+    }
+    // Anti-xingamento
+    const palavroes = ['fdp','vsf','krl','porra','caralho','merda','otario','idiota','bosta','arrombado'];
+    const texto = msg.content.toLowerCase();
+    if (palavroes.some(p => texto.includes(p))) {
+      await msg.delete().catch(()=>{});
+      return msg.channel.send(`⚠️ ${msg.author}, **sem xingar aqui!** Respeita o server X!T!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
+    }
+    // Anti-spam
+    const agora = Date.now();
+    const dados = spamMap.get(msg.author.id) || { count: 0, time: agora };
+    if (agora - dados.time < 5000) {
+      dados.count++;
+      if (dados.count >= 5) {
+        spamMap.delete(msg.author.id);
+        await msg.delete().catch(()=>{});
+        return msg.channel.send(`🚨 ${msg.author}, **para de floodar!** Calma aí!`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
+      }
+    } else { dados.count = 1; dados.time = agora; }
+    spamMap.set(msg.author.id, dados);
+  }
+
   if (!msg.content.startsWith(PREFIX)) return;
   const args = msg.content.slice(1).trim().split(/ +/);
   const cmd = args.shift().toLowerCase();
   const user = msg.mentions.users.first();
   const target = user || msg.author;
 
-  // 🔒 SÓ ADM USA O BOT - NINGUÉM MAIS!
+  // 🔒 SÓ ADM USA O BOT
   if (!msg.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
     return msg.reply('❌ **Só ADM pode usar o bot!**');
   }
@@ -43,12 +73,18 @@ client.on('messageCreate', async (msg) => {
         { name: '💰 ECONOMIA', value: '`!rep` `!afk` `!saldo` `!daily` `!loja` `!comprar` `!apostar` `!top` `!perfil` `!rank` `!level`', inline: false },
         { name: '⚔️ X1 - X4', value: '`!x1` `!x1mobile` `!x1mobilador` `!x1emulador`\n`!x2` `!x2mobile` `!x2mobilador` `!x2misto` `!x2emulador`\n`!x3` `!x3mobile` `!x3mobilador` `!x3misto` `!x3emulador`\n`!x4` `!x4mobile` `!x4mobilador` `!x4misto` `!x4emulador`', inline: false },
         { name: '💸 APOSTAS', value: '`!historico` `!topapostador` `!vencedor` `!reembolso` `!lucro`', inline: false },
+        { name: '🛡️ PROTEÇÃO', value: '`!antilink` `!antixinga` `!antispam`', inline: false },
         { name: '🛠️ ADM / PAINEL', value: '`!limpar` `!fala` `!anuncio` `!ban` `!kick` `!mute` `!darcargo` `!tirarcargo` `!autorole` `!ticket` `!fechar` `!welcome` `!sugestao` `!setupall`\n`!painel x1` `!painel loja` `!painelemulador` `!painelmobile` `!painelmobilador` `!painelmisto`', inline: false },
       )
-      .setFooter({ text: 'X!T ARTHUR • Loja Oficial • SÓ ADM' })
+      .setFooter({ text: 'X!T ARTHUR • Loja Oficial • SÓ ADM • PROTEGIDO' })
       .setTimestamp();
     return msg.reply({ embeds: [embed] });
   }
+
+  // PROTEÇÃO - COMANDOS
+  if (cmd === 'antilink') return msg.reply(`🛡️ Anti-link: **ON** - Ninguém pode mandar link, só ADM!`);
+  if (cmd === 'antixinga') return msg.reply(`🛡️ Anti-xingamento: **ON** - Bot apaga palavrão sozinho!`);
+  if (cmd === 'antispam') return msg.reply(`🛡️ Anti-spam: **ON** - Quem floodar toma aviso!`);
 
   // GERAIS
   if (cmd === 'ping') return msg.reply(`🏓 Pong! ${client.ws.ping}ms`);
@@ -80,7 +116,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'casar') { if(!user) return msg.reply('Marca alguém: !casar @pessoa'); casados[msg.author.id]=user.id; return msg.reply(`💍 ${msg.author} e ${user} agora estão CASADOS!`); }
   if (cmd === 'divorcio') { delete casados[msg.author.id]; return msg.reply(`💔 ${msg.author} se divorciou!`); }
 
-  // ECONOMIA / PERFIL
+  // ECONOMIA
   if (cmd === 'rep') { if(!user) return msg.reply('Marca alguém: !rep @pessoa'); return msg.reply(`⭐ ${msg.author} deu +1 rep pra ${user}!`); }
   if (cmd === 'afk') { afks[msg.author.id]=args.join(' ')||'AFK'; return msg.reply(`💤 ${msg.author} está AFK: ${afks[msg.author.id]}`); }
   if (cmd === 'saldo') return msg.reply(`💰 Seu saldo: **${saldo(msg.author.id)} coins**`);

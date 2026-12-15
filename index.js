@@ -42,12 +42,12 @@ function embedPix(produto, valor, usuario) {
     .setFooter({ text: `Pedido de ${usuario}` });
 }
 
-// ===== BOT LIGA E JÁ MANDA O PAINEL SOZINHO - SEM PRECISAR ESCREVER NADA =====
+// ===== BOT LIGA E JÁ MANDA O PAINEL SOZINHO NO #se-verifica-se =====
 client.once('ready', async () => {
   console.log(`Bot online como ${client.user.tag}`);
 
   try {
-    const canal = client.channels.cache.find(c => c.name && c.name.includes('verificar-acesso'));
+    const canal = client.channels.cache.find(c => c.name && (c.name.includes('se-verifica-se') || c.name.includes('verificar-acesso')));
     if (canal) {
       const embed = new EmbedBuilder()
         .setTitle('✅ VERIFICAÇÃO - Mostre provas que você é inscrito no canal do Arthur X!T')
@@ -58,6 +58,8 @@ client.once('ready', async () => {
       );
       await canal.send({ embeds: [embed], components: [row] });
       console.log('Painel de verificação enviado sozinho!');
+    } else {
+      console.log('Não achei o canal se-verifica-se!');
     }
   } catch(e) { console.log(e); }
 });
@@ -65,8 +67,8 @@ client.once('ready', async () => {
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
 
-  // ===== AUTO VERIFICAR - 5 SEGUNDOS + FECHA TUDO =====
-  if (msg.channel.name.includes('verificar-acesso') && (msg.attachments.size > 0 || msg.content.toLowerCase().includes('inscrito no canal'))) {
+  // ===== AUTO VERIFICAR - 5 SEGUNDOS + FECHA TUDO - CANAL CERTO =====
+  if ((msg.channel.name.includes('se-verifica-se') || msg.channel.name.includes('verificar-acesso')) && (msg.attachments.size > 0 || msg.content.toLowerCase().includes('inscrito no canal'))) {
     try { await msg.react('✅'); } catch(e) {}
     const msgEspera = await msg.reply('⏰ **ESPERA 5 SEGUNDINHOS!**\nJá vou liberar teu cargo!');
 
@@ -99,7 +101,7 @@ client.on('messageCreate', async (msg) => {
 
   if (cmd === 'ping') return msg.reply(`Pong! ${client.ws.ping}ms`);
 
-  // !verificar - SE QUISER MANDAR DE NOVO MANUALMENTE
+  // !verificar
   if (cmd === 'verificar') {
     const embed = new EmbedBuilder()
       .setTitle('✅ VERIFICAÇÃO - Mostre provas que você é inscrito no canal do Arthur X!T')

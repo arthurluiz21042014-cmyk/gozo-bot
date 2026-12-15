@@ -50,21 +50,25 @@ client.once('ready', () => {
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
 
-  // ===== AUTO VERIFICAR SÓ PRA INSCRITO - AUTOMÁTICO =====
+  // ===== AUTO VERIFICAR - AUTOMÁTICO + FECHA TUDO =====
   if (msg.channel.name.includes('verificar-acesso') && (msg.attachments.size > 0 || msg.content.toLowerCase().includes('inscrito no canal'))) {
     try { await msg.react('✅'); } catch(e) {}
-    await msg.reply('⏰ **ESPERA 1 MINUTINHO!**\nA Bot vai ver e liberar teu cargo de Inscrito!');
+    const msgEspera = await msg.reply('⏰ **ESPERA 1 MINUTINHO!**\nA Bot vai ver e liberar teu cargo de Inscrito!');
 
     setTimeout(async () => {
       try {
         const cargoInscrito = msg.guild.roles.cache.find(r => r.name === CARGO_INSCRITO);
         if (cargoInscrito) {
           await msg.member.roles.add(cargoInscrito);
-          // MANDA NO PV - ESCRITO CERTO
+          // MANDA NO PV
           await msg.author.send(`✅ **Seu cargo de Inscrito foi concedido com sucesso!**\n\nAgora você já pode comprar X1, Emo e Recarga no servidor **X!T Arthur**!\n\nObrigado por se inscrever no canal! ❤️`).catch(() => {});
-          await msg.channel.send(`✅ ${msg.author} foi verificado! Cargo **${CARGO_INSCRITO}** liberado!`);
-          // FECHA - APAGA A MENSAGEM DE VERIFICAÇÃO PRA NÃO FICAR POLUÍDO
-          try { await msg.delete(); } catch(e) {}
+          const msgOk = await msg.channel.send(`✅ ${msg.author} foi verificado! Cargo **${CARGO_INSCRITO}** liberado! Olha teu PV!`);
+          // FECHA TUDO - APAGA TUDO EM 5 SEGUNDOS
+          setTimeout(async () => {
+            try { await msg.delete(); } catch(e) {}
+            try { await msgEspera.delete(); } catch(e) {}
+            try { await msgOk.delete(); } catch(e) {}
+          }, 5000);
         } else {
           await msg.channel.send(`⚠️ Cria o cargo **${CARGO_INSCRITO}** que eu não achei!`);
         }
@@ -82,17 +86,22 @@ client.on('messageCreate', async (msg) => {
 
   if (cmd === 'ping') return msg.reply(`Pong! ${client.ws.ping}ms`);
 
-  // !teste-verificar
+  // !teste-verificar - COM FECHA TUDO
   if (cmd === 'teste-verificar') {
     await msg.react('✅');
-    await msg.reply('🧪 **TESTE!** Simulando verificação...\n⏰ ESPERA 1 MINUTINHO!');
+    const msgEsperaTeste = await msg.reply('🧪 **TESTE!** Simulando verificação...\n⏰ ESPERA 1 MINUTINHO!');
     setTimeout(async () => {
       const cargoInscrito = guild.roles.cache.find(r => r.name === CARGO_INSCRITO);
       if (cargoInscrito) {
         await member.roles.add(cargoInscrito);
-        // MANDA NO PV - ESCRITO CERTO
         await msg.author.send(`✅ **Seu cargo de Inscrito foi concedido com sucesso!**\n\nAgora você já pode comprar X1, Emo e Recarga no servidor **X!T Arthur**!\n\nObrigado por se inscrever no canal! ❤️`).catch(() => {});
-        await msg.channel.send(`✅ TESTE OK! ${msg.author} ganhou cargo **${CARGO_INSCRITO}**! O sistema tá funcionando! Olha teu PV!`);
+        const msgOkTeste = await msg.channel.send(`✅ TESTE OK! ${msg.author} ganhou cargo **${CARGO_INSCRITO}**! O sistema tá funcionando! Olha teu PV!`);
+        // FECHA TUDO - APAGA TUDO EM 5 SEGUNDOS
+        setTimeout(async () => {
+          try { await msg.delete(); } catch(e) {}
+          try { await msgEsperaTeste.delete(); } catch(e) {}
+          try { await msgOkTeste.delete(); } catch(e) {}
+        }, 5000);
       } else {
         await msg.channel.send(`⚠️ TESTE FALHOU! Cria o cargo **${CARGO_INSCRITO}**!`);
       }

@@ -24,7 +24,7 @@ function isDono(msg) {
   if (!member) return false;
   return member.roles.cache.some(r => r.name.toLowerCase() === 'dono');
 }
-let COMANDOS_DONO = ['!painel','!painelemulador','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1mobile','!x1mobilador','!2x2','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons','!criarcupom'];
+let COMANDOS_DONO = ['!painel','!painelemulador','!painelemu','!painelmobile','!painelmobilador','!painelmisto','!painelvip','!setupall','!x1','!x1emu','!x1mobile','!x1mobilador','!2x2','!2x2emu','!2x2mobile','!2x2mobilador','!2x2misto','!3x3','!3x3emu','!3x3mobile','!3x3mobilador','!3x3misto','!4x4','!4x4emu','!4x4mobile','!4x4mobilador','!4x4misto','!darvip','!tirarvip','!darvitalicio','!tirarvitalicio','!vencedor','!reembolso','!lucro','!limpar','!ban','!kick','!mute','!darcargo','!tirarcargo','!autorole','!anuncio','!fala','!testeticket','!cupons','!criarcupom','!apagarcupom','!cupomteste'];
 
 function crc16(str) {
   let crc = 0xFFFF;
@@ -230,9 +230,16 @@ client.on('messageCreate', async (msg) => {
     if (!cod || !pct) return msg.reply('Usa: !criarcupom CODIGO 25');
     cupons[cod] = pct; return msg.channel.send('🎟️ Cupom criado! ' + cod + ' = ' + pct + '% OFF! Só sexta, sábado e domingo! Só 1 por pessoa!');
   }
+  if (cmd === '!apagarcupom') {
+    let cod = (args[1] || '').toUpperCase();
+    if (!cupons[cod]) return msg.reply('Cupom não existe! Usa: !apagarcupom CODIGO');
+    delete cupons[cod]; return msg.channel.send('🗑️ Cupom ' + cod + ' apagado! Ninguém mais consegue usar!');
+  }
   if (cmd === '!cupomteste') {
-    let c = criarCupomAuto();
-    return msg.channel.send('🎟️ CUPOM TESTE CRIADO PELO BOT!\nCódigo: **' + c.codigo + '** - ' + c.pct + '% OFF!\nTesta: !usarcupom ' + c.codigo);
+    let codigo = 'TESTE' + Math.floor(Math.random() * 100);
+    let pct = 10 + Math.floor(Math.random() * 16);
+    cupons[codigo] = pct;
+    return msg.channel.send('🎟️ CUPOM TESTE CRIADO PELO BOT!\nCódigo: **' + codigo + '** - ' + pct + '% OFF! (Teste nunca dá 100%)\nTesta: !usarcupom ' + codigo);
   }
 
   if (cmd === '!regras') return msg.channel.send('REGRAS: 1- Sem xingar 2- Sem spam 3- Sem link 4- Respeite todo mundo 5- Aposta só pra +18');
@@ -349,23 +356,28 @@ client.on('messageCreate', async (msg) => {
   if (cmd === '!report') { let u = msg.mentions.users.first(); if (!u) return msg.reply('Marca alguém!'); return msg.reply('Denúncia de ' + u.username + ' enviada para os ADMs!'); }
 
   if (cmd === '!x1') { await mandarPainel(msg.channel, '1x1 Emulador'); return msg.channel.send('PRONTO! Só painel 1x1 Emulador!'); }
+  if (cmd === '!x1emu') { await mandarPainel(msg.channel, '1x1 Emulador'); return msg.channel.send('PRONTO! Só painel 1x1 Emulador!'); }
   if (cmd === '!x1mobile') { await mandarPainel(msg.channel, '1x1 Mobile'); return msg.channel.send('PRONTO! Só painel 1x1 Mobile!'); }
   if (cmd === '!x1mobilador') { await mandarPainel(msg.channel, '1x1 Mobilador'); return msg.channel.send('PRONTO! Só painel 1x1 Mobilador!'); }
   if (cmd === '!2x2') { await mandarPainel(msg.channel, '2x2 Emulador'); return msg.channel.send('PRONTO! Só painel 2x2 Emulador!'); }
+  if (cmd === '!2x2emu') { await mandarPainel(msg.channel, '2x2 Emulador'); return msg.channel.send('PRONTO! Só painel 2x2 Emulador!'); }
   if (cmd === '!2x2mobile') { await mandarPainel(msg.channel, '2x2 Mobile'); return msg.channel.send('PRONTO! Só painel 2x2 Mobile!'); }
   if (cmd === '!2x2mobilador') { await mandarPainel(msg.channel, '2x2 Mobilador'); return msg.channel.send('PRONTO! Só painel 2x2 Mobilador!'); }
   if (cmd === '!2x2misto') { await mandarPainel(msg.channel, '2x2 Misto'); return msg.channel.send('PRONTO! Só painel 2x2 Misto!'); }
   if (cmd === '!3x3') { await mandarPainel(msg.channel, '3x3 Emulador'); return msg.channel.send('PRONTO! Só painel 3x3 Emulador!'); }
+  if (cmd === '!3x3emu') { await mandarPainel(msg.channel, '3x3 Emulador'); return msg.channel.send('PRONTO! Só painel 3x3 Emulador!'); }
   if (cmd === '!3x3mobile') { await mandarPainel(msg.channel, '3x3 Mobile'); return msg.channel.send('PRONTO! Só painel 3x3 Mobile!'); }
   if (cmd === '!3x3mobilador') { await mandarPainel(msg.channel, '3x3 Mobilador'); return msg.channel.send('PRONTO! Só painel 3x3 Mobilador!'); }
   if (cmd === '!3x3misto') { await mandarPainel(msg.channel, '3x3 Misto'); return msg.channel.send('PRONTO! Só painel 3x3 Misto!'); }
   if (cmd === '!4x4') { await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Só painel 4x4 Emulador!'); }
+  if (cmd === '!4x4emu') { await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Só painel 4x4 Emulador!'); }
   if (cmd === '!4x4mobile') { await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! Só painel 4x4 Mobile!'); }
   if (cmd === '!4x4mobilador') { await mandarPainel(msg.channel, '4x4 Mobilador'); return msg.channel.send('PRONTO! Só painel 4x4 Mobilador!'); }
   if (cmd === '!4x4misto') { await mandarPainel(msg.channel, '4x4 Misto'); return msg.channel.send('PRONTO! Só painel 4x4 Misto!'); }
   if (cmd === '!painelvip') { await mandarPainelVip(msg.channel, '1x1 Emulador'); return msg.channel.send('PRONTO! Painel VIP criado! Preços pela metade e SEM TAXA! 💎'); }
   if (cmd === '!painel') { let tipo = texto || '1x1 Emulador'; await mandarPainel(msg.channel, tipo); return msg.reply('Painel ' + tipo + ' criado!'); }
   if (cmd === '!painelemulador') { await mandarPainel(msg.channel, '1x1 Emulador'); await mandarPainel(msg.channel, '2x2 Emulador'); await mandarPainel(msg.channel, '3x3 Emulador'); await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Painéis Emulador!'); }
+  if (cmd === '!painelemu') { await mandarPainel(msg.channel, '1x1 Emulador'); await mandarPainel(msg.channel, '2x2 Emulador'); await mandarPainel(msg.channel, '3x3 Emulador'); await mandarPainel(msg.channel, '4x4 Emulador'); return msg.channel.send('PRONTO! Painéis Emulador!'); }
   if (cmd === '!painelmobile') { await mandarPainel(msg.channel, '1x1 Mobile'); await mandarPainel(msg.channel, '2x2 Mobile'); await mandarPainel(msg.channel, '3x3 Mobile'); await mandarPainel(msg.channel, '4x4 Mobile'); return msg.channel.send('PRONTO! Painéis Mobile!'); }
   if (cmd === '!painelmobilador') { await mandarPainel(msg.channel, '1x1 Mobilador'); await mandarPainel(msg.channel, '2x2 Mobilador'); await mandarPainel(msg.channel, '3x3 Mobilador'); await mandarPainel(msg.channel, '4x4 Mobilador'); return msg.channel.send('PRONTO! Painéis Mobilador!'); }
   if (cmd === '!painelmisto') { await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto'); return msg.channel.send('PRONTO! Painéis Misto!'); }
@@ -377,7 +389,7 @@ client.on('messageCreate', async (msg) => {
     await mandarPainel(msg.channel, '2x2 Misto'); await mandarPainel(msg.channel, '3x3 Misto'); await mandarPainel(msg.channel, '4x4 Misto');
     return msg.channel.send('PRONTO! Todos os painéis criados!');
   }
-  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons !cupomteste\nTODO MUNDO: !usarcupom CODIGO !comprarvip !id !historico !topapostador\nCupom auto: sexta/sab/dom 18h bot cria sozinho! 1 por pessoa!');
+  if (cmd === '!ajuda') return msg.channel.send('DONO: !painel !setupall !darvip !darvitalicio !vencedor !lucro !criarcupom CODIGO 25 !cupons !cupomteste !apagarcupom CODIGO\nEMU: !x1emu !2x2emu !3x3emu !4x4emu !painelemu\nMOBILE: !x1mobile !2x2mobile !3x3mobile !4x4mobile\nMOBILADOR: !x1mobilador !2x2mobilador !3x3mobilador !4x4mobilador\nMISTO: !2x2misto !3x3misto !4x4misto\nTODO MUNDO: !usarcupom CODIGO !comprarvip !id !historico !topapostador\nCupom auto: sexta/sab/dom 18h bot cria sozinho! 1 por pessoa!');
 });
 
 client.on('guildMemberAdd', (m) => { if (autoroleId) m.roles.add(autoroleId).catch(() => {}); });

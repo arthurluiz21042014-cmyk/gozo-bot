@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits, Partials, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder, REST, Routes, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { Client, GatewayIntentBits, Partials, EmbedBuilder, SlashCommandBuilder, REST, Routes } = require('discord.js');
 const fs = require('fs');
 
 const client = new Client({
@@ -67,8 +67,8 @@ const commands = [
   new SlashCommandBuilder().setName('casamento_divorciar').setDescription('Divorcia'),
   new SlashCommandBuilder().setName('casamento_ver').setDescription('Vê teu casamento'),
   new SlashCommandBuilder().setName('casamento_rank').setDescription('Rank casados'),
-  new SlashCommandBuilder().setName('bomdia_top').setDescription('Top Bom Dia & Cia'),
-  new SlashCommandBuilder().setName('bomdia_status').setDescription('Status Bom Dia & Cia'),
+  new SlashCommandBuilder().setName('bomdia_top').setDescription('Top Bom Dia e Cia'),
+  new SlashCommandBuilder().setName('bomdia_status').setDescription('Status Bom Dia e Cia'),
   new SlashCommandBuilder().setName('daily').setDescription('Pega teu daily de sonhos'),
   new SlashCommandBuilder().setName('sonhos_atm').setDescription('Vê sonhos').addUserOption(o=>o.setName('usuario').setDescription('De quem?')),
   new SlashCommandBuilder().setName('sonhos_pagar').setDescription('Paga sonhos').addUserOption(o=>o.setName('usuario').setDescription('Pra quem?').setRequired(true)).addIntegerOption(o=>o.setName('quantidade').setDescription('Quanto?').setRequired(true)),
@@ -103,11 +103,11 @@ const commands = [
   new SlashCommandBuilder().setName('anagrama').setDescription('Cria anagrama').addStringOption(o=>o.setName('texto').setDescription('Texto').setRequired(true)),
   new SlashCommandBuilder().setName('corinfo').setDescription('Info de cor').addStringOption(o=>o.setName('cor').setDescription('Ex: #FF69B4').setRequired(true)),
   new SlashCommandBuilder().setName('ajuda').setDescription('Ajuda do bot'),
-  new SlashCommandBuilder().setName('calc').setDescription('Calculadora').addStringOption(o=>o.setName('expressao').setDescription('Ex: 2+2*3').setRequired(true)),
+  new SlashCommandBuilder().setName('calc').setDescription('Calculadora').addStringOption(o=>o.setName('expressao').setDescription('Ex: 2+2').setRequired(true)),
   new SlashCommandBuilder().setName('dicionario').setDescription('Significado').addStringOption(o=>o.setName('palavra').setDescription('Palavra').setRequired(true)),
   new SlashCommandBuilder().setName('converter_moeda').setDescription('Converte moeda').addNumberOption(o=>o.setName('valor').setDescription('Valor').setRequired(true)).addStringOption(o=>o.setName('de').setDescription('De ex: BRL').setRequired(true)).addStringOption(o=>o.setName('para').setDescription('Pra ex: USD').setRequired(true)),
   new SlashCommandBuilder().setName('morse_de').setDescription('Texto pra Morse').addStringOption(o=>o.setName('texto').setDescription('Texto').setRequired(true)),
-  new SlashCommandBuilder().setName('morse_para').setDescription('Morse pra texto').addStringOption(o=>o.setName('codigo').setDescription('Código').setRequired(true)),
+  new SlashCommandBuilder().setName('morse_para').setDescription('Morse pra texto').addStringOption(o=>o.setName('codigo').setDescription('Codigo').setRequired(true)),
   new SlashCommandBuilder().setName('traduzir').setDescription('Traduz').addStringOption(o=>o.setName('texto').setDescription('Texto').setRequired(true)).addStringOption(o=>o.setName('idioma').setDescription('Idioma ex: en')),
   new SlashCommandBuilder().setName('lembrete_criar').setDescription('Cria lembrete').addStringOption(o=>o.setName('texto').setDescription('O que?').setRequired(true)).addIntegerOption(o=>o.setName('minutos').setDescription('Minutos').setRequired(true)),
   new SlashCommandBuilder().setName('lembrete_lista').setDescription('Lista lembretes'),
@@ -115,7 +115,7 @@ const commands = [
   new SlashCommandBuilder().setName('votar').setDescription('Como votar'),
   new SlashCommandBuilder().setName('premium').setDescription('Info premium'),
   new SlashCommandBuilder().setName('webhook_enviar').setDescription('Envia via webhook').addStringOption(o=>o.setName('mensagem').setDescription('Mensagem').setRequired(true)),
-  new SlashCommandBuilder().setName('giveaway_setup').setDescription('Cria sorteio').addStringOption(o=>o.setName('premio').setDescription('Prêmio').setRequired(true)).addIntegerOption(o=>o.setName('minutos').setDescription('Minutos')),
+  new SlashCommandBuilder().setName('giveaway_setup').setDescription('Cria sorteio').addStringOption(o=>o.setName('premio').setDescription('Premio').setRequired(true)).addIntegerOption(o=>o.setName('minutos').setDescription('Minutos')),
   new SlashCommandBuilder().setName('roleplay_abracar').setDescription('Abraça alguém').addUserOption(o=>o.setName('usuario').setDescription('Quem?')),
   new SlashCommandBuilder().setName('roleplay_beijar').setDescription('Beija alguém').addUserOption(o=>o.setName('usuario').setDescription('Quem?')),
   new SlashCommandBuilder().setName('roleplay_bofetada').setDescription('Bofetada').addUserOption(o=>o.setName('usuario').setDescription('Quem?')),
@@ -153,7 +153,7 @@ client.on('interactionCreate', async (interaction) => {
   const user = interaction.options.getUser('usuario') || interaction.options.getUser('pessoa1');
   const user2 = interaction.options.getUser('pessoa2');
   const texto = interaction.options.getString('texto') || interaction.options.getString('mensagem') || interaction.options.getString('expressao') || interaction.options.getString('palavra') || interaction.options.getString('nick') || interaction.options.getString('cor');
-  const get = (n) => interaction.options.getString(n) || interaction.options.getInteger(n) || interaction.options.getNumber(n) || interaction.options.getUser(n);
+  const get = (n) => interaction.options.getString(n) ?? interaction.options.getInteger(n) ?? interaction.options.getNumber(n) ?? interaction.options.getUser(n);
   try {
     if (cmd === 'loritta_info') return interaction.reply({ embeds: [new EmbedBuilder().setTitle('Sobre mim!').setDescription('Sou um bot feito pra divertir seu servidor!').addFields({name:'Servidores', value:`${client.guilds.cache.size}`}, {name:'Usuários', value:`${client.users.cache.size}`}).setColor(0x5865F2)] });
     if (cmd === 'loritta_ping') return interaction.reply(`Pong! 🏓 Meu ping é **${client.ws.ping}ms**`);
@@ -210,8 +210,8 @@ client.on('interactionCreate', async (interaction) => {
     if (cmd === 'casamento_divorciar') { const p = d.casamento[interaction.user.id]; delete d.casamento[interaction.user.id]; if (p) delete d.casamento[p]; save(d); return interaction.reply(`💔 ${interaction.user} divorciou!`); }
     if (cmd === 'casamento_ver') { const p = d.casamento[interaction.user.id]; return interaction.reply(p ? `Tu é casado com <@${p}> 💕` : 'Tu tá solteiro(a)!'); }
     if (cmd === 'casamento_rank') return interaction.reply('💒 Ranking de casados: Em breve!');
-    if (cmd === 'bomdia_top') return interaction.reply('☀️ Top Bom Dia & Cia: Ninguém jogou ainda!');
-    if (cmd === 'bomdia_status') return interaction.reply('☀️ Bom Dia & Cia: Nenhuma partida ativa!');
+    if (cmd === 'bomdia_top') return interaction.reply('☀️ Top Bom Dia e Cia: Ninguém jogou ainda!');
+    if (cmd === 'bomdia_status') return interaction.reply('☀️ Bom Dia e Cia: Nenhuma partida ativa!');
     if (cmd === 'daily') { const ganho = rand(100,500); d.sonhos[interaction.user.id] = (d.sonhos[interaction.user.id] || 0) + ganho; save(d); return interaction.reply(`💭 Tu ganhou **${ganho} sonhos** no daily! Saldo: ${d.sonhos[interaction.user.id]}`); }
     if (cmd === 'sonhos_atm') { const u = user || interaction.user; return interaction.reply(`💭 ${u} tem **${d.sonhos[u.id] || 0} sonhos**`); }
     if (cmd === 'sonhos_pagar') { const q = get('quantidade'); if ((d.sonhos[interaction.user.id] || 0) < q) return interaction.reply({ content: 'Tu não tem sonhos suficientes!', ephemeral: true }); d.sonhos[interaction.user.id] -= q; d.sonhos[user.id] = (d.sonhos[user.id] || 0) + q; save(d); return interaction.reply(`💸 ${interaction.user} pagou ${q} sonhos pra ${user}!`); }
@@ -242,7 +242,7 @@ client.on('interactionCreate', async (interaction) => {
     if (cmd === 'minecraft_player_corpo') return interaction.reply(`https://minotar.net/body/${get('nick')}/100.png`);
     if (cmd === 'minecraft_conquista') return interaction.reply(`🏆 **Conquista Desbloqueada!**\n${get('texto')}`);
     if (cmd === 'minecraft_moletom') return interaction.reply(`🧥 Botei um moletom na skin de ${get('nick')}!`);
-    if (cmd === 'minecraft_sparkypower') return interaction.reply('⛏️ SparkyPower: Servidor de Minecraft da Loritta! IP: sparkypower.loritta.website');
+    if (cmd === 'minecraft_sparkypower') return interaction.reply('⛏️ SparkyPower: Servidor de Minecraft! IP: sparkypower.loritta.website');
     if (cmd === 'anagrama') { const arr = texto.split(''); arr.sort(()=>Math.random()-0.5); return interaction.reply(`🔀 Anagrama de **${texto}**: **${arr.join('')}**`); }
     if (cmd === 'corinfo') return interaction.reply(`🎨 Cor **${get('cor')}**: https://www.colorhexa.com/${get('cor').replace('#','')}`);
     if (cmd === 'ajuda') return interaction.reply('❓ Meus comandos: /loritta_info, /daily, /sonhos_atm, /ship, /roleplay_abracar... Use / pra ver todos!');

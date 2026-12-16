@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME ENGRAÇADO DE VERDADE
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME QUE FAZ SENTIDO!
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,50 +11,28 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-const frasesBR = [
-  "😂 É O BRABO! Tem nome? ARTHUR!",
-  "🤣 SÓ OS CRIA VAI ENTENDER!",
-  "😭 QUEM PERDEU O X1 FICOU ASSIM!",
-  "🔥 FALA DO MEU X1 NÃO!",
-  "💀 QUANDO TU APOSTA 50 E PERDE NO PRIMEIRO ROUND...",
-  "😎 EU NO X1: 7x0 SEM SUOR!",
-  "🤡 TU JOGANDO X1: CAIU E JÁ MORREU!",
-  "👀 QUANDO O ADM ENTRA: TODO MUNDO FICA QUIETINHO!",
-  "💸 EU: VOU APOSTAR SÓ 10... 5 MIN DEPOIS: APOSTEI 50!",
-  "😤 MOBILADOR NÃO, EU SOU BRABO NO DEDO!",
-  "📱 MÃE: LARGA O CELULAR! EU: SÓ MAIS UM X1!",
-  "🏆 QUEM GANHA O X1 GANHA RESPEITO E DINHEIRO!",
-  "🤣 QUANDO TU MANDA COMPROVANTE FALSO E O ADM DESCOBRE!",
-  "😳 QUANDO TU FALA QUE É BOM E PERDE DE 7x1!",
-  "🔥 X!T ARTHUR > QUALQUER OUTRO SERVER!",
-  "😂 MEU AMIGO FALANDO QUE É BOM: EU LEMBRANDO QUE ELE PERDEU DE 7x0!",
-  "💀 QUANDO A INTERNET CAI NO MEIO DO X1!",
-  "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!",
-  "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!",
-  "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!"
-];
-// GIFS ENGRAÇADOS QUE SEMPRE ABREM - SÓ OS QUE FUNCIONAM!
-const gifsEngracados = [
-  "https://tenor.com/view/cat-fall-funny-gif-24852624",
-  "https://tenor.com/view/funny-cat-fail-gif-26143892",
-  "https://tenor.com/view/dog-funny-fail-gif-25038547",
-  "https://tenor.com/view/meme-funny-laughing-gif-26238471",
-  "https://tenor.com/view/funny-fail-falling-gif-25983471",
-  "https://tenor.com/view/brazil-meme-funny-gif-27384712",
-  "https://tenor.com/view/neymar-fall-funny-gif-12847392",
-  "https://tenor.com/view/funny-dance-meme-gif-24567891",
-  "https://tenor.com/view/cat-meme-funny-gif-23948712",
-  "https://tenor.com/view/dog-meme-funny-gif-24837465",
-  "https://tenor.com/view/funny-kid-fail-gif-25738491",
-  "https://tenor.com/view/meme-brasil-engracado-gif-26837491",
-  "https://tenor.com/view/laughing-hard-funny-gif-24375849",
-  "https://tenor.com/view/funny-monkey-meme-gif-25473849",
-  "https://tenor.com/view/fail-funny-slip-gif-26574839",
-  "https://tenor.com/view/funny-baby-laugh-gif-25837491",
-  "https://tenor.com/view/meme-engracado-brasil-gif-27384910",
-  "https://tenor.com/view/funny-cat-meme-gif-24738291",
-  "https://tenor.com/view/funny-dog-meme-gif-25648391",
-  "https://tenor.com/view/engracado-meme-gif-26938471"
+// MEME QUE FAZ SENTIDO! FRASE = IMAGEM! NÃO É ALEATÓRIO SEPARADO!
+const memes = [
+  { texto: "😂 EU FALANDO QUE SOU BOM NO X1 / EU PERDENDO DE 7x0", img: "https://i.imgflip.com/1bij.jpg" },
+  { texto: "🤣 EU: VOU APOSTAR SÓ 10 / EU 5 MIN DEPOIS: APOSTEI 50", img: "https://i.imgflip.com/30b1gx.jpg" },
+  { texto: "😭 QUANDO TU PERDE O X1 E FALA QUE FOI LAG", img: "https://i.imgflip.com/26am.jpg" },
+  { texto: "🔥 QUANDO O ADM ENTRA NO SERVER E TODO MUNDO FICA QUIETINHO", img: "https://i.imgflip.com/1g8my4.jpg" },
+  { texto: "💀 QUANDO TU VAI RUSHAR E TOMA CAPA NA HORA", img: "https://i.imgflip.com/2gnnjh.jpg" },
+  { texto: "😎 EU GANHANDO O X1 DE 7x0 SEM SUOR", img: "https://i.imgflip.com/1otk96.jpg" },
+  { texto: "🤡 MEU AMIGO FALANDO QUE É PRO PLAYER / ELE MORRENDO PRIMEIRO", img: "https://i.imgflip.com/9ehk.jpg" },
+  { texto: "👀 QUANDO TU MANDA COMPROVANTE FALSO E O ADM DESCOBRE", img: "https://i.imgflip.com/1yxkcp.jpg" },
+  { texto: "💸 QUANDO O PIX CAI E TU JÁ QUER APOSTAR TUDO", img: "https://i.imgflip.com/3oevdk.jpg" },
+  { texto: "😤 MINHA MÃE: LARGA O CELULAR! EU: SÓ MAIS UM X1!", img: "https://i.imgflip.com/1bhk.jpg" },
+  { texto: "📱 BATERIA 1% E TU NO MEIO DO X1 DECISIVO", img: "https://i.imgflip.com/2fm6x.jpg" },
+  { texto: "🏆 EU: SOU O REI DO X!T / TODO MUNDO: É MESMO!", img: "https://i.imgflip.com/4t0m.jpg" },
+  { texto: "🤣 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10", img: "https://i.imgflip.com/1ur9b0.jpg" },
+  { texto: "😳 QUANDO TU FALA QUE É BOM E PERDE DE 7x1", img: "https://i.imgflip.com/2wifvo.jpg" },
+  { texto: "🔥 X!T ARTHUR É O MELHOR SERVER / OUTROS SERVERS: NEM CHEGAM PERTO", img: "https://i.imgflip.com/4t7sbb.jpg" },
+  { texto: "😂 QUANDO TU TENTA FAZER GRAÇA E NINGUÉM RI", img: "https://i.imgflip.com/3qqcj.jpg" },
+  { texto: "💀 QUANDO A INTERNET CAI NO MEIO DO X1", img: "https://i.imgflip.com/2tzo2k.jpg" },
+  { texto: "🤑 EU ANTES DO X1: POBRE / EU DEPOIS DE GANHAR: RICO!", img: "https://i.imgflip.com/3l60ph.jpg" },
+  { texto: "😅 QUANDO TU MORRE PRO BOT E FICA COM VERGONHA", img: "https://i.imgflip.com/4acd7j.jpg" },
+  { texto: "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!", img: "https://i.imgflip.com/5c7lwq.jpg" }
 ];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
@@ -168,16 +146,15 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME ENGRAÇADO COM TENOR QUE ABRE!
+  // DIVERSÃO - MEME QUE FAZ SENTIDO! FRASE JUNTO COM IMAGEM!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
   if (cmd === 'meme') {
-    // Pega frase BR + GIF engraçado que sempre abre no Discord!
-    const frase = frasesBR[Math.floor(Math.random()*frasesBR.length)];
-    const gif = gifsEngracados[Math.floor(Math.random()*gifsEngracados.length)];
-    return msg.reply(`🇧🇷 **MEME ENGRAÇADO - X!T**\n${frase}\n${gif}`);
+    // Pega 1 meme inteiro, frase + imagem juntas! Não mistura!
+    const m = memes[Math.floor(Math.random()*memes.length)];
+    return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${m.texto}\n${m.img}`);
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);
   if (cmd === 'sorte') return msg.reply(`🍀 Sua sorte hoje: **${Math.floor(Math.random()*101)}%**`);

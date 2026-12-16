@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME DE VERDADE COM API
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME BR EM PORTUGUÊS
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,6 +11,29 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
+// FRASES BRASILEIRAS PRA COLOCAR EM CIMA DO MEME!
+const frasesBR = [
+  "😂 É O BRABO! Tem nome? ARTHUR!",
+  "🤣 SÓ OS CRIA VAI ENTENDER!",
+  "😭 QUEM PERDEU O X1 FICOU ASSIM!",
+  "🔥 FALA DO MEU X1 NÃO!",
+  "💀 QUANDO TU APOSTA 50 E PERDE NO PRIMEIRO ROUND...",
+  "😎 EU NO X1: 7x0 SEM SUOR!",
+  "🤡 TU JOGANDO X1: CAIU E JÁ MORREU!",
+  "👀 QUANDO O ADM ENTRA: TODO MUNDO FICA QUIETINHO!",
+  "💸 EU: VOU APOSTAR SÓ 10... 5 MIN DEPOIS: APOSTEI 50!",
+  "😤 MOBILADOR NÃO, EU SOU BRABO NO DEDO!",
+  "📱 MÃE: LARGA O CELULAR! EU: SÓ MAIS UM X1!",
+  "🏆 QUEM GANHA O X1 GANHA RESPEITO E DINHEIRO!",
+  "🤣 QUANDO TU MANDA COMPROVANTE FALSO E O ADM DESCOBRE!",
+  "😳 QUANDO TU FALA QUE É BOM E PERDE DE 7x1!",
+  "🔥 X!T ARTHUR > QUALQUER OUTRO SERVER!",
+  "😂 MEU AMIGO FALANDO QUE É BOM: EU LEMBRANDO QUE ELE PERDEU DE 7x0!",
+  "💀 QUANDO A INTERNET CAI NO MEIO DO X1!",
+  "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!",
+  "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!",
+  "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!"
+];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
   "ALÔ ALÔ! Quem quer apostar no X1 hoje?",
@@ -123,19 +146,24 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME COM API DE VERDADE!
+  // DIVERSÃO - MEME BR EM PORTUGUÊS!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
   if (cmd === 'meme') {
     try {
-      const res = await fetch('https://meme-api.com/gimme');
+      // Busca só em subreddit BRASILEIRO!
+      const subs = ['memesBR','MemesBrasil','HueBr','brasil'];
+      const sub = subs[Math.floor(Math.random()*subs.length)];
+      const res = await fetch(`https://meme-api.com/gimme/${sub}`);
       const data = await res.json();
-      // Manda a imagem como anexo direto, não como link! Aí abre 100%!
-      return msg.reply(`🇧🇷 **MEME X!T - ${data.title || 'MEME ENGRAÇADO'}**\n${data.url}`);
+      const frase = frasesBR[Math.floor(Math.random()*frasesBR.length)];
+      // Frase BR em cima + imagem BR embaixo!
+      return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${frase}\n${data.url}`);
     } catch (e) {
-      return msg.reply(`😂 **MEME X!T**\nhttps://i.imgflip.com/1bij.jpg`);
+      const frase = frasesBR[Math.floor(Math.random()*frasesBR.length)];
+      return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${frase}\nhttps://i.imgflip.com/1bij.jpg`);
     }
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);

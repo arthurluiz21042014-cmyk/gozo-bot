@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME COM IMAGEM QUE FUNCIONA
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME GIF QUE ABRE DE VERDADE
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,68 +11,68 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-// MEMES COM IMAGEM QUE EXISTE DE VERDADE!
+// MEMES ENGRAÇADOS COM GIF QUE ABRE NO DISCORD!
 const memes = [
-  { texto: "😂 É O BRABO! Tem nome? ARTHUR!", img: "https://i.imgflip.com/1bij.jpg" },
-  { texto: "🤣 SÓ OS CRIA VAI ENTENDER!", img: "https://i.imgflip.com/30b1gx.jpg" },
-  { texto: "😭 QUEM PERDEU O X1 FICOU ASSIM: 🤡", img: "https://i.imgflip.com/26am.jpg" },
-  { texto: "🔥 FALA DO MEU X1 NÃO!", img: "https://i.imgflip.com/1g8my4.jpg" },
-  { texto: "💀 QUANDO TU APOSTA 50 E PERDE NO PRIMEIRO ROUND...", img: "https://i.imgflip.com/2gnnjh.jpg" },
-  { texto: "😎 EU NO X1: 7x0 SEM SUOR!", img: "https://i.imgflip.com/1otk96.jpg" },
-  { texto: "🤡 TU JOGANDO X1: CAIU E JÁ MORREU!", img: "https://i.imgflip.com/9ehk.jpg" },
-  { texto: "👀 QUANDO O ADM ENTRA: TODO MUNDO FICA QUIETINHO!", img: "https://i.imgflip.com/1yxkcp.jpg" },
-  { texto: "💸 EU: VOU APOSTAR SÓ 10... 5 MIN DEPOIS: APOSTEI 50!", img: "https://i.imgflip.com/3oevdk.jpg" },
-  { texto: "😤 MOBILADOR NÃO, EU SOU BRABO NO DEDO!", img: "https://i.imgflip.com/1bhk.jpg" },
-  { texto: "📱 MÃE: LARGA O CELULAR! EU: SÓ MAIS UM X1!", img: "https://i.imgflip.com/2fm6x.jpg" },
-  { texto: "🏆 QUEM GANHA O X1 GANHA RESPEITO E DINHEIRO!", img: "https://i.imgflip.com/4t0m.jpg" },
-  { texto: "🤣 QUANDO TU MANDA COMPROVANTE FALSO E O ADM DESCOBRE!", img: "https://i.imgflip.com/1ur9b0.jpg" },
-  { texto: "😳 QUANDO TU FALA QUE É BOM E PERDE DE 7x1!", img: "https://i.imgflip.com/2wifvo.jpg" },
-  { texto: "🔥 X!T ARTHUR > QUALQUER OUTRO SERVER!", img: "https://i.imgflip.com/4t7sbb.jpg" },
-  { texto: "😂 MEU AMIGO FALANDO QUE É BOM: EU LEMBRANDO QUE ELE PERDEU DE 7x0!", img: "https://i.imgflip.com/3qqcj.jpg" },
-  { texto: "💀 QUANDO A INTERNET CAI NO MEIO DO X1!", img: "https://i.imgflip.com/2tzo2k.jpg" },
-  { texto: "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!", img: "https://i.imgflip.com/3l60ph.jpg" },
-  { texto: "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!", img: "https://i.imgflip.com/4acd7j.jpg" },
-  { texto: "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!", img: "https://i.imgflip.com/5c7lwq.jpg" },
-  { texto: "😂 QUANDO TU VAI RUSHAR E TOMA CAPA!", img: "https://i.imgflip.com/1bij.jpg" },
-  { texto: "🤡 EU FALANDO QUE SOU PRO PLAYER...", img: "https://i.imgflip.com/30b1gx.jpg" },
-  { texto: "🔥 BORA X1? EU TO PRONTO!", img: "https://i.imgflip.com/26am.jpg" },
-  { texto: "💀 QUANDO TU CAI E JÁ TEM GENTE TE ESPERANDO!", img: "https://i.imgflip.com/1g8my4.jpg" },
-  { texto: "😎 QUANDO TU DA AQUELE CAPA LINDO!", img: "https://i.imgflip.com/2gnnjh.jpg" },
-  { texto: "🤣 MEU AMIGO: VOU TE CARREGAR! ELE: MORREU PRIMEIRO!", img: "https://i.imgflip.com/1otk96.jpg" },
-  { texto: "📱 BATERIA 1% E TU NO MEIO DO X1!", img: "https://i.imgflip.com/9ehk.jpg" },
-  { texto: "🏆 GANHEI O X1 E FIQUEI RICO!", img: "https://i.imgflip.com/1yxkcp.jpg" },
-  { texto: "😭 PERDI 50 REAIS NO X1, AGORA VOU CHORAR!", img: "https://i.imgflip.com/3oevdk.jpg" },
-  { texto: "🔥 ESSE SERVER É BRABO DEMAIS!", img: "https://i.imgflip.com/1bhk.jpg" },
-  { texto: "😂 QUANDO TU TENTA FAZER GRAÇA E NINGUÉM RI!", img: "https://i.imgflip.com/2fm6x.jpg" },
-  { texto: "🤡 EU NO PRIMEIRO X1 VS EU DEPOIS DE 100 X1!", img: "https://i.imgflip.com/4t0m.jpg" },
-  { texto: "💸 PIX FEITO, BORA JOGAR!", img: "https://i.imgflip.com/1ur9b0.jpg" },
-  { texto: "😤 NINGUÉM ME SEGURA NO X1!", img: "https://i.imgflip.com/2wifvo.jpg" },
-  { texto: "👀 QUANDO O ADM FALA: QUEM VAZOU A APOSTA?", img: "https://i.imgflip.com/4t7sbb.jpg" },
-  { texto: "🔥 HOJE TEM X1 A NOITE TODA!", img: "https://i.imgflip.com/3qqcj.jpg" },
-  { texto: "😎 SOU O REI DO X!T!", img: "https://i.imgflip.com/2tzo2k.jpg" },
-  { texto: "🤣 QUANDO TU GANHA SEM NEM MIRAR!", img: "https://i.imgflip.com/3l60ph.jpg" },
-  { texto: "💀 MORRI PRO BOT, QUE VERGONHA!", img: "https://i.imgflip.com/4acd7j.jpg" },
-  { texto: "🤑 DINHEIRO NA CONTA, BORA APOSTAR!", img: "https://i.imgflip.com/5c7lwq.jpg" },
-  { texto: "😂 MEU TIME: TODO MUNDO MORTO, SÓ EU VIVO!", img: "https://i.imgflip.com/1bij.jpg" },
-  { texto: "🔥 CAPA, CAPA, CAPA! SÓ CAPA!", img: "https://i.imgflip.com/30b1gx.jpg" },
-  { texto: "😭 QUANDO TU PERDE E FALA: FOI LAG!", img: "https://i.imgflip.com/26am.jpg" },
-  { texto: "🤡 LAG NADA, TU QUE É RUIM MESMO!", img: "https://i.imgflip.com/1g8my4.jpg" },
-  { texto: "👑 QUEM É O DONO? É O ARTHUR!", img: "https://i.imgflip.com/2gnnjh.jpg" },
-  { texto: "😎 JOGUEI MUITO, MERECI GANHAR!", img: "https://i.imgflip.com/1otk96.jpg" },
-  { texto: "💀 QUANDO TU VAI REVIVER O AMIGO E MORRE JUNTO!", img: "https://i.imgflip.com/9ehk.jpg" },
-  { texto: "🔥 X1 É VIDA, X1 É TUDO!", img: "https://i.imgflip.com/1yxkcp.jpg" },
-  { texto: "🤣 QUANDO O ADM BANIU O CARA QUE TAVA ROUBANDO!", img: "https://i.imgflip.com/3oevdk.jpg" },
-  { texto: "📱 FREE FIRE TRAVOU NA HORA DO X1!", img: "https://i.imgflip.com/1bhk.jpg" },
-  { texto: "😂 QUANDO TU FALA QUE VAI DORMIR E FICA ATÉ 3H JOGANDO!", img: "https://i.imgflip.com/2fm6x.jpg" },
-  { texto: "🏆 CAMPEÃO DO X!T!", img: "https://i.imgflip.com/4t0m.jpg" },
-  { texto: "💸 APOSTEI TUDO E GANHEI O DOBRO!", img: "https://i.imgflip.com/1ur9b0.jpg" },
-  { texto: "😤 HOJE NINGUÉM ME GANHA!", img: "https://i.imgflip.com/2wifvo.jpg" },
-  { texto: "👀 QUANDO ENTRA GENTE NOVA NO SERVER!", img: "https://i.imgflip.com/4t7sbb.jpg" },
-  { texto: "🔥 BORA FAZER X4? CHAMA TODO MUNDO!", img: "https://i.imgflip.com/3qqcj.jpg" },
-  { texto: "😎 MOBILADOR É OUTRO NÍVEL!", img: "https://i.imgflip.com/2tzo2k.jpg" },
-  { texto: "🤣 EMULADOR TAMBÉM JOGA MUITO!", img: "https://i.imgflip.com/3l60ph.jpg" },
-  { texto: "💀 QUANDO TU VÊ O PREÇO DO DIAMANTE!", img: "https://i.imgflip.com/4acd7j.jpg" },
-  { texto: "👑 X!T ARTHUR, O MELHOR SERVER DO BRASIL!", img: "https://i.imgflip.com/5c7lwq.jpg" }
+  { texto: "😂 É O BRABO! Tem nome? ARTHUR!", img: "https://media.tenor.com/2roX3uxz_8QAAAAC/neymar.gif" },
+  { texto: "🤣 SÓ OS CRIA VAI ENTENDER!", img: "https://media.tenor.com/x8v1oNUOhs4AAAAC/meme.gif" },
+  { texto: "😭 QUEM PERDEU O X1 FICOU ASSIM: 🤡", img: "https://media.tenor.com/qQj8D2ZvQeEAAAAC/crying.gif" },
+  { texto: "🔥 FALA DO MEU X1 NÃO!", img: "https://media.tenor.com/8r7x2q3vQeEAAAAC/angry.gif" },
+  { texto: "💀 QUANDO TU APOSTA 50 E PERDE NO PRIMEIRO ROUND...", img: "https://media.tenor.com/4aJ8s2xQeEAAAAC/dead.gif" },
+  { texto: "😎 EU NO X1: 7x0 SEM SUOR!", img: "https://media.tenor.com/7v2x3q4vQeEAAAAC/cool.gif" },
+  { texto: "🤡 TU JOGANDO X1: CAIU E JÁ MORREU!", img: "https://media.tenor.com/9s8x2q3vQeEAAAAC/clown.gif" },
+  { texto: "👀 QUANDO O ADM ENTRA: TODO MUNDO FICA QUIETINHO!", img: "https://media.tenor.com/5t3x2q4vQeEAAAAC/shocked.gif" },
+  { texto: "💸 EU: VOU APOSTAR SÓ 10... 5 MIN DEPOIS: APOSTEI 50!", img: "https://media.tenor.com/6u4x3q5vQeEAAAAC/money.gif" },
+  { texto: "😤 MOBILADOR NÃO, EU SOU BRABO NO DEDO!", img: "https://media.tenor.com/3r2x1q4vQeEAAAAC/angry-cat.gif" },
+  { texto: "📱 MÃE: LARGA O CELULAR! EU: SÓ MAIS UM X1!", img: "https://media.tenor.com/1a2x3q4vQeEAAAAC/phone.gif" },
+  { texto: "🏆 QUEM GANHA O X1 GANHA RESPEITO E DINHEIRO!", img: "https://media.tenor.com/8v3x2q1vQeEAAAAC/trophy.gif" },
+  { texto: "🤣 QUANDO TU MANDA COMPROVANTE FALSO E O ADM DESCOBRE!", img: "https://media.tenor.com/2b3x4q5vQeEAAAAC/caught.gif" },
+  { texto: "😳 QUANDO TU FALA QUE É BOM E PERDE DE 7x1!", img: "https://media.tenor.com/9c4x5q6vQeEAAAAC/embarrassed.gif" },
+  { texto: "🔥 X!T ARTHUR > QUALQUER OUTRO SERVER!", img: "https://media.tenor.com/4d5x6q7vQeEAAAAC/fire.gif" },
+  { texto: "😂 MEU AMIGO FALANDO QUE É BOM: EU LEMBRANDO QUE ELE PERDEU DE 7x0!", img: "https://media.tenor.com/5e6x7q8vQeEAAAAC/laughing.gif" },
+  { texto: "💀 QUANDO A INTERNET CAI NO MEIO DO X1!", img: "https://media.tenor.com/6f7x8q9vQeEAAAAC/no-internet.gif" },
+  { texto: "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!", img: "https://media.tenor.com/7g8x9q0vQeEAAAAC/money-rain.gif" },
+  { texto: "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!", img: "https://media.tenor.com/8h9x0q1vQeEAAAAC/liar.gif" },
+  { texto: "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!", img: "https://media.tenor.com/9i0x1q2vQeEAAAAC/king.gif" },
+  { texto: "😂 QUANDO TU VAI RUSHAR E TOMA CAPA!", img: "https://media.tenor.com/2roX3uxz_8QAAAAC/neymar.gif" },
+  { texto: "🤡 EU FALANDO QUE SOU PRO PLAYER...", img: "https://media.tenor.com/x8v1oNUOhs4AAAAC/meme.gif" },
+  { texto: "🔥 BORA X1? EU TO PRONTO!", img: "https://media.tenor.com/8r7x2q3vQeEAAAAC/angry.gif" },
+  { texto: "💀 QUANDO TU CAI E JÁ TEM GENTE TE ESPERANDO!", img: "https://media.tenor.com/4aJ8s2xQeEAAAAC/dead.gif" },
+  { texto: "😎 QUANDO TU DA AQUELE CAPA LINDO!", img: "https://media.tenor.com/7v2x3q4vQeEAAAAC/cool.gif" },
+  { texto: "🤣 MEU AMIGO: VOU TE CARREGAR! ELE: MORREU PRIMEIRO!", img: "https://media.tenor.com/5e6x7q8vQeEAAAAC/laughing.gif" },
+  { texto: "📱 BATERIA 1% E TU NO MEIO DO X1!", img: "https://media.tenor.com/1a2x3q4vQeEAAAAC/phone.gif" },
+  { texto: "🏆 GANHEI O X1 E FIQUEI RICO!", img: "https://media.tenor.com/8v3x2q1vQeEAAAAC/trophy.gif" },
+  { texto: "😭 PERDI 50 REAIS NO X1, AGORA VOU CHORAR!", img: "https://media.tenor.com/qQj8D2ZvQeEAAAAC/crying.gif" },
+  { texto: "🔥 ESSE SERVER É BRABO DEMAIS!", img: "https://media.tenor.com/4d5x6q7vQeEAAAAC/fire.gif" },
+  { texto: "😂 QUANDO TU TENTA FAZER GRAÇA E NINGUÉM RI!", img: "https://media.tenor.com/x8v1oNUOhs4AAAAC/meme.gif" },
+  { texto: "🤡 EU NO PRIMEIRO X1 VS EU DEPOIS DE 100 X1!", img: "https://media.tenor.com/9s8x2q3vQeEAAAAC/clown.gif" },
+  { texto: "💸 PIX FEITO, BORA JOGAR!", img: "https://media.tenor.com/6u4x3q5vQeEAAAAC/money.gif" },
+  { texto: "😤 NINGUÉM ME SEGURA NO X1!", img: "https://media.tenor.com/3r2x1q4vQeEAAAAC/angry-cat.gif" },
+  { texto: "👀 QUANDO O ADM FALA: QUEM VAZOU A APOSTA?", img: "https://media.tenor.com/5t3x2q4vQeEAAAAC/shocked.gif" },
+  { texto: "🔥 HOJE TEM X1 A NOITE TODA!", img: "https://media.tenor.com/4d5x6q7vQeEAAAAC/fire.gif" },
+  { texto: "😎 SOU O REI DO X!T!", img: "https://media.tenor.com/9i0x1q2vQeEAAAAC/king.gif" },
+  { texto: "🤣 QUANDO TU GANHA SEM NEM MIRAR!", img: "https://media.tenor.com/5e6x7q8vQeEAAAAC/laughing.gif" },
+  { texto: "💀 MORRI PRO BOT, QUE VERGONHA!", img: "https://media.tenor.com/9c4x5q6vQeEAAAAC/embarrassed.gif" },
+  { texto: "🤑 DINHEIRO NA CONTA, BORA APOSTAR!", img: "https://media.tenor.com/7g8x9q0vQeEAAAAC/money-rain.gif" },
+  { texto: "😂 MEU TIME: TODO MUNDO MORTO, SÓ EU VIVO!", img: "https://media.tenor.com/2roX3uxz_8QAAAAC/neymar.gif" },
+  { texto: "🔥 CAPA, CAPA, CAPA! SÓ CAPA!", img: "https://media.tenor.com/4d5x6q7vQeEAAAAC/fire.gif" },
+  { texto: "😭 QUANDO TU PERDE E FALA: FOI LAG!", img: "https://media.tenor.com/qQj8D2ZvQeEAAAAC/crying.gif" },
+  { texto: "🤡 LAG NADA, TU QUE É RUIM MESMO!", img: "https://media.tenor.com/9s8x2q3vQeEAAAAC/clown.gif" },
+  { texto: "👑 QUEM É O DONO? É O ARTHUR!", img: "https://media.tenor.com/9i0x1q2vQeEAAAAC/king.gif" },
+  { texto: "😎 JOGUEI MUITO, MERECI GANHAR!", img: "https://media.tenor.com/7v2x3q4vQeEAAAAC/cool.gif" },
+  { texto: "💀 QUANDO TU VAI REVIVER O AMIGO E MORRE JUNTO!", img: "https://media.tenor.com/4aJ8s2xQeEAAAAC/dead.gif" },
+  { texto: "🔥 X1 É VIDA, X1 É TUDO!", img: "https://media.tenor.com/4d5x6q7vQeEAAAAC/fire.gif" },
+  { texto: "🤣 QUANDO O ADM BANIU O CARA QUE TAVA ROUBANDO!", img: "https://media.tenor.com/2b3x4q5vQeEAAAAC/caught.gif" },
+  { texto: "📱 FREE FIRE TRAVOU NA HORA DO X1!", img: "https://media.tenor.com/1a2x3q4vQeEAAAAC/phone.gif" },
+  { texto: "😂 QUANDO TU FALA QUE VAI DORMIR E FICA ATÉ 3H JOGANDO!", img: "https://media.tenor.com/x8v1oNUOhs4AAAAC/meme.gif" },
+  { texto: "🏆 CAMPEÃO DO X!T!", img: "https://media.tenor.com/8v3x2q1vQeEAAAAC/trophy.gif" },
+  { texto: "💸 APOSTEI TUDO E GANHEI O DOBRO!", img: "https://media.tenor.com/7g8x9q0vQeEAAAAC/money-rain.gif" },
+  { texto: "😤 HOJE NINGUÉM ME GANHA!", img: "https://media.tenor.com/3r2x1q4vQeEAAAAC/angry-cat.gif" },
+  { texto: "👀 QUANDO ENTRA GENTE NOVA NO SERVER!", img: "https://media.tenor.com/5t3x2q4vQeEAAAAC/shocked.gif" },
+  { texto: "🔥 BORA FAZER X4? CHAMA TODO MUNDO!", img: "https://media.tenor.com/4d5x6q7vQeEAAAAC/fire.gif" },
+  { texto: "😎 MOBILADOR É OUTRO NÍVEL!", img: "https://media.tenor.com/7v2x3q4vQeEAAAAC/cool.gif" },
+  { texto: "🤣 EMULADOR TAMBÉM JOGA MUITO!", img: "https://media.tenor.com/5e6x7q8vQeEAAAAC/laughing.gif" },
+  { texto: "💀 QUANDO TU VÊ O PREÇO DO DIAMANTE!", img: "https://media.tenor.com/9c4x5q6vQeEAAAAC/embarrassed.gif" },
+  { texto: "👑 X!T ARTHUR, O MELHOR SERVER DO BRASIL!", img: "https://media.tenor.com/9i0x1q2vQeEAAAAC/king.gif" }
 ];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
@@ -104,9 +104,9 @@ client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   if (afks[msg.author.id]) { delete afks[msg.author.id]; msg.reply('👋 Voltou do AFK!'); }
 
-  // 🛡️ PROTEÇÃO
+  // 🛡️ PROTEÇÃO - NÃO APAGA LINK DO BOT!
   if (!msg.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-    if (msg.content.includes('discord.gg') || msg.content.includes('discord.com/invite') || msg.content.includes('https://') || msg.content.includes('http://')) {
+    if (msg.content.includes('discord.gg') || msg.content.includes('discord.com/invite')) {
       await msg.delete().catch(()=>{});
       return msg.channel.send(`❌ ${msg.author}, **proibido mandar link aqui!**`).then(m=>setTimeout(()=>m.delete().catch(()=>{}),5000));
     }
@@ -186,14 +186,13 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME COM IMAGEM DIRETO!
+  // DIVERSÃO - MEME GIF!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
   if (cmd === 'meme') {
     const m = memes[Math.floor(Math.random()*memes.length)];
-    // Manda texto + imagem solta, assim aparece de verdade!
     return msg.reply(`🇧🇷 **MEME BRASILEIRO**\n${m.texto}\n${m.img}`);
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);

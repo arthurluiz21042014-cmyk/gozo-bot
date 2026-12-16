@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME COM IMAGEM BRASILEIRA
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + 60 MEMES COM IMAGEM
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,7 +11,6 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-// MEMES BRASILEIROS COM IMAGEM!
 const memes = [
   { texto: "😂 É O BRABO! Tem nome? ARTHUR!", img: "https://i.imgflip.com/4t0m.jpg" },
   { texto: "🤣 SÓ OS CRIA VAI ENTENDER!", img: "https://i.imgflip.com/1bij.jpg" },
@@ -32,7 +31,47 @@ const memes = [
   { texto: "💀 QUANDO A INTERNET CAI NO MEIO DO X1!", img: "https://i.imgflip.com/3qqcj.jpg" },
   { texto: "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!", img: "https://i.imgflip.com/1ur9b0.jpg" },
   { texto: "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!", img: "https://i.imgflip.com/2wifvo.jpg" },
-  { texto: "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!", img: "https://i.imgflip.com/4t7sbb.jpg" }
+  { texto: "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!", img: "https://i.imgflip.com/4t7sbb.jpg" },
+  { texto: "😂 QUANDO TU VAI RUSHAR E TOMA CAPA!", img: "https://i.imgflip.com/2xscjb.jpg" },
+  { texto: "🤡 EU FALANDO QUE SOU PRO PLAYER...", img: "https://i.imgflip.com/3lmzyx.jpg" },
+  { texto: "🔥 BORA X1? EU TO PRONTO!", img: "https://i.imgflip.com/1jwhww.jpg" },
+  { texto: "💀 QUANDO TU CAI DE PARAQUEDAS E JÁ TEM GENTE TE ESPERANDO!", img: "https://i.imgflip.com/2odckq.jpg" },
+  { texto: "😎 QUANDO TU DA AQUELE CAPA LINDO!", img: "https://i.imgflip.com/3t3x8s.jpg" },
+  { texto: "🤣 MEU AMIGO: VOU TE CARREGAR! TAMBÉM ELE: MORREU PRIMEIRO!", img: "https://i.imgflip.com/1h7in3.jpg" },
+  { texto: "📱 BATERIA 1% E TU NO MEIO DO X1!", img: "https://i.imgflip.com/2kbn1e.jpg" },
+  { texto: "🏆 GANHEI O X1 E FIQUEI RICO!", img: "https://i.imgflip.com/3vzej.jpg" },
+  { texto: "😭 PERDI 50 REAIS NO X1, AGORA VOU CHORAR!", img: "https://i.imgflip.com/4xgqu.jpg" },
+  { texto: "🔥 ESSE SERVER É BRABO DEMAIS!", img: "https://i.imgflip.com/5q0p4.jpg" },
+  { texto: "😂 QUANDO TU TENTA FAZER GRAÇA E NINGUÉM RI!", img: "https://i.imgflip.com/1e7ql7.jpg" },
+  { texto: "🤡 EU NO PRIMEIRO X1: VS EU DEPOIS DE 100 X1!", img: "https://i.imgflip.com/2m0b5.jpg" },
+  { texto: "💸 PIX FEITO, BORA JOGAR!", img: "https://i.imgflip.com/3h8w7.jpg" },
+  { texto: "😤 NINGUÉM ME SEGURA NO X1!", img: "https://i.imgflip.com/4b8q2.jpg" },
+  { texto: "👀 QUANDO O ADM FALA: QUEM VAZOU A APOSTA?", img: "https://i.imgflip.com/5c2a1.jpg" },
+  { texto: "🔥 HOJE TEM X1 A NOITE TODA!", img: "https://i.imgflip.com/1a2b3.jpg" },
+  { texto: "😎 SOU O REI DO X!T!", img: "https://i.imgflip.com/2c4d5.jpg" },
+  { texto: "🤣 QUANDO TU GANHA SEM NEM MIRAR!", img: "https://i.imgflip.com/3e6f7.jpg" },
+  { texto: "💀 MORRI PRO BOT, QUE VERGONHA!", img: "https://i.imgflip.com/4g8h9.jpg" },
+  { texto: "🤑 DINHEIRO NA CONTA, BORA APOSTAR!", img: "https://i.imgflip.com/5i0j1.jpg" },
+  { texto: "😂 MEU TIME: TODO MUNDO MORTO, SÓ EU VIVO!", img: "https://i.imgflip.com/1k2l3.jpg" },
+  { texto: "🔥 CAPA, CAPA, CAPA! SÓ CAPA!", img: "https://i.imgflip.com/2m4n5.jpg" },
+  { texto: "😭 QUANDO TU PERDE E FALA: FOI LAG!", img: "https://i.imgflip.com/3o6p7.jpg" },
+  { texto: "🤡 LAG NADA, TU QUE É RUIM MESMO!", img: "https://i.imgflip.com/4q8r9.jpg" },
+  { texto: "👑 QUEM É O DONO? É O ARTHUR!", img: "https://i.imgflip.com/5s0t1.jpg" },
+  { texto: "😎 JOGUEI MUITO, MERECI GANHAR!", img: "https://i.imgflip.com/1u2v3.jpg" },
+  { texto: "💀 QUANDO TU VAI REVIVER O AMIGO E MORRE JUNTO!", img: "https://i.imgflip.com/2w4x5.jpg" },
+  { texto: "🔥 X1 É VIDA, X1 É TUDO!", img: "https://i.imgflip.com/3y6z7.jpg" },
+  { texto: "🤣 QUANDO O ADM BANIU O CARA QUE TAVA ROUBANDO!", img: "https://i.imgflip.com/4a8b9.jpg" },
+  { texto: "📱 FREE FIRE TRAVOU NA HORA DO X1!", img: "https://i.imgflip.com/5c0d1.jpg" },
+  { texto: "😂 QUANDO TU FALA QUE VAI DORMIR E FICA ATÉ 3H JOGANDO!", img: "https://i.imgflip.com/1e2f3.jpg" },
+  { texto: "🏆 CAMPEÃO DO X!T!", img: "https://i.imgflip.com/2g4h5.jpg" },
+  { texto: "💸 APOSTEI TUDO E GANHEI O DOBRO!", img: "https://i.imgflip.com/3i6j7.jpg" },
+  { texto: "😤 HOJE NINGUÉM ME GANHA!", img: "https://i.imgflip.com/4k8l9.jpg" },
+  { texto: "👀 QUANDO ENTRA GENTE NOVA NO SERVER!", img: "https://i.imgflip.com/5m0n1.jpg" },
+  { texto: "🔥 BORA FAZER X4? CHAMA TODO MUNDO!", img: "https://i.imgflip.com/1o2p3.jpg" },
+  { texto: "😎 MOBILADOR É OUTRO NÍVEL!", img: "https://i.imgflip.com/2q4r5.jpg" },
+  { texto: "🤣 EMULADOR TAMBÉM JOGA MUITO!", img: "https://i.imgflip.com/3s6t7.jpg" },
+  { texto: "💀 QUANDO TU VÊ O PREÇO DO DIAMANTE!", img: "https://i.imgflip.com/4u8v9.jpg" },
+  { texto: "👑 X!T ARTHUR, O MELHOR SERVER DO BRASIL!", img: "https://i.imgflip.com/5w0x1.jpg" }
 ];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
@@ -146,7 +185,7 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME COM IMAGEM!
+  // DIVERSÃO - MEME COM 60 IMAGENS!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
@@ -155,10 +194,10 @@ client.on('messageCreate', async (msg) => {
     const m = memes[Math.floor(Math.random()*memes.length)];
     const embed = new EmbedBuilder()
       .setColor('#FFD700')
-      .setTitle('🇧🇷 MEME BRASILEIRO')
+      .setTitle('🇧🇷 MEME BRASILEIRO - 60 MEMES!')
       .setDescription(m.texto)
       .setImage(m.img)
-      .setFooter({ text: 'X!T ARTHUR • Manda !meme de novo!' });
+      .setFooter({ text: 'X!T ARTHUR • Manda !meme de novo! • 1 de 60' });
     return msg.reply({ embeds: [embed] });
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);

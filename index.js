@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME QUE FAZ SENTIDO AGORA!
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME COM TEXTO DENTRO DA IMAGEM!
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,28 +11,28 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-// MEME CERTO! FRASE COMBINA COM A IMAGEM!
+// MEME COM TEXTO DENTRO DA IMAGEM! A FRASE JÁ VEM ESCRITA NO MEME!
 const memes = [
-  { texto: "😂 EU: NÃO VOU APOSTAR / EU 5 MIN DEPOIS: VOU APOSTAR 50!", img: "https://i.imgflip.com/1bij.jpg" },
-  { texto: "🤣 EU: VOU JOGAR DE BOA / EU: VOU RUSHAR EM TODO MUNDO!", img: "https://i.imgflip.com/30b1gx.jpg" },
-  { texto: "😭 EU PERDENDO O X1 DE 7x0 E FICANDO ASSIM", img: "https://i.imgflip.com/26am.jpg" },
-  { texto: "🔥 EU: APOSTO 10 OU APOSTO 50? NÃO SEI O QUE ESCOLHER! SUANDO!", img: "https://i.imgflip.com/1g8my4.jpg" },
-  { texto: "💀 EU: SOU BOM / EU QUANDO TOMA CAPA NA HORA", img: "https://i.imgflip.com/2gnnjh.jpg" },
-  { texto: "😎 EU GANHANDO O X1 E FICANDO SE ACHANDO", img: "https://i.imgflip.com/1otk96.jpg" },
-  { texto: "🤡 MEU AMIGO FALANDO QUE É PRO PLAYER E MORRENDO PRIMEIRO", img: "https://i.imgflip.com/9ehk.jpg" },
-  { texto: "👀 EU QUANDO VEJO O ADM ONLINE E FICO COM MEDO DE TOMAR BAN", img: "https://i.imgflip.com/1yxkcp.jpg" },
-  { texto: "💸 EU: SOU POBRE / EU QUANDO O PIX CAI: SOU RICO!", img: "https://i.imgflip.com/3oevdk.jpg" },
-  { texto: "😤 EU: NÃO VOU JOGAR MAIS / EU: SÓ MAIS UM X1!", img: "https://i.imgflip.com/1bhk.jpg" },
-  { texto: "📱 EU: VOU DORMIR CEDO / EU JOGANDO ATÉ 3H DA MANHÃ", img: "https://i.imgflip.com/2fm6x.jpg" },
-  { texto: "🏆 EU: SOU RUIM / EU: SOU O REI DO X!T!", img: "https://i.imgflip.com/4t0m.jpg" },
-  { texto: "🤣 QUANDO TU MANDA COMPROVANTE FALSO E O ADM DESCOBRE E TU FICA ASSIM", img: "https://i.imgflip.com/1ur9b0.jpg" },
-  { texto: "😳 EU FALANDO QUE SOU BOM E PERDENDO DE 7x1", img: "https://i.imgflip.com/2wifvo.jpg" },
-  { texto: "🔥 OUTRO SERVER / X!T ARTHUR - O MELHOR!", img: "https://i.imgflip.com/4t7sbb.jpg" },
-  { texto: "😂 EU TENTANDO FAZER GRAÇA E NINGUÉM RINDO", img: "https://i.imgflip.com/3qqcj.jpg" },
-  { texto: "💀 QUANDO A INTERNET CAI NO MEIO DO X1 E TU FICA DESESPERADO", img: "https://i.imgflip.com/2tzo2k.jpg" },
-  { texto: "🤑 EU ANTES DO X1 / EU DEPOIS DE GANHAR 50 REAIS", img: "https://i.imgflip.com/3l60ph.jpg" },
-  { texto: "😅 EU MORRENDO PRO BOT E FICANDO COM VERGONHA", img: "https://i.imgflip.com/4acd7j.jpg" },
-  { texto: "👑 ARTHUR JOGANDO X1 / NINGUÉM SEGURA ESSE HOMEM!", img: "https://i.imgflip.com/5c7lwq.jpg" }
+  "https://api.memegen.link/images/drake/Nao_vou_apostar/Vou_apostar_50.png",
+  "https://api.memegen.link/images/drake/Vou_dormir_cedo/Vou_jogar_ate_3h.png",
+  "https://api.memegen.link/images/drake/Vou_apostar_so_10/Vou_apostar_50.png",
+  "https://api.memegen.link/images/distracted/Jogar_de_boa/Rushar_em_todo_mundo.png",
+  "https://api.memegen.link/images/distracted/Estudar/Jogar_X1.png",
+  "https://api.memegen.link/images/two-buttons/Apostar_10/Apostar_50.png",
+  "https://api.memegen.link/images/two-buttons/Dormir/Jogar_mais_um_X1.png",
+  "https://api.memegen.link/images/buzz/Eu_no_X1/Eu_no_X1/7x0_sem_suor.png",
+  "https://api.memegen.link/images/buzz/Perdi_o_X1/Foi_lag.png",
+  "https://api.memegen.link/images/doge/Eu_sou_bom/Eu_perdi_de_7x0.png",
+  "https://api.memegen.link/images/this-is-fine/Perdi_50_reais/Ta_tudo_bem.png",
+  "https://api.memegen.link/images/this-is-fine/Internet_caiu_no_X1/Ta_tudo_bem.png",
+  "https://api.memegen.link/images/gru/Eu_vou_apostar_so_10/Eu_apostei_50/Eu_perdi_tudo.png",
+  "https://api.memegen.link/images/gru/Vou_dormir/Vou_jogar_mais_10_X1/Vou_dormir_3h.png",
+  "https://api.memegen.link/images/pikachu/Eu_falando_que_sou_bom/Eu_perdendo_de_7x1.png",
+  "https://api.memegen.link/images/spiderman/Eu_e_meu_amigo/Morrendo_primeiro_no_X1.png",
+  "https://api.memegen.link/images/facepalm/Eu_morrendo_pro_bot/Que_vergonha.png",
+  "https://api.memegen.link/images/cryingfloor/Eu_perdi_50_reais_no_X1/Chorando.png",
+  "https://api.memegen.link/images/success/Eu_ganhei_o_X1/Sou_o_rei_do_XT.png",
+  "https://api.memegen.link/images/rollsafe/Nao_posso_perder_o_X1/Se_eu_nao_jogar_eu_nao_perco.png"
 ];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
@@ -146,14 +146,15 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME CERTO!
+  // DIVERSÃO - MEME COM TEXTO DENTRO!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
   if (cmd === 'meme') {
     const m = memes[Math.floor(Math.random()*memes.length)];
-    return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${m.texto}\n${m.img}`);
+    // Sem texto em cima! O texto já tá DENTRO da imagem!
+    return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${m}`);
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);
   if (cmd === 'sorte') return msg.reply(`🍀 Sua sorte hoje: **${Math.floor(Math.random()*101)}%**`);

@@ -1,4 +1,4 @@
-require('dotenv').config();
+const { Client, GatewayIntentBits... } = require('discord.js');
 const { Client, GatewayIntentBits, Partials, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder, REST, Routes, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const fs = require('fs');
 

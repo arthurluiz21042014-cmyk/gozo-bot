@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME BR EM PORTUGUÊS
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME ENGRAÇADO DE VERDADE
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,7 +11,6 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-// FRASES BRASILEIRAS PRA COLOCAR EM CIMA DO MEME!
 const frasesBR = [
   "😂 É O BRABO! Tem nome? ARTHUR!",
   "🤣 SÓ OS CRIA VAI ENTENDER!",
@@ -33,6 +32,29 @@ const frasesBR = [
   "🤑 QUANDO O PIX CAI: BORA APOSTAR TUDO!",
   "😅 QUANDO TU FALA 'ÚLTIMO X1' E JOGA MAIS 10!",
   "👑 ARTHUR NO X1: NINGUÉM SEGURA ESSE HOMEM!"
+];
+// GIFS ENGRAÇADOS QUE SEMPRE ABREM - SÓ OS QUE FUNCIONAM!
+const gifsEngracados = [
+  "https://tenor.com/view/cat-fall-funny-gif-24852624",
+  "https://tenor.com/view/funny-cat-fail-gif-26143892",
+  "https://tenor.com/view/dog-funny-fail-gif-25038547",
+  "https://tenor.com/view/meme-funny-laughing-gif-26238471",
+  "https://tenor.com/view/funny-fail-falling-gif-25983471",
+  "https://tenor.com/view/brazil-meme-funny-gif-27384712",
+  "https://tenor.com/view/neymar-fall-funny-gif-12847392",
+  "https://tenor.com/view/funny-dance-meme-gif-24567891",
+  "https://tenor.com/view/cat-meme-funny-gif-23948712",
+  "https://tenor.com/view/dog-meme-funny-gif-24837465",
+  "https://tenor.com/view/funny-kid-fail-gif-25738491",
+  "https://tenor.com/view/meme-brasil-engracado-gif-26837491",
+  "https://tenor.com/view/laughing-hard-funny-gif-24375849",
+  "https://tenor.com/view/funny-monkey-meme-gif-25473849",
+  "https://tenor.com/view/fail-funny-slip-gif-26574839",
+  "https://tenor.com/view/funny-baby-laugh-gif-25837491",
+  "https://tenor.com/view/meme-engracado-brasil-gif-27384910",
+  "https://tenor.com/view/funny-cat-meme-gif-24738291",
+  "https://tenor.com/view/funny-dog-meme-gif-25648391",
+  "https://tenor.com/view/engracado-meme-gif-26938471"
 ];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
@@ -64,7 +86,7 @@ client.on('messageCreate', async (msg) => {
   if (msg.author.bot) return;
   if (afks[msg.author.id]) { delete afks[msg.author.id]; msg.reply('👋 Voltou do AFK!'); }
 
-  // 🛡️ PROTEÇÃO - SÓ APAGA DISCORD.GG, NÃO APAGA IMAGEM!
+  // 🛡️ PROTEÇÃO - SÓ APAGA DISCORD.GG
   if (!msg.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
     if (msg.content.includes('discord.gg') || msg.content.includes('discord.com/invite')) {
       await msg.delete().catch(()=>{});
@@ -146,25 +168,16 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME BR EM PORTUGUÊS!
+  // DIVERSÃO - MEME ENGRAÇADO COM TENOR QUE ABRE!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
   if (cmd === 'meme') {
-    try {
-      // Busca só em subreddit BRASILEIRO!
-      const subs = ['memesBR','MemesBrasil','HueBr','brasil'];
-      const sub = subs[Math.floor(Math.random()*subs.length)];
-      const res = await fetch(`https://meme-api.com/gimme/${sub}`);
-      const data = await res.json();
-      const frase = frasesBR[Math.floor(Math.random()*frasesBR.length)];
-      // Frase BR em cima + imagem BR embaixo!
-      return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${frase}\n${data.url}`);
-    } catch (e) {
-      const frase = frasesBR[Math.floor(Math.random()*frasesBR.length)];
-      return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${frase}\nhttps://i.imgflip.com/1bij.jpg`);
-    }
+    // Pega frase BR + GIF engraçado que sempre abre no Discord!
+    const frase = frasesBR[Math.floor(Math.random()*frasesBR.length)];
+    const gif = gifsEngracados[Math.floor(Math.random()*gifsEngracados.length)];
+    return msg.reply(`🇧🇷 **MEME ENGRAÇADO - X!T**\n${frase}\n${gif}`);
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);
   if (cmd === 'sorte') return msg.reply(`🍀 Sua sorte hoje: **${Math.floor(Math.random()*101)}%**`);

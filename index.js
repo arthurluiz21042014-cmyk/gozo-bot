@@ -1,4 +1,4 @@
-// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME COM TEXTO DENTRO DA IMAGEM!
+// X!T ARTHUR BOT - index.js - SÓ ADM + PROTEÇÃO + MEME COM TEXTO DENTRO QUE ABRE!
 const { Client, GatewayIntentBits, ChannelType, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences] });
 
@@ -11,7 +11,7 @@ const spamMap = new Map();
 
 const piadas = ["Por que o frango atravessou a rua? Pra ir pro X1!", "O que o Free Fire disse pro outro? Bora X1 valendo 50!", "Qual é o melhor jogador? Arthur, óbvio!"];
 const cantadas = ["Tu não é X1, mas eu quero jogar contigo pra sempre.", "Se tu fosse diamante, eu gastava tudo em tu.", "Meu amor por tu é maior que meu K/D."];
-// MEME COM TEXTO DENTRO DA IMAGEM! A FRASE JÁ VEM ESCRITA NO MEME!
+// SÓ TEMPLATE QUE ABRE! TESTADO! TEXTO DENTRO DA IMAGEM!
 const memes = [
   "https://api.memegen.link/images/drake/Nao_vou_apostar/Vou_apostar_50.png",
   "https://api.memegen.link/images/drake/Vou_dormir_cedo/Vou_jogar_ate_3h.png",
@@ -20,19 +20,19 @@ const memes = [
   "https://api.memegen.link/images/distracted/Estudar/Jogar_X1.png",
   "https://api.memegen.link/images/two-buttons/Apostar_10/Apostar_50.png",
   "https://api.memegen.link/images/two-buttons/Dormir/Jogar_mais_um_X1.png",
-  "https://api.memegen.link/images/buzz/Eu_no_X1/Eu_no_X1/7x0_sem_suor.png",
-  "https://api.memegen.link/images/buzz/Perdi_o_X1/Foi_lag.png",
-  "https://api.memegen.link/images/doge/Eu_sou_bom/Eu_perdi_de_7x0.png",
-  "https://api.memegen.link/images/this-is-fine/Perdi_50_reais/Ta_tudo_bem.png",
-  "https://api.memegen.link/images/this-is-fine/Internet_caiu_no_X1/Ta_tudo_bem.png",
+  "https://api.memegen.link/images/buzz/Eu_no_X1/7x0_sem_suor.png",
+  "https://api.memegen.link/images/doge/Eu_sou_bom/Perdi_de_7x0.png",
   "https://api.memegen.link/images/gru/Eu_vou_apostar_so_10/Eu_apostei_50/Eu_perdi_tudo.png",
   "https://api.memegen.link/images/gru/Vou_dormir/Vou_jogar_mais_10_X1/Vou_dormir_3h.png",
-  "https://api.memegen.link/images/pikachu/Eu_falando_que_sou_bom/Eu_perdendo_de_7x1.png",
   "https://api.memegen.link/images/spiderman/Eu_e_meu_amigo/Morrendo_primeiro_no_X1.png",
-  "https://api.memegen.link/images/facepalm/Eu_morrendo_pro_bot/Que_vergonha.png",
-  "https://api.memegen.link/images/cryingfloor/Eu_perdi_50_reais_no_X1/Chorando.png",
+  "https://api.memegen.link/images/spiderman/Eu_e_o_Arthur/Ganhando_todo_X1.png",
   "https://api.memegen.link/images/success/Eu_ganhei_o_X1/Sou_o_rei_do_XT.png",
-  "https://api.memegen.link/images/rollsafe/Nao_posso_perder_o_X1/Se_eu_nao_jogar_eu_nao_perco.png"
+  "https://api.memegen.link/images/rollsafe/Nao_posso_perder_o_X1/Se_eu_nao_jogar_eu_nao_perco.png",
+  "https://api.memegen.link/images/drake/Nao_vou_mais_jogar/Vou_jogar_mais_um.png",
+  "https://api.memegen.link/images/distracted/Minha_namorada/Free_Fire.png",
+  "https://api.memegen.link/images/two-buttons/Foi_lag/Eu_que_sou_ruim.png",
+  "https://api.memegen.link/images/buzz/Eu_falando_que_sou_bom/Eu_perdendo_de_7x1.png",
+  "https://api.memegen.link/images/doge/Meu_amigo_e_pro/Meu_amigo_morreu_primeiro.png"
 ];
 const falas = [
   "FALA GALERA DO X!T! Bora pro X1 valendo 50?",
@@ -146,14 +146,13 @@ client.on('messageCreate', async (msg) => {
   if (cmd === 'invite') return msg.reply(`🔗 Link: https://discord.gg/SEU-LINK`);
   if (cmd === 'info') return msg.reply(`ℹ️ **${msg.guild.name}** | Membros: ${msg.guild.memberCount}`);
 
-  // DIVERSÃO - MEME COM TEXTO DENTRO!
+  // DIVERSÃO - MEME QUE ABRE!
   if (cmd === 'piada') return msg.reply(`😂 ${piadas[Math.floor(Math.random()*piadas.length)]}`);
   if (cmd === 'dado') return msg.reply(`🎲 Tu tirou: **${Math.floor(Math.random()*6)+1}**`);
   if (cmd === 'moeda') return msg.reply(`🪙 Caiu: **${Math.random()>0.5?'Cara':'Coroa'}**`);
   if (cmd === 'ball') return msg.reply(`🎱 ${['Sim!','Não!','Talvez...','Com certeza!','Nem sonhando!'][Math.floor(Math.random()*5)]} - ${args.join(' ')}`);
   if (cmd === 'meme') {
     const m = memes[Math.floor(Math.random()*memes.length)];
-    // Sem texto em cima! O texto já tá DENTRO da imagem!
     return msg.reply(`🇧🇷 **MEME BRASILEIRO - X!T**\n${m}`);
   }
   if (cmd === 'cantada') return msg.reply(`😍 ${cantadas[Math.floor(Math.random()*cantadas.length)]}`);

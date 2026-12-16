@@ -123,7 +123,7 @@ const commands = [
   new SlashCommandBuilder().setName('roleplay_atacar').setDescription('Ataca').addUserOption(o=>o.setName('usuario').setDescription('Quem?')),
   new SlashCommandBuilder().setName('roleplay_tocaqui').setDescription('Toca aqui').addUserOption(o=>o.setName('usuario').setDescription('Quem?')),
   new SlashCommandBuilder().setName('undertale_caixatexto').setDescription('Caixa de texto Undertale').addStringOption(o=>o.setName('texto').setDescription('Texto').setRequired(true)),
-  new SlashCommandBuilder().setName('undertale_caixatexto_personalizado').setDescription('Caixa personalizada').addStringOption(o=>o.setName('texto').setDescription('Texto').setRequired(true)),
+  new SlashCommandBuilder().setName('undertale_personalizado').setDescription('Caixa personalizada').addStringOption(o=>o.setName('texto').setDescription('Texto').setRequired(true)),
 ].map(c => c.toJSON());
 
 client.once('ready', async () => {
@@ -183,7 +183,7 @@ client.on('interactionCreate', async (interaction) => {
     if (cmd === 'jankenpon') { const botE = ['pedra','papel','tesoura'][rand(0,2)]; const e = get('escolha').toLowerCase(); const win = (e==='pedra'&&botE==='tesoura')||(e==='papel'&&botE==='pedra')||(e==='tesoura'&&botE==='papel'); return interaction.reply(`Tu: ${e} | Eu: ${botE}\n${e===botE ? 'Empate!' : win ? 'Tu ganhou! 🎉' : 'Eu ganhei! 😈'}`); }
     if (cmd === 'avaliar_waifu') return interaction.reply(`Sua waifu **${get('waifu')}** é nota **${rand(1,10)}/10**! ✨`);
     if (cmd === 'avaliar_husbando') return interaction.reply(`Seu husbando **${get('husbando')}** é nota **${rand(1,10)}/10**! ✨`);
-    if (cmd === 'texto_vaporwave') return interaction.reply(`ａｅｓｔｈｅｔｔｉｃ: ${texto.split('').join(' ')}`);
+    if (cmd === 'texto_vaporwave') return interaction.reply(`ａｅｓｔｈｅｔｉｃ: ${texto.split('').join(' ')}`);
     if (cmd === 'texto_maiusculo') return interaction.reply(texto.toUpperCase());
     if (cmd === 'texto_minusculo') return interaction.reply(texto.toLowerCase());
     if (cmd === 'texto_zombar') return interaction.reply(texto.split('').map((c,i)=> i%2===0 ? c.toUpperCase() : c.toLowerCase()).join(''));
@@ -261,7 +261,7 @@ client.on('interactionCreate', async (interaction) => {
     if (cmd === 'giveaway_setup') { const msg = await interaction.channel.send(`🎉 **SORTEIO: ${get('premio')}**\nReaja com 🎉 pra participar!`); await msg.react('🎉'); return interaction.reply({ content: 'Sorteio criado!', ephemeral: true }); }
     if (cmd.startsWith('roleplay_')) { const acao = { roleplay_abracar: ['abraçou','🤗'], roleplay_beijar: ['beijou','😘'], roleplay_bofetada: ['deu uma bofetada em','👋'], roleplay_dancar: ['dançou com','💃'], roleplay_atacar: ['atacou','⚔️'], roleplay_tocaqui: ['deu um toca aqui pra','✋'] }[cmd]; return interaction.reply(`${acao[1]} **${interaction.user.username}** ${acao[0]} **${(user || interaction.user).username}**!`); }
     if (cmd === 'undertale_caixatexto') return interaction.reply(`\`\`\`\n* ${get('texto')}\n\`\`\`\n* Caixa Undertale/DELTARUNE`);
-    if (cmd === 'undertale_caixatexto_personalizado') return interaction.reply(`\`\`\`\n* ${get('texto')}\n\`\`\`\n* Caixa personalizada Undertale`);
+    if (cmd === 'undertale_personalizado') return interaction.reply(`\`\`\`\n* ${get('texto')}\n\`\`\`\n* Caixa personalizada Undertale`);
   } catch (e) {
     console.error(e);
     if (!interaction.replied) await interaction.reply({ content: 'Deu erro aqui! 😭 ' + e.message, ephemeral: true });

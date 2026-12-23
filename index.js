@@ -47,8 +47,9 @@ client.on('messageCreate', async message => {
       );
   }
 
-  // Função bonita pra membros - usa no PV e no servidor
-  function fazerEmbedMembros(guild) {
+  // AGORA BUSCA TODO MUNDO ANTES DE CONTAR
+  async function fazerEmbedMembros(guild) {
+    await guild.members.fetch(); // <- isso faz contar os 2 bots certinho
     const total = guild.memberCount;
     const bots = guild.members.cache.filter(m => m.user.bot).size;
     const humanos = total - bots;
@@ -71,7 +72,8 @@ client.on('messageCreate', async message => {
     if (texto === '!membros') {
       const guild = client.guilds.cache.first();
       if (!guild) return message.channel.send('Não achei nenhum servidor!');
-      return message.channel.send({ embeds: [fazerEmbedMembros(guild)] });
+      const embed = await fazerEmbedMembros(guild);
+      return message.channel.send({ embeds: [embed] });
     }
     if (texto === '!regras' || texto === '!postarregras') {
       const guild = client.guilds.cache.first();
@@ -103,7 +105,8 @@ client.on('messageCreate', async message => {
   const args = message.content.split(' ');
 
   if (texto === '!membros') {
-    message.channel.send({ embeds: [fazerEmbedMembros(message.guild)] });
+    const embed = await fazerEmbedMembros(message.guild);
+    message.channel.send({ embeds: [embed] });
     return;
   }
 

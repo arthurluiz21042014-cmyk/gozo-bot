@@ -144,7 +144,41 @@ client.on('messageCreate', async message => {
   xp[id] += 1;
   const args = message.content.split(' ');
 
-  // ===== ADICIONAR EMOJI DE FOTO =====
+  // ===== ZOAR PRINT FEIA / BORRADA - AUTOMÁTICO =====
+  // Se mandar foto muito pequena / borrada, o bot zoa
+  if (message.attachments.size > 0 && !texto.startsWith('!addemoji') && !texto.startsWith('!addfigurinha')) {
+    const foto = message.attachments.first();
+    if (foto && foto.contentType && foto.contentType.startsWith('image')) {
+      const frasesFeias = [
+        `😂 QUE PRINT FEIA, ${message.author}! Tá toda borrada, tira de novo!`,
+        `🤢 ${message.author} QUE PRINT HORRÍVEL! Nem dá pra ver nada, tá muito borrado!`,
+        `📸 ${message.author} tira o print de novo, esse aí tá muito feio e borrado!`,
+        `😭 ${message.author} meu olho doeu de ver esse print tão feio!`,
+        `👀 ${message.author} que print é esse? Tá muito muito muito borrado!`
+      ];
+      // Se a foto for pequena (provavelmente borrada) ou se escrever feia/borrada junto
+      const ehPequena = (foto.width && foto.width < 500) || (foto.height && foto.height < 300);
+      const falouFeia = texto.includes('feia') || texto.includes('borrada') || texto.includes('borrado');
+      if (ehPequena || falouFeia) {
+        const frase = frasesFeias[Math.floor(Math.random() * frasesFeias.length)];
+        const embedFeia = new EmbedBuilder()
+          .setColor('#5A0000')
+          .setAuthor({ name: 'HATEVIL • DETECTOR DE PRINT FEIA', iconURL: client.user.displayAvatarURL() })
+          .setTitle('📸 Print Feia Detectada!')
+          .setDescription(frase)
+          .setImage(foto.url)
+          .addFields(
+            { name: '👤 Quem mandou', value: `${message.author}`, inline: true },
+            { name: '📐 Qualidade', value: `**${foto.width}x${foto.height}** - Muito baixa!`, inline: true }
+          )
+          .setFooter({ text: 'HATEVIL • Tira de novo que essa ficou feia!', iconURL: client.user.displayAvatarURL() })
+          .setTimestamp();
+        message.channel.send({ embeds: [embedFeia] });
+      }
+    }
+  }
+
+  // ===== ADICIONAR EMOJI - AGORA BONITÃO =====
   if (texto.startsWith('!addemoji')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar emoji!');
     const nome = args[1];
@@ -153,7 +187,21 @@ client.on('messageCreate', async message => {
     if (!anexo) return message.channel.send('❌ Cadê a foto? Anexa a imagem e escreve `!addemoji hatevil` junto!');
     try {
       const emoji = await message.guild.emojis.create({ attachment: anexo.url, name: nome.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() });
-      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('😀 Emoji Adicionado!').setDescription(`Novo emoji: ${emoji} \nUsa assim: \`:${emoji.name}:\``).setThumbnail(emoji.url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
+      const embed = new EmbedBuilder()
+        .setColor('#5A0000')
+        .setAuthor({ name: 'HATEVIL • NOVO EMOJI', iconURL: client.user.displayAvatarURL() })
+        .setTitle('😀 Emoji Adicionado com Sucesso!')
+        .setDescription(`A facção ganhou um emoji novo! 🔥`)
+        .setThumbnail(emoji.url)
+        .setImage(emoji.url)
+        .addFields(
+          { name: '😀 Emoji', value: `${emoji}`, inline: true },
+          { name: '📝 Nome', value: `**${emoji.name}**`, inline: true },
+          { name: '👮 Adicionado por', value: `${message.author}`, inline: true },
+          { name: '💬 Como usar', value: `\`:${emoji.name}:\``, inline: false }
+        )
+        .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+        .setTimestamp();
       return message.channel.send({ embeds: [embed] });
     } catch(e) {
       return message.channel.send('❌ Não consegui! A foto tá muito grande ou o servidor já tá cheio de emoji.');
@@ -171,7 +219,19 @@ client.on('messageCreate', async message => {
       const res = await fetch(anexo.url);
       const buffer = Buffer.from(await res.arrayBuffer());
       const sticker = await message.guild.stickers.create({ file: buffer, name: nome.replace(/[^a-zA-Z0-9_]/g, ''), tags: nome });
-      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🏷️ Figurinha Adicionada!').setDescription(`Figurinha **${sticker.name}** criada!`).setThumbnail(anexo.url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
+      const embed = new EmbedBuilder()
+        .setColor('#5A0000')
+        .setAuthor({ name: 'HATEVIL • NOVA FIGURINHA', iconURL: client.user.displayAvatarURL() })
+        .setTitle('🏷️ Figurinha Adicionada!')
+        .setDescription(`A facção ganhou uma figurinha nova! 🔥`)
+        .setThumbnail(anexo.url)
+        .setImage(anexo.url)
+        .addFields(
+          { name: '🏷️ Nome', value: `**${sticker.name}**`, inline: true },
+          { name: '👮 Adicionado por', value: `${message.author}`, inline: true }
+        )
+        .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+        .setTimestamp();
       return message.channel.send({ embeds: [embed] });
     } catch(e) {
       return message.channel.send('❌ Não consegui criar a figurinha! Precisa de Boost no servidor pra figurinha.');

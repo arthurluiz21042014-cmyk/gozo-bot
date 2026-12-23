@@ -116,19 +116,21 @@ client.on('messageCreate', async message => {
       .setTimestamp();
   }
 
-  // ===== TRAVA SÓ OFICIAL OU MAIOR =====
+  // ===== TRAVA SÓ OFICIAL OU MAIOR - CORRIGIDA =====
   if (message.guild) {
-    const membro = await message.guild.members.fetch(message.author.id).catch(() => message.member);
-    const cargoOficial = message.guild.roles.cache.get(ID_CARGO_OFICIAL);
-    const posOficial = cargoOficial ? cargoOficial.position : 0;
-    const temOficial = membro.roles.cache.has(ID_CARGO_OFICIAL) || membro.roles.cache.some(r => r.name.toLowerCase() === 'oficial');
-    const temCargoMaior = membro.roles.highest.position >= posOficial;
-    const ehAdm = membro.permissions.has('Administrator') || message.author.id === message.guild.ownerId;
-    if (!temOficial && !temCargoMaior && !ehAdm) {
-      if (texto.startsWith('!')) {
-        return message.channel.send('❌ Só quem tem o cargo **Oficial** ou maior pode usar o bot!');
+    try {
+      const membro = message.member;
+      const cargoOficial = message.guild.roles.cache.get(ID_CARGO_OFICIAL);
+      const posOficial = cargoOficial ? cargoOficial.position : 0;
+      const temOficial = membro.roles.cache.has(ID_CARGO_OFICIAL) || membro.roles.cache.some(r => r.name.toLowerCase() === 'oficial');
+      const temCargoMaior = membro.roles.highest.position >= posOficial;
+      const ehAdm = membro.permissions.has('Administrator') || message.author.id === message.guild.ownerId;
+      if (!temOficial && !temCargoMaior && !ehAdm) {
+        if (texto.startsWith('!')) {
+          return message.channel.send('❌ Só quem tem o cargo **Oficial** ou maior pode usar o bot!');
+        }
       }
-    }
+    } catch(e) { console.log('Erro na trava:', e); }
   }
 
   if (!message.guild) {

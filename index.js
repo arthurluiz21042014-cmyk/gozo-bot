@@ -6,6 +6,9 @@ const client = new Client({
 
 const ID_CANAL_ANUNCIO = '1585263061915279451';
 const ID_CANAL_REGRAS = '1585303964025487484';
+const ID_CANAL_BOAS_VINDAS = 'COLOCA_O_ID_AQUI';
+const ID_CANAL_TOTAL = 'COLOCA_ID_DO_CANAL_MEMBROS'; // <- ID do canal 👥・membros
+const ID_CANAL_HUMANOS = 'COLOCA_ID_DO_CANAL_HUMANOS'; // <- ID do canal 👤・humanos
 
 let moedas = {};
 let xp = {};
@@ -14,18 +17,49 @@ client.once('ready', () => {
   console.log(`HATEVIL Online como ${client.user.tag}`);
 });
 
+// ===== ATUALIZA O CONTADOR SOZINHO =====
+async function atualizarContador(guild) {
+  try {
+    await guild.members.fetch();
+    const total = guild.memberCount;
+    const bots = guild.members.cache.filter(m => m.user.bot).size;
+    const humanos = total - bots;
+
+    const canalTotal = guild.channels.cache.get(ID_CANAL_TOTAL);
+    if (canalTotal) await canalTotal.setName(`👥・membros: ${total}`).catch(()=>{});
+
+    const canalHumanos = guild.channels.cache.get(ID_CANAL_HUMANOS);
+    if (canalHumanos) await canalHumanos.setName(`👤・humanos: ${humanos}`).catch(()=>{});
+
+    console.log(`Contador atualizado: ${humanos} humanos, ${total} total`);
+  } catch(e) { console.log('Erro no contador: ' + e); }
+}
+
 client.on('guildMemberAdd', async member => {
-  const canal = member.guild.channels.cache.find(c => c.name === 'geral' || c.name === 'boas-vindas');
-  if (canal) {
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('🔥 BEM-VINDO PRA HATEVIL!')
-      .setDescription(`${member} chegou na facção mais braba!`)
-      .setThumbnail(member.user.displayAvatarURL());
-    canal.send({ embeds: [embed] });
-  }
+  await atualizarContador(member.guild); // <- atualiza na hora que entra
+
+  const canal = member.guild.channels.cache.get(ID_CANAL_BOAS_VINDAS) || member.guild.channels.cache.find(c => c.name === 'boas-vindas' || c.name === 'geral');
+  if (!canal) return;
+  const embed = new EmbedBuilder()
+    .setColor('#FF0000')
+    .setAuthor({ name: 'HATEVIL • NOVO MEMBRO', iconURL: client.user.displayAvatarURL() })
+    .setTitle('🔥 SEJA BEM-VINDO À FACÇÃO 𓆩 HATEVIL 𓆪!')
+    .setDescription(`Salve ${member}! 🔥\n\nTu acabou de entrar na facção mais braba do **EB DO CAXIAS**!\n\n📜 Lê as regras em <#${ID_CANAL_REGRAS}>\n💬 Se apresenta no chat\n⚔️ Se prepara pra guerra!`)
+    .setThumbnail(member.user.displayAvatarURL({ size: 512 }))
+    .addFields(
+      { name: '👤 Novo membro', value: `**${member.user.username}**`, inline: true },
+      { name: '👥 Agora somos', value: `**${member.guild.memberCount} membros**`, inline: true }
+    )
+    .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+    .setTimestamp();
+  canal.send({ content: `${member} chegou!`, embeds: [embed] });
   const cargo = member.guild.roles.cache.find(r => r.name === 'Membro');
   if (cargo) member.roles.add(cargo).catch(()=>{});
+});
+
+// Quando alguém SAIR também atualiza
+client.on('guildMemberRemove', async member => {
+  await atualizarContador(member.guild);
 });
 
 client.on('messageCreate', async message => {
@@ -47,9 +81,8 @@ client.on('messageCreate', async message => {
       );
   }
 
-  // AGORA BUSCA TODO MUNDO ANTES DE CONTAR
   async function fazerEmbedMembros(guild) {
-    await guild.members.fetch(); // <- isso faz contar os 2 bots certinho
+    await guild.members.fetch();
     const total = guild.memberCount;
     const bots = guild.members.cache.filter(m => m.user.bot).size;
     const humanos = total - bots;
@@ -108,6 +141,11 @@ client.on('messageCreate', async message => {
     const embed = await fazerEmbedMembros(message.guild);
     message.channel.send({ embeds: [embed] });
     return;
+  }
+
+  if (texto === '!atualizar') {
+    await atualizarContador(message.guild);
+    return message.channel.send('✅ Contador atualizado!');
   }
 
   if (texto === '!postarregras') {
@@ -192,7 +230,7 @@ client.on('messageCreate', async message => {
   }
 
   if (texto === '!ajuda' || texto === '!help') {
-    const embed = new EmbedBuilder().setColor('#FF6B9D').setTitle('Ajuda da HATEVIL').setDescription(`Olá ${message.author}, meu nome é HATEVIL!`).setThumbnail(client.user.displayAvatarURL()).addFields({ name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`', inline: false });
+    const embed = new EmbedBuilder().setColor('#FF6B9D').setTitle('Ajuda da HATEVIL').setDescription(`Olá ${message.author}, meu nome é HATEVIL!`).setThumbnail(client.user.displayAvatarURL()).addFields({ name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`', inline: false });
     message.channel.send({ embeds: [embed] });
   }
 

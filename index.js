@@ -9,6 +9,9 @@ const ID_CANAL_REGRAS = '1585303964025487484';
 const ID_CANAL_BOAS_VINDAS = 'COLOCA_O_ID_AQUI';
 const ID_CANAL_TOTAL = 'COLOCA_ID_DO_CANAL_MEMBROS';
 const ID_CANAL_HUMANOS = 'COLOCA_ID_DO_CANAL_HUMANOS';
+const LOGO_HATEVIL = 'COLA_LINK_DA_LOGO_AQUI';
+const GIF_HATEVIL = 'COLA_O_LINK_DO_GIF_AQUI';
+const ID_CARGO_OFICIAL = 'COLA_O_ID_DO_CARGO_OFICIAL_AQUI';
 
 let moedas = {};
 let xp = {};
@@ -36,15 +39,16 @@ client.on('guildMemberAdd', async member => {
   if (!canal) return;
   const embed = new EmbedBuilder()
     .setColor('#5A0000')
-    .setAuthor({ name: 'HATEVIL • NOVO MEMBRO', iconURL: client.user.displayAvatarURL() })
+    .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', iconURL: LOGO_HATEVIL })
     .setTitle('🔥 SEJA BEM-VINDO À FACÇÃO 𓆩 HATEVIL 𓆪!')
     .setDescription(`Salve ${member}! 🔥\n\nTu acabou de entrar na facção mais braba do **EB DO CAXIAS**!\n\n📜 Lê as regras em <#${ID_CANAL_REGRAS}>\n💬 Se apresenta no chat\n⚔️ Se prepara pra guerra!`)
     .setThumbnail(member.user.displayAvatarURL({ size: 512 }))
+    .setImage(LOGO_HATEVIL)
     .addFields(
       { name: '👤 Novo membro', value: `**${member.user.username}**`, inline: true },
       { name: '👥 Agora somos', value: `**${member.guild.memberCount} membros**`, inline: true }
     )
-    .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+    .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
     .setTimestamp();
   canal.send({ content: `${member} chegou!`, embeds: [embed] });
   const cargo = member.guild.roles.cache.find(r => r.name === 'Membro');
@@ -62,8 +66,9 @@ client.on('messageCreate', async message => {
   function fazerEmbedRegras() {
     return new EmbedBuilder()
       .setColor('#5A0000')
-      .setTitle('📜 REGRAS DA 𓆩 HATEVIL 𓆪')
-      .setThumbnail(client.user.displayAvatarURL())
+      .setTitle('📜 REGRAS DA FACÇÃO DO 𓆩 HATEVIL 𓆪')
+      .setThumbnail(LOGO_HATEVIL)
+      .setImage(LOGO_HATEVIL)
       .setDescription('Lê tudo antes de jogar, quem quebrar toma punição!')
       .addFields(
         { name: '1️⃣ NÃO MATAR DA FACÇÃO', value: 'Proibido matar o próprio cara da HATEVIL! Se matar sem querer, pede desculpa na hora.', inline: false },
@@ -71,7 +76,8 @@ client.on('messageCreate', async message => {
         { name: '3️⃣ SEM VAZAR PRINT', value: 'Proibido vazar print, conversa ou plano da facção.', inline: false },
         { name: '4️⃣ OBEDECER A CALL', value: 'Na hora da guerra, quem manda é o líder. Fica na call e segue a ordem.', inline: false },
         { name: '5️⃣ VEM PRA GUERRA', value: 'EB DO CAXIAS é nossa quebrada. Quando chamar pra guerra, vem!', inline: false }
-      );
+      )
+      .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL });
   }
 
   async function fazerEmbedMembros(guild) {
@@ -81,32 +87,43 @@ client.on('messageCreate', async message => {
     const humanos = total - bots;
     return new EmbedBuilder()
       .setColor('#5A0000')
-      .setAuthor({ name: 'HATEVIL • COMUNIDADE', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', iconURL: LOGO_HATEVIL })
       .setTitle('👥 MEMBROS DA HATEVIL')
       .setDescription(`A facção mais braba do **EB DO CAXIAS** tá crescendo! 🔥\n\n**${total} membros** fazendo parte da família!`)
-      .setThumbnail(guild.iconURL({ size: 512 }) || client.user.displayAvatarURL())
+      .setThumbnail(guild.iconURL({ size: 512 }) || LOGO_HATEVIL)
+      .setImage(LOGO_HATEVIL)
       .addFields(
         { name: '👤 Humanos', value: `**${humanos}**`, inline: true },
         { name: '🤖 Bots', value: `**${bots}**`, inline: true },
         { name: '🔥 Total', value: `**${total}**`, inline: true }
       )
-      .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+      .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
       .setTimestamp();
   }
 
   function fazerEmbedAjuda() {
     return new EmbedBuilder()
       .setColor('#5A0000')
-      .setAuthor({ name: 'HATEVIL • AJUDA', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', iconURL: LOGO_HATEVIL })
       .setTitle('🩸 Ajuda da HATEVIL')
-      .setDescription(`Olá ${message.author}, meu nome é **HATEVIL**!\nSou o bot da facção mais braba do **EB DO CAXIAS**! 🔥`)
-      .setThumbnail(client.user.displayAvatarURL())
+      .setDescription(`Olá ${message.author}, meu nome é **HATEVIL**!\nSou o bot da **FACÇÃO DO 𓆩 HATEVIL 𓆪** do **EB DO CAXIAS**! 🔥`)
+      .setThumbnail(LOGO_HATEVIL)
+      .setImage(LOGO_HATEVIL)
       .addFields(
-        { name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`\n`!addemoji nome`\n`!addfigurinha nome`', inline: false },
-        { name: '😀 Como adicionar emoji', value: 'Anexa a foto e escreve `!addemoji hatevil`', inline: false }
+        { name: '📜 Comandos', value: '`!hatevil`\n`!gif`\n`!hatevilgif`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!id`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`\n`!addemoji nome`\n`!addfigurinha nome`', inline: false }
       )
-      .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+      .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
       .setTimestamp();
+  }
+
+  // ===== TRAVA SÓ OFICIAL =====
+  if (message.guild) {
+    const membro = message.member;
+    if (!membro.roles.cache.has(ID_CARGO_OFICIAL)) {
+      if (texto.startsWith('!')) {
+        return message.channel.send('❌ Só quem tem o cargo **Oficial** pode usar o bot!');
+      }
+    }
   }
 
   if (!message.guild) {
@@ -126,17 +143,21 @@ client.on('messageCreate', async message => {
     if (texto === '!ajuda' || texto === '!help') {
       return message.channel.send({ embeds: [fazerEmbedAjuda()] });
     }
+    if (texto === '!gif' || texto === '!hatevilgif') {
+      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🔥 É OS MLK DA HATEVIL CARALHO!').setImage(GIF_HATEVIL).setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS' });
+      return message.channel.send({ embeds: [embed] });
+    }
     if (texto.startsWith('!anuncio')) {
       const textoAnuncio = message.content.slice(8).trim();
       if (!textoAnuncio) return message.channel.send('Usa assim no PV: `!anuncio Opa galera!`');
       const guild = client.guilds.cache.first();
       const canal = guild.channels.cache.get(ID_CANAL_ANUNCIO);
       if (!canal) return message.channel.send('ID do canal de anúncio tá errado!');
-      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('📢 ANÚNCIO HATEVIL').setDescription(textoAnuncio).setThumbnail(client.user.displayAvatarURL()).setFooter({ text: `Anunciado por ${message.author.username} • HATEVIL` });
+      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('📢 ANÚNCIO HATEVIL').setDescription(textoAnuncio).setThumbnail(LOGO_HATEVIL).setImage(LOGO_HATEVIL).setFooter({ text: `Anunciado por ${message.author.username} • FACÇÃO DO 𓆩 HATEVIL 𓆪` });
       canal.send({ embeds: [embed] });
       return message.channel.send('✅ Anúncio enviado lá no servidor!');
     }
-    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem`\n`!regras`\n`!membros`\n`!ajuda`');
+    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem`\n`!gif`\n`!regras`\n`!membros`\n`!ajuda`');
   }
 
   const id = message.author.id;
@@ -144,8 +165,6 @@ client.on('messageCreate', async message => {
   xp[id] += 1;
   const args = message.content.split(' ');
 
-  // ===== ZOAR PRINT FEIA / BORRADA - AUTOMÁTICO =====
-  // Se mandar foto muito pequena / borrada, o bot zoa
   if (message.attachments.size > 0 && !texto.startsWith('!addemoji') && !texto.startsWith('!addfigurinha')) {
     const foto = message.attachments.first();
     if (foto && foto.contentType && foto.contentType.startsWith('image')) {
@@ -156,14 +175,13 @@ client.on('messageCreate', async message => {
         `😭 ${message.author} meu olho doeu de ver esse print tão feio!`,
         `👀 ${message.author} que print é esse? Tá muito muito muito borrado!`
       ];
-      // Se a foto for pequena (provavelmente borrada) ou se escrever feia/borrada junto
       const ehPequena = (foto.width && foto.width < 500) || (foto.height && foto.height < 300);
       const falouFeia = texto.includes('feia') || texto.includes('borrada') || texto.includes('borrado');
       if (ehPequena || falouFeia) {
         const frase = frasesFeias[Math.floor(Math.random() * frasesFeias.length)];
         const embedFeia = new EmbedBuilder()
           .setColor('#5A0000')
-          .setAuthor({ name: 'HATEVIL • DETECTOR DE PRINT FEIA', iconURL: client.user.displayAvatarURL() })
+          .setAuthor({ name: 'HATEVIL • DETECTOR DE PRINT FEIA', iconURL: LOGO_HATEVIL })
           .setTitle('📸 Print Feia Detectada!')
           .setDescription(frase)
           .setImage(foto.url)
@@ -171,14 +189,43 @@ client.on('messageCreate', async message => {
             { name: '👤 Quem mandou', value: `${message.author}`, inline: true },
             { name: '📐 Qualidade', value: `**${foto.width}x${foto.height}** - Muito baixa!`, inline: true }
           )
-          .setFooter({ text: 'HATEVIL • Tira de novo que essa ficou feia!', iconURL: client.user.displayAvatarURL() })
+          .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • Tira de novo que essa ficou feia!', iconURL: LOGO_HATEVIL })
           .setTimestamp();
         message.channel.send({ embeds: [embedFeia] });
       }
     }
   }
 
-  // ===== ADICIONAR EMOJI - AGORA BONITÃO =====
+  if (texto === '!gif' || texto === '!hatevilgif') {
+    const embed = new EmbedBuilder()
+      .setColor('#5A0000')
+      .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', iconURL: LOGO_HATEVIL })
+      .setTitle('🔥 É OS MLK DA HATEVIL CARALHO!')
+      .setDescription('FACÇÃO MAIS BRABA DO EB DO CAXIAS!')
+      .setImage(GIF_HATEVIL)
+      .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
+      .setTimestamp();
+    message.channel.send({ embeds: [embed] });
+    return;
+  }
+
+  if (texto === '!id' || texto === '!meuid') {
+    const embed = new EmbedBuilder()
+      .setColor('#5A0000')
+      .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', iconURL: LOGO_HATEVIL })
+      .setTitle('🆔 Teu ID')
+      .setDescription(`Teu ID é esse aqui, copia:`)
+      .addFields(
+        { name: '👤 Tu', value: `${message.author}`, inline: true },
+        { name: '🆔 ID', value: `\`${message.author.id}\``, inline: true }
+      )
+      .setThumbnail(message.author.displayAvatarURL())
+      .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
+      .setTimestamp();
+    message.channel.send({ embeds: [embed] });
+    return;
+  }
+
   if (texto.startsWith('!addemoji')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar emoji!');
     const nome = args[1];
@@ -189,7 +236,7 @@ client.on('messageCreate', async message => {
       const emoji = await message.guild.emojis.create({ attachment: anexo.url, name: nome.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() });
       const embed = new EmbedBuilder()
         .setColor('#5A0000')
-        .setAuthor({ name: 'HATEVIL • NOVO EMOJI', iconURL: client.user.displayAvatarURL() })
+        .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • NOVO EMOJI', iconURL: LOGO_HATEVIL })
         .setTitle('😀 Emoji Adicionado com Sucesso!')
         .setDescription(`A facção ganhou um emoji novo! 🔥`)
         .setThumbnail(emoji.url)
@@ -200,7 +247,7 @@ client.on('messageCreate', async message => {
           { name: '👮 Adicionado por', value: `${message.author}`, inline: true },
           { name: '💬 Como usar', value: `\`:${emoji.name}:\``, inline: false }
         )
-        .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+        .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
         .setTimestamp();
       return message.channel.send({ embeds: [embed] });
     } catch(e) {
@@ -208,7 +255,6 @@ client.on('messageCreate', async message => {
     }
   }
 
-  // ===== ADICIONAR FIGURINHA DE FOTO =====
   if (texto.startsWith('!addfigurinha') || texto.startsWith('!addsticker')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar figurinha!');
     const nome = args[1];
@@ -221,7 +267,7 @@ client.on('messageCreate', async message => {
       const sticker = await message.guild.stickers.create({ file: buffer, name: nome.replace(/[^a-zA-Z0-9_]/g, ''), tags: nome });
       const embed = new EmbedBuilder()
         .setColor('#5A0000')
-        .setAuthor({ name: 'HATEVIL • NOVA FIGURINHA', iconURL: client.user.displayAvatarURL() })
+        .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • NOVA FIGURINHA', iconURL: LOGO_HATEVIL })
         .setTitle('🏷️ Figurinha Adicionada!')
         .setDescription(`A facção ganhou uma figurinha nova! 🔥`)
         .setThumbnail(anexo.url)
@@ -230,7 +276,7 @@ client.on('messageCreate', async message => {
           { name: '🏷️ Nome', value: `**${sticker.name}**`, inline: true },
           { name: '👮 Adicionado por', value: `${message.author}`, inline: true }
         )
-        .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+        .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
         .setTimestamp();
       return message.channel.send({ embeds: [embed] });
     } catch(e) {
@@ -262,7 +308,7 @@ client.on('messageCreate', async message => {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return message.channel.send('❌ Só ADM pode mandar anúncio!');
     const textoAnuncio = message.content.slice(8).trim();
     if (!textoAnuncio) return message.channel.send('Usa assim: `!anuncio Opa galera!`');
-    const embed = new EmbedBuilder().setColor('#5A0000').setTitle('📢 ANÚNCIO HATEVIL').setDescription(textoAnuncio).setThumbnail(client.user.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#5A0000').setTitle('📢 ANÚNCIO HATEVIL').setDescription(textoAnuncio).setThumbnail(LOGO_HATEVIL).setImage(LOGO_HATEVIL);
     message.channel.send({ embeds: [embed] });
     message.delete().catch(()=>{});
     return;
@@ -292,7 +338,7 @@ client.on('messageCreate', async message => {
       await message.channel.bulkDelete(doAlvo, true).catch(() => {});
       const embed = new EmbedBuilder()
         .setColor('#5A0000')
-        .setAuthor({ name: 'HATEVIL • MODERAÇÃO', iconURL: client.user.displayAvatarURL() })
+        .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • MODERAÇÃO', iconURL: LOGO_HATEVIL })
         .setTitle('🧹 Mensagens Apagadas')
         .setDescription(`O chat foi limpo com sucesso!`)
         .setThumbnail(message.author.displayAvatarURL())
@@ -302,7 +348,7 @@ client.on('messageCreate', async message => {
           { name: '💬 Quantidade', value: `**${doAlvo.length} mensagens**`, inline: true },
           { name: '📍 Canal', value: `${message.channel}`, inline: true }
         )
-        .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+        .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
         .setTimestamp();
       message.channel.send({ embeds: [embed] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 8000));
       return;
@@ -310,7 +356,7 @@ client.on('messageCreate', async message => {
     await message.channel.bulkDelete(qtd + 1, true).catch(() => {});
     const embedGeral = new EmbedBuilder()
       .setColor('#5A0000')
-      .setAuthor({ name: 'HATEVIL • MODERAÇÃO', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • MODERAÇÃO', iconURL: LOGO_HATEVIL })
       .setTitle('🧹 Mensagens Apagadas')
       .setDescription(`O chat foi limpo com sucesso!`)
       .setThumbnail(message.author.displayAvatarURL())
@@ -319,14 +365,14 @@ client.on('messageCreate', async message => {
         { name: '💬 Quantidade', value: `**${qtd} mensagens**`, inline: true },
         { name: '📍 Canal', value: `${message.channel}`, inline: true }
       )
-      .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+      .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })
       .setTimestamp();
     message.channel.send({ embeds: [embedGeral] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 8000));
     return;
   }
 
   if (texto === '!hatevil') {
-    const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🔥 HATEVIL').setDescription('VEM PRA HATEVIL! EB DO CAXIAS!').setThumbnail(client.user.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🔥 FACÇÃO DO 𓆩 HATEVIL 𓆪').setDescription('VEM PRA HATEVIL! EB DO CAXIAS!').setThumbnail(LOGO_HATEVIL).setImage(LOGO_HATEVIL);
     message.channel.send({ embeds: [embed] });
   }
 
@@ -337,12 +383,12 @@ client.on('messageCreate', async message => {
   if (texto === '!daily') {
     if (!moedas[id]) moedas[id] = 0;
     moedas[id] += 100;
-    const embed = new EmbedBuilder().setColor('#5A0000').setTitle('💰 DAILY RESGATADO!').setDescription(`${message.author} pegou **100 moedas**!\nAgora tu tem **${moedas[id]} moedas**!`).setThumbnail(message.author.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#5A0000').setTitle('💰 DAILY RESGATADO!').setDescription(`${message.author} pegou **100 moedas**!\nAgora tu tem **${moedas[id]} moedas**!`).setThumbnail(message.author.displayAvatarURL()).setImage(LOGO_HATEVIL);
     message.channel.send({ embeds: [embed] });
   }
 
   if (texto === '!saldo' || texto === '!perfil') {
-    const embed = new EmbedBuilder().setColor('#5A0000').setTitle(`👤 Perfil de ${message.author.username}`).setThumbnail(message.author.displayAvatarURL()).addFields({ name: '⭐ XP', value: `${xp[id] || 0}`, inline: true }, { name: '💰 Moedas', value: `${moedas[id] || 0}`, inline: true }, { name: '🔥 Facção', value: 'HATEVIL', inline: true });
+    const embed = new EmbedBuilder().setColor('#5A0000').setTitle(`👤 Perfil de ${message.author.username}`).setThumbnail(message.author.displayAvatarURL()).setImage(LOGO_HATEVIL).addFields({ name: '⭐ XP', value: `${xp[id] || 0}`, inline: true }, { name: '💰 Moedas', value: `${moedas[id] || 0}`, inline: true }, { name: '🔥 Facção', value: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', inline: true });
     message.channel.send({ embeds: [embed] });
   }
 

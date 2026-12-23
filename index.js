@@ -33,7 +33,6 @@ client.on('messageCreate', async message => {
   if (message.author.bot) return;
   const texto = message.content.toLowerCase();
 
-  // FUNÇÃO DAS REGRAS PRA NÃO REPETIR
   function fazerEmbedRegras() {
     return new EmbedBuilder()
       .setColor('#FF0000')
@@ -51,7 +50,18 @@ client.on('messageCreate', async message => {
 
   // ========== PV DO BOT ==========
   if (!message.guild) {
-    // AGORA NO PV, !regras MANDA LÁ NO CANAL #regras
+    if (texto === '!membros') {
+      const guild = client.guilds.cache.first();
+      if (!guild) return message.channel.send('Não achei nenhum servidor!');
+      const total = guild.memberCount;
+      const embed = new EmbedBuilder()
+        .setColor('#FF0000')
+        .setTitle('👥 MEMBROS DA HATEVIL')
+        .setDescription(`A HATEVIL tem **${total} membros**! 🔥\nEB DO CAXIAS tá ficando cada vez mais forte!`)
+        .setThumbnail(client.user.displayAvatarURL());
+      return message.channel.send({ embeds: [embed] });
+    }
+
     if (texto === '!regras' || texto === '!postarregras') {
       const guild = client.guilds.cache.first();
       if (!guild) return message.channel.send('Não achei nenhum servidor!');
@@ -68,7 +78,7 @@ client.on('messageCreate', async message => {
         .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
         .setThumbnail(client.user.displayAvatarURL())
         .addFields(
-          { name: '📜 Comandos no PV', value: '`!anuncio texto` - Mandar anúncio no servidor\n`!regras` - Postar regras no canal #regras\n`!ajuda` - Ver essa ajuda', inline: false }
+          { name: '📜 Comandos no PV', value: '`!anuncio texto` - Mandar anúncio no servidor\n`!regras` - Postar regras no canal #regras\n`!membros` - Ver quantos membros tem\n`!ajuda` - Ver essa ajuda', inline: false }
         );
       return message.channel.send({ embeds: [embed] });
     }
@@ -90,7 +100,7 @@ client.on('messageCreate', async message => {
       return message.channel.send('✅ Anúncio enviado lá no servidor!');
     }
 
-    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem` - mandar anúncio\n`!regras` - postar regras no canal\n`!ajuda` - ver ajuda');
+    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem` - mandar anúncio\n`!regras` - postar regras no canal\n`!membros` - ver quantos membros tem\n`!ajuda` - ver ajuda');
   }
 
   // ========== NO SERVIDOR ==========
@@ -98,6 +108,17 @@ client.on('messageCreate', async message => {
   if (!xp[id]) xp[id] = 0;
   xp[id] += 1;
   const args = message.content.split(' ');
+
+  if (texto === '!membros') {
+    const total = message.guild.memberCount;
+    const embed = new EmbedBuilder()
+      .setColor('#FF0000')
+      .setTitle('👥 MEMBROS DA HATEVIL')
+      .setDescription(`A HATEVIL tem **${total} membros**! 🔥\nEB DO CAXIAS tá ficando cada vez mais forte!`)
+      .setThumbnail(client.user.displayAvatarURL());
+    message.channel.send({ embeds: [embed] });
+    return;
+  }
 
   if (texto === '!postarregras') {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
@@ -155,7 +176,7 @@ client.on('messageCreate', async message => {
       .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
-        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!avatar` - Ver teu avatar\n`!limpar 10` - Apagar mensagens (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
+        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!membros` - Ver quantos membros tem\n`!avatar` - Ver teu avatar\n`!limpar 10` - Apagar mensagens (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
       );
     message.channel.send({ embeds: [embed] });
   }

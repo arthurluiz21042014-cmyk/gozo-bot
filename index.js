@@ -108,7 +108,7 @@ client.on('messageCreate', async message => {
     return;
   }
 
-  // ===== !apagar - AGORA FUNCIONA COM OU SEM ! =====
+  // ===== !apagar - AGORA BONITÃO =====
   if (texto === '!apagar' || texto.startsWith('!apagar ') || texto === 'apagar' || texto.startsWith('apagar ')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.channel.send('❌ Tu não tem permissão pra apagar, só ADM!');
@@ -134,15 +134,39 @@ client.on('messageCreate', async message => {
       const doAlvo = buscadas.filter(m => m.author.id === alvo.id).first(qtd);
       if (doAlvo.length === 0) return message.channel.send(`Não achei nenhuma mensagem de **${alvo.username}** aqui!`);
       await message.channel.bulkDelete(doAlvo, true).catch(() => {});
-      const embed = new EmbedBuilder().setColor('#FF0000').setTitle('🧹 MENSAGENS APAGADAS').setDescription(`**${message.author.username}** apagou **${doAlvo.length} mensagens** de ${alvo}!`).setThumbnail(message.author.displayAvatarURL());
-      message.channel.send({ embeds: [embed] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
+      const embed = new EmbedBuilder()
+        .setColor('#FF0000')
+        .setAuthor({ name: 'HATEVIL • MODERAÇÃO', iconURL: client.user.displayAvatarURL() })
+        .setTitle('🧹 Mensagens Apagadas')
+        .setDescription(`O chat foi limpo com sucesso!`)
+        .setThumbnail(message.author.displayAvatarURL())
+        .addFields(
+          { name: '👮 Apagado por', value: `**${message.author.username}**`, inline: true },
+          { name: '🎯 De quem', value: `${alvo}`, inline: true },
+          { name: '💬 Quantidade', value: `**${doAlvo.length} mensagens**`, inline: true },
+          { name: '📍 Canal', value: `${message.channel}`, inline: true }
+        )
+        .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+        .setTimestamp();
+      message.channel.send({ embeds: [embed] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 8000));
       return;
     }
 
-    // Apaga geral
     await message.channel.bulkDelete(qtd + 1, true).catch(() => {});
-    const embedGeral = new EmbedBuilder().setColor('#FF0000').setTitle('🧹 MENSAGENS APAGADAS').setDescription(`**${message.author.username}** apagou **${qtd} mensagens**!`).setThumbnail(message.author.displayAvatarURL());
-    message.channel.send({ embeds: [embedGeral] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
+    const embedGeral = new EmbedBuilder()
+      .setColor('#FF0000')
+      .setAuthor({ name: 'HATEVIL • MODERAÇÃO', iconURL: client.user.displayAvatarURL() })
+      .setTitle('🧹 Mensagens Apagadas')
+      .setDescription(`O chat foi limpo com sucesso!`)
+      .setThumbnail(message.author.displayAvatarURL())
+      .addFields(
+        { name: '👮 Apagado por', value: `**${message.author.username}**`, inline: true },
+        { name: '💬 Quantidade', value: `**${qtd} mensagens**`, inline: true },
+        { name: '📍 Canal', value: `${message.channel}`, inline: true }
+      )
+      .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
+      .setTimestamp();
+    message.channel.send({ embeds: [embedGeral] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 8000));
     return;
   }
 

@@ -147,8 +147,8 @@ client.on('messageCreate', async message => {
     return;
   }
 
-  // ===== LIMPAR - AGORA FALA QUEM APAGOU =====
-  if (texto.startsWith('!limpar') || texto.startsWith('!apagar')) {
+  // ===== SÓ !apagar - SEM LISTINHA DE EXEMPLO =====
+  if (texto.startsWith('!apagar')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.channel.send('❌ Tu não tem permissão pra apagar, só ADM!');
     }
@@ -161,7 +161,7 @@ client.on('messageCreate', async message => {
 
     let alvo = message.mentions.users.first();
     if (!alvo) {
-      let nomeBusca = args.filter(a => a !== '!limpar' && a !== '!apagar' && isNaN(parseInt(a)) && !a.startsWith('<@')).join(' ').toLowerCase();
+      let nomeBusca = args.filter(a => a !== '!apagar' && isNaN(parseInt(a)) && !a.startsWith('<@')).join(' ').toLowerCase();
       if (nomeBusca) {
         const achado = message.guild.members.cache.find(m =>
           m.user.username.toLowerCase().includes(nomeBusca) ||
@@ -178,7 +178,6 @@ client.on('messageCreate', async message => {
       }
     }
 
-    // COM ALVO: "kau apagou 3 mensagens de @joao"
     if (alvo) {
       const buscadas = await message.channel.messages.fetch({ limit: 100 });
       const doAlvo = buscadas.filter(m => m.author.id === alvo.id).first(qtd);
@@ -193,10 +192,7 @@ client.on('messageCreate', async message => {
       return;
     }
 
-    // SEM ALVO: "kau apagou 3 mensagens"
-    if (args.length === 1) {
-      return message.channel.send('Usa assim:\n`!limpar 10` - apaga 10 de todo mundo\n`!limpar @joao 10` - apaga só do joao\n`!limpar joao 10` - também funciona só com o nome');
-    }
+    // Sem alvo e sem texto de ajuda, só apaga direto
     await message.channel.bulkDelete(qtd + 1, true).catch(() => {});
     const embedGeral = new EmbedBuilder()
       .setColor('#FF0000')
@@ -223,7 +219,7 @@ client.on('messageCreate', async message => {
       .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
-        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!membros` - Ver quantos membros tem\n`!avatar` - Ver teu avatar\n`!limpar 10` - Apagar mensagens (só ADM)\n`!limpar @nome 10` - Apagar só da pessoa (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
+        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!membros` - Ver quantos membros tem\n`!avatar` - Ver teu avatar\n`!apagar 10` - Apagar mensagens (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
       );
     message.channel.send({ embeds: [embed] });
   }

@@ -33,23 +33,32 @@ client.on('messageCreate', async message => {
   if (message.author.bot) return;
   const texto = message.content.toLowerCase();
 
+  // FUNÇÃO DAS REGRAS PRA NÃO REPETIR
+  function fazerEmbedRegras() {
+    return new EmbedBuilder()
+      .setColor('#FF0000')
+      .setTitle('📜 REGRAS DA 𓆩 HATEVIL 𓆪')
+      .setThumbnail(client.user.displayAvatarURL())
+      .setDescription('Lê tudo antes de jogar, quem quebrar toma punição!')
+      .addFields(
+        { name: '1️⃣ NÃO MATAR DA FACÇÃO', value: 'Proibido matar o próprio cara da HATEVIL! Se matar sem querer, pede desculpa na hora.', inline: false },
+        { name: '2️⃣ RESPEITA TODO MUNDO', value: 'Sem xingar, sem humilhar, sem briga no chat.', inline: false },
+        { name: '3️⃣ SEM VAZAR PRINT', value: 'Proibido vazar print, conversa ou plano da facção.', inline: false },
+        { name: '4️⃣ OBEDECER A CALL', value: 'Na hora da guerra, quem manda é o líder. Fica na call e segue a ordem.', inline: false },
+        { name: '5️⃣ VEM PRA GUERRA', value: 'EB DO CAXIAS é nossa quebrada. Quando chamar pra guerra, vem!', inline: false }
+      );
+  }
+
   // ========== PV DO BOT ==========
   if (!message.guild) {
-    if (texto === '!regras') {
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setTitle('📜 REGRAS DA 𓆩 HATEVIL 𓆪')
-        .setThumbnail(client.user.displayAvatarURL())
-        .setDescription('Lê tudo antes de jogar, quem quebrar toma punição!')
-        .addFields(
-          { name: '1️⃣ NÃO MATAR DA FACÇÃO', value: 'Proibido matar o próprio cara da HATEVIL! Se matar sem querer, pede desculpa na hora.', inline: false },
-          { name: '2️⃣ RESPEITA TODO MUNDO', value: 'Sem xingar, sem humilhar, sem briga no chat.', inline: false },
-          { name: '3️⃣ SEM VAZAR PRINT', value: 'Proibido vazar print, conversa ou plano da facção.', inline: false },
-          { name: '4️⃣ OBEDECER A CALL', value: 'Na hora da guerra, quem manda é o líder. Fica na call e segue a ordem.', inline: false },
-          { name: '5️⃣ SEM ROUBAR', value: 'Proibido roubar loot, carro ou arma de outro membro.', inline: false },
-          { name: '6️⃣ VEM PRA GUERRA', value: 'EB DO CAXIAS é nossa quebrada. Quando chamar pra guerra, vem!', inline: false }
-        );
-      return message.channel.send({ embeds: [embed] });
+    // AGORA NO PV, !regras MANDA LÁ NO CANAL #regras
+    if (texto === '!regras' || texto === '!postarregras') {
+      const guild = client.guilds.cache.first();
+      if (!guild) return message.channel.send('Não achei nenhum servidor!');
+      const canalRegras = guild.channels.cache.get(ID_CANAL_REGRAS);
+      if (!canalRegras) return message.channel.send('ID do canal de regras tá errado!');
+      canalRegras.send({ embeds: [fazerEmbedRegras()] });
+      return message.channel.send('✅ Regras postadas lá no canal #regras!');
     }
 
     if (texto === '!ajuda' || texto === '!help') {
@@ -59,7 +68,7 @@ client.on('messageCreate', async message => {
         .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
         .setThumbnail(client.user.displayAvatarURL())
         .addFields(
-          { name: '📜 Comandos no PV', value: '`!anuncio texto` - Mandar anúncio no servidor\n`!regras` - Ver as regras\n`!ajuda` - Ver essa ajuda', inline: false }
+          { name: '📜 Comandos no PV', value: '`!anuncio texto` - Mandar anúncio no servidor\n`!regras` - Postar regras no canal #regras\n`!ajuda` - Ver essa ajuda', inline: false }
         );
       return message.channel.send({ embeds: [embed] });
     }
@@ -70,7 +79,7 @@ client.on('messageCreate', async message => {
       const guild = client.guilds.cache.first();
       if (!guild) return message.channel.send('Não achei nenhum servidor!');
       const canal = guild.channels.cache.get(ID_CANAL_ANUNCIO);
-      if (!canal) return message.channel.send('ID do canal de anúncio tá errado! Confere lá no código!');
+      if (!canal) return message.channel.send('ID do canal de anúncio tá errado!');
       const embed = new EmbedBuilder()
         .setColor('#FF0000')
         .setTitle('📢 ANÚNCIO HATEVIL')
@@ -81,7 +90,7 @@ client.on('messageCreate', async message => {
       return message.channel.send('✅ Anúncio enviado lá no servidor!');
     }
 
-    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem` - mandar anúncio\n`!regras` - ver as regras\n`!ajuda` - ver ajuda');
+    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem` - mandar anúncio\n`!regras` - postar regras no canal\n`!ajuda` - ver ajuda');
   }
 
   // ========== NO SERVIDOR ==========
@@ -96,20 +105,7 @@ client.on('messageCreate', async message => {
     }
     const canalRegras = message.guild.channels.cache.get(ID_CANAL_REGRAS);
     if (!canalRegras) return message.channel.send('ID do canal de regras tá errado!');
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('📜 REGRAS DA 𓆩 HATEVIL 𓆪')
-      .setThumbnail(client.user.displayAvatarURL())
-      .setDescription('Lê tudo antes de jogar, quem quebrar toma punição!')
-      .addFields(
-        { name: '1️⃣ NÃO MATAR DA FACÇÃO', value: 'Proibido matar o próprio cara da HATEVIL! Se matar sem querer, pede desculpa na hora.', inline: false },
-        { name: '2️⃣ RESPEITA TODO MUNDO', value: 'Sem xingar, sem humilhar, sem briga no chat.', inline: false },
-        { name: '3️⃣ SEM VAZAR PRINT', value: 'Proibido vazar print, conversa ou plano da facção.', inline: false },
-        { name: '4️⃣ OBEDECER A CALL', value: 'Na hora da guerra, quem manda é o líder. Fica na call e segue a ordem.', inline: false },
-        { name: '5️⃣ SEM ROUBAR', value: 'Proibido roubar loot, carro ou arma de outro membro.', inline: false },
-        { name: '6️⃣ VEM PRA GUERRA', value: 'EB DO CAXIAS é nossa quebrada. Quando chamar pra guerra, vem!', inline: false }
-      );
-    canalRegras.send({ embeds: [embed] });
+    canalRegras.send({ embeds: [fazerEmbedRegras()] });
     message.channel.send('✅ Regras postadas lá no canal de regras!');
     return;
   }
@@ -189,20 +185,7 @@ client.on('messageCreate', async message => {
   }
 
   if (texto === '!regras') {
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('📜 REGRAS DA 𓆩 HATEVIL 𓆪')
-      .setThumbnail(client.user.displayAvatarURL())
-      .setDescription('Lê tudo antes de jogar, quem quebrar toma punição!')
-      .addFields(
-        { name: '1️⃣ NÃO MATAR DA FACÇÃO', value: 'Proibido matar o próprio cara da HATEVIL! Se matar sem querer, pede desculpa na hora.', inline: false },
-        { name: '2️⃣ RESPEITA TODO MUNDO', value: 'Sem xingar, sem humilhar, sem briga no chat.', inline: false },
-        { name: '3️⃣ SEM VAZAR PRINT', value: 'Proibido vazar print, conversa ou plano da facção.', inline: false },
-        { name: '4️⃣ OBEDECER A CALL', value: 'Na hora da guerra, quem manda é o líder. Fica na call e segue a ordem.', inline: false },
-        { name: '5️⃣ SEM ROUBAR', value: 'Proibido roubar loot, carro ou arma de outro membro.', inline: false },
-        { name: '6️⃣ VEM PRA GUERRA', value: 'EB DO CAXIAS é nossa quebrada. Quando chamar pra guerra, vem!', inline: false }
-      );
-    message.channel.send({ embeds: [embed] });
+    message.channel.send({ embeds: [fazerEmbedRegras()] });
   }
 
   if (texto === '!avatar') {

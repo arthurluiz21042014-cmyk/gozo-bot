@@ -17,8 +17,7 @@ client.on('guildMemberAdd', async member => {
       .setColor('#FF0000')
       .setTitle('🔥 BEM-VINDO PRA HATEVIL!')
       .setDescription(`${member} chegou na facção mais braba!`)
-      .setThumbnail(member.user.displayAvatarURL())
-      .setFooter({ text: 'EB DO CAXIAS • HATEVIL' });
+      .setThumbnail(member.user.displayAvatarURL());
     canal.send({ embeds: [embed] });
   }
   const cargo = member.guild.roles.cache.find(r => r.name === 'Membro');
@@ -38,8 +37,19 @@ client.on('messageCreate', message => {
       .setColor('#FF0000')
       .setTitle('🔥 HATEVIL')
       .setDescription('VEM PRA HATEVIL! EB DO CAXIAS! Facção mais braba do Roblox!')
-      .setThumbnail(message.guild.iconURL())
-      .setFooter({ text: 'HATEVIL • EB DO CAXIAS' });
+      .setThumbnail(client.user.displayAvatarURL());
+    message.channel.send({ embeds: [embed] });
+  }
+
+  if (texto === '!ajuda' || texto === '!help') {
+    const embed = new EmbedBuilder()
+      .setColor('#FF6B9D')
+      .setTitle('Ajuda da HATEVIL')
+      .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
+      .setThumbnail(client.user.displayAvatarURL())
+      .addFields(
+        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!avatar` - Ver teu avatar', inline: false }
+      );
     message.channel.send({ embeds: [embed] });
   }
 
@@ -63,8 +73,7 @@ client.on('messageCreate', message => {
         { name: '⭐ XP', value: `${xp[id] || 0}`, inline: true },
         { name: '💰 Moedas', value: `${moedas[id] || 0}`, inline: true },
         { name: '🔥 Facção', value: 'HATEVIL', inline: true }
-      )
-      .setFooter({ text: 'EB DO CAXIAS • HATEVIL' });
+      );
     message.channel.send({ embeds: [embed] });
   }
 

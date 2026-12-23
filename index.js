@@ -4,7 +4,6 @@ const client = new Client({
   partials: [Partials.Channel]
 });
 
-// IDs JÁ BOTADOS!
 const ID_CANAL_ANUNCIO = '1585263061915279451';
 const ID_CANAL_REGRAS = '1585303964025487484';
 
@@ -31,7 +30,7 @@ client.on('guildMemberAdd', async member => {
 
 client.on('messageCreate', async message => {
   if (message.author.bot) return;
-  const texto = message.content.toLowerCase();
+  const texto = message.content.toLowerCase().trim();
 
   function fazerEmbedRegras() {
     return new EmbedBuilder()
@@ -48,82 +47,50 @@ client.on('messageCreate', async message => {
       );
   }
 
-  // ========== PV DO BOT ==========
   if (!message.guild) {
     if (texto === '!membros') {
       const guild = client.guilds.cache.first();
       if (!guild) return message.channel.send('Não achei nenhum servidor!');
-      const total = guild.memberCount;
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setTitle('👥 MEMBROS DA HATEVIL')
-        .setDescription(`A HATEVIL tem **${total} membros**! 🔥\nEB DO CAXIAS tá ficando cada vez mais forte!`)
-        .setThumbnail(client.user.displayAvatarURL());
+      const embed = new EmbedBuilder().setColor('#FF0000').setTitle('👥 MEMBROS DA HATEVIL').setDescription(`A HATEVIL tem **${guild.memberCount} membros**! 🔥`).setThumbnail(client.user.displayAvatarURL());
       return message.channel.send({ embeds: [embed] });
     }
-
     if (texto === '!regras' || texto === '!postarregras') {
       const guild = client.guilds.cache.first();
-      if (!guild) return message.channel.send('Não achei nenhum servidor!');
       const canalRegras = guild.channels.cache.get(ID_CANAL_REGRAS);
       if (!canalRegras) return message.channel.send('ID do canal de regras tá errado!');
       canalRegras.send({ embeds: [fazerEmbedRegras()] });
       return message.channel.send('✅ Regras postadas lá no canal #regras!');
     }
-
     if (texto === '!ajuda' || texto === '!help') {
-      const embed = new EmbedBuilder()
-        .setColor('#FF6B9D')
-        .setTitle('Ajuda da HATEVIL')
-        .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
-        .setThumbnail(client.user.displayAvatarURL())
-        .addFields(
-          { name: '📜 Comandos no PV', value: '`!anuncio texto` - Mandar anúncio no servidor\n`!regras` - Postar regras no canal #regras\n`!membros` - Ver quantos membros tem\n`!ajuda` - Ver essa ajuda', inline: false }
-        );
+      const embed = new EmbedBuilder().setColor('#FF6B9D').setTitle('Ajuda da HATEVIL').setDescription(`Olá ${message.author}, meu nome é HATEVIL!`).setThumbnail(client.user.displayAvatarURL()).addFields({ name: '📜 Comandos no PV', value: '`!anuncio texto`\n`!regras`\n`!membros`\n`!ajuda`', inline: false });
       return message.channel.send({ embeds: [embed] });
     }
-
     if (texto.startsWith('!anuncio')) {
       const textoAnuncio = message.content.slice(8).trim();
-      if (!textoAnuncio) return message.channel.send('Usa assim no PV: `!anuncio Opa galera, hoje tem guerra!`');
+      if (!textoAnuncio) return message.channel.send('Usa assim no PV: `!anuncio Opa galera!`');
       const guild = client.guilds.cache.first();
-      if (!guild) return message.channel.send('Não achei nenhum servidor!');
       const canal = guild.channels.cache.get(ID_CANAL_ANUNCIO);
       if (!canal) return message.channel.send('ID do canal de anúncio tá errado!');
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setTitle('📢 ANÚNCIO HATEVIL')
-        .setDescription(textoAnuncio)
-        .setThumbnail(client.user.displayAvatarURL())
-        .setFooter({ text: `Anunciado por ${message.author.username} • HATEVIL` });
+      const embed = new EmbedBuilder().setColor('#FF0000').setTitle('📢 ANÚNCIO HATEVIL').setDescription(textoAnuncio).setThumbnail(client.user.displayAvatarURL()).setFooter({ text: `Anunciado por ${message.author.username} • HATEVIL` });
       canal.send({ embeds: [embed] });
       return message.channel.send('✅ Anúncio enviado lá no servidor!');
     }
-
-    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem` - mandar anúncio\n`!regras` - postar regras no canal\n`!membros` - ver quantos membros tem\n`!ajuda` - ver ajuda');
+    return message.channel.send('Fala no PV assim:\n`!anuncio sua mensagem`\n`!regras`\n`!membros`\n`!ajuda`');
   }
 
-  // ========== NO SERVIDOR ==========
   const id = message.author.id;
   if (!xp[id]) xp[id] = 0;
   xp[id] += 1;
   const args = message.content.split(' ');
 
   if (texto === '!membros') {
-    const total = message.guild.memberCount;
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('👥 MEMBROS DA HATEVIL')
-      .setDescription(`A HATEVIL tem **${total} membros**! 🔥\nEB DO CAXIAS tá ficando cada vez mais forte!`)
-      .setThumbnail(client.user.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#FF0000').setTitle('👥 MEMBROS DA HATEVIL').setDescription(`A HATEVIL tem **${message.guild.memberCount} membros**! 🔥`).setThumbnail(client.user.displayAvatarURL());
     message.channel.send({ embeds: [embed] });
     return;
   }
 
   if (texto === '!postarregras') {
-    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
-      return message.channel.send('❌ Só ADM pode postar as regras!');
-    }
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return message.channel.send('❌ Só ADM pode postar as regras!');
     const canalRegras = message.guild.channels.cache.get(ID_CANAL_REGRAS);
     if (!canalRegras) return message.channel.send('ID do canal de regras tá errado!');
     canalRegras.send({ embeds: [fazerEmbedRegras()] });
@@ -132,23 +99,17 @@ client.on('messageCreate', async message => {
   }
 
   if (texto.startsWith('!anuncio')) {
-    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
-      return message.channel.send('❌ Só ADM pode mandar anúncio!');
-    }
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return message.channel.send('❌ Só ADM pode mandar anúncio!');
     const textoAnuncio = message.content.slice(8).trim();
     if (!textoAnuncio) return message.channel.send('Usa assim: `!anuncio Opa galera!`');
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('📢 ANÚNCIO HATEVIL')
-      .setDescription(textoAnuncio)
-      .setThumbnail(client.user.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#FF0000').setTitle('📢 ANÚNCIO HATEVIL').setDescription(textoAnuncio).setThumbnail(client.user.displayAvatarURL());
     message.channel.send({ embeds: [embed] });
     message.delete().catch(()=>{});
     return;
   }
 
-  // ===== SÓ !apagar - SEM LISTINHA DE EXEMPLO =====
-  if (texto.startsWith('!apagar')) {
+  // ===== !apagar - AGORA FUNCIONA COM OU SEM ! =====
+  if (texto === '!apagar' || texto.startsWith('!apagar ') || texto === 'apagar' || texto.startsWith('apagar ')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.channel.send('❌ Tu não tem permissão pra apagar, só ADM!');
     }
@@ -161,20 +122,10 @@ client.on('messageCreate', async message => {
 
     let alvo = message.mentions.users.first();
     if (!alvo) {
-      let nomeBusca = args.filter(a => a !== '!apagar' && isNaN(parseInt(a)) && !a.startsWith('<@')).join(' ').toLowerCase();
+      let nomeBusca = args.filter(a => a.toLowerCase() !== '!apagar' && a.toLowerCase() !== 'apagar' && isNaN(parseInt(a)) && !a.startsWith('<@')).join(' ').toLowerCase();
       if (nomeBusca) {
-        const achado = message.guild.members.cache.find(m =>
-          m.user.username.toLowerCase().includes(nomeBusca) ||
-          (m.nickname && m.nickname.toLowerCase().includes(nomeBusca))
-        );
+        const achado = message.guild.members.cache.find(m => m.user.username.toLowerCase().includes(nomeBusca) || (m.nickname && m.nickname.toLowerCase().includes(nomeBusca)));
         if (achado) alvo = achado.user;
-        else {
-          try {
-            const todos = await message.guild.members.fetch({ query: nomeBusca, limit: 10 });
-            const achado2 = todos.find(m => m.user.username.toLowerCase().includes(nomeBusca) || (m.nickname && m.nickname.toLowerCase().includes(nomeBusca)));
-            if (achado2) alvo = achado2.user;
-          } catch(e) {}
-        }
       }
     }
 
@@ -183,68 +134,37 @@ client.on('messageCreate', async message => {
       const doAlvo = buscadas.filter(m => m.author.id === alvo.id).first(qtd);
       if (doAlvo.length === 0) return message.channel.send(`Não achei nenhuma mensagem de **${alvo.username}** aqui!`);
       await message.channel.bulkDelete(doAlvo, true).catch(() => {});
-      const embed = new EmbedBuilder()
-        .setColor('#FF0000')
-        .setTitle('🧹 MENSAGENS APAGADAS')
-        .setDescription(`**${message.author.username}** apagou **${doAlvo.length} mensagens** de ${alvo}!`)
-        .setThumbnail(message.author.displayAvatarURL());
+      const embed = new EmbedBuilder().setColor('#FF0000').setTitle('🧹 MENSAGENS APAGADAS').setDescription(`**${message.author.username}** apagou **${doAlvo.length} mensagens** de ${alvo}!`).setThumbnail(message.author.displayAvatarURL());
       message.channel.send({ embeds: [embed] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
       return;
     }
 
-    // Sem alvo e sem texto de ajuda, só apaga direto
+    // Apaga geral
     await message.channel.bulkDelete(qtd + 1, true).catch(() => {});
-    const embedGeral = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('🧹 MENSAGENS APAGADAS')
-      .setDescription(`**${message.author.username}** apagou **${qtd} mensagens**!`)
-      .setThumbnail(message.author.displayAvatarURL());
+    const embedGeral = new EmbedBuilder().setColor('#FF0000').setTitle('🧹 MENSAGENS APAGADAS').setDescription(`**${message.author.username}** apagou **${qtd} mensagens**!`).setThumbnail(message.author.displayAvatarURL());
     message.channel.send({ embeds: [embedGeral] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
     return;
   }
 
   if (texto === '!hatevil') {
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle('🔥 HATEVIL')
-      .setDescription('VEM PRA HATEVIL! EB DO CAXIAS! Facção mais braba do Roblox!')
-      .setThumbnail(client.user.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#FF0000').setTitle('🔥 HATEVIL').setDescription('VEM PRA HATEVIL! EB DO CAXIAS!').setThumbnail(client.user.displayAvatarURL());
     message.channel.send({ embeds: [embed] });
   }
 
   if (texto === '!ajuda' || texto === '!help') {
-    const embed = new EmbedBuilder()
-      .setColor('#FF6B9D')
-      .setTitle('Ajuda da HATEVIL')
-      .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
-      .setThumbnail(client.user.displayAvatarURL())
-      .addFields(
-        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!membros` - Ver quantos membros tem\n`!avatar` - Ver teu avatar\n`!apagar 10` - Apagar mensagens (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
-      );
+    const embed = new EmbedBuilder().setColor('#FF6B9D').setTitle('Ajuda da HATEVIL').setDescription(`Olá ${message.author}, meu nome é HATEVIL!`).setThumbnail(client.user.displayAvatarURL()).addFields({ name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`', inline: false });
     message.channel.send({ embeds: [embed] });
   }
 
   if (texto === '!daily') {
     if (!moedas[id]) moedas[id] = 0;
     moedas[id] += 100;
-    const embed = new EmbedBuilder()
-      .setColor('#FFD700')
-      .setTitle('💰 DAILY RESGATADO!')
-      .setDescription(`${message.author} pegou **100 moedas**!\nAgora tu tem **${moedas[id]} moedas** HATEVIL!`)
-      .setThumbnail(message.author.displayAvatarURL());
+    const embed = new EmbedBuilder().setColor('#FFD700').setTitle('💰 DAILY RESGATADO!').setDescription(`${message.author} pegou **100 moedas**!\nAgora tu tem **${moedas[id]} moedas**!`).setThumbnail(message.author.displayAvatarURL());
     message.channel.send({ embeds: [embed] });
   }
 
   if (texto === '!saldo' || texto === '!perfil') {
-    const embed = new EmbedBuilder()
-      .setColor('#FF0000')
-      .setTitle(`👤 Perfil de ${message.author.username}`)
-      .setThumbnail(message.author.displayAvatarURL())
-      .addFields(
-        { name: '⭐ XP', value: `${xp[id] || 0}`, inline: true },
-        { name: '💰 Moedas', value: `${moedas[id] || 0}`, inline: true },
-        { name: '🔥 Facção', value: 'HATEVIL', inline: true }
-      );
+    const embed = new EmbedBuilder().setColor('#FF0000').setTitle(`👤 Perfil de ${message.author.username}`).setThumbnail(message.author.displayAvatarURL()).addFields({ name: '⭐ XP', value: `${xp[id] || 0}`, inline: true }, { name: '💰 Moedas', value: `${moedas[id] || 0}`, inline: true }, { name: '🔥 Facção', value: 'HATEVIL', inline: true });
     message.channel.send({ embeds: [embed] });
   }
 

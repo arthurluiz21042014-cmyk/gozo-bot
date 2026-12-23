@@ -11,7 +11,7 @@ const ID_CANAL_TOTAL = 'COLOCA_ID_DO_CANAL_MEMBROS';
 const ID_CANAL_HUMANOS = 'COLOCA_ID_DO_CANAL_HUMANOS';
 const LOGO_HATEVIL = 'COLA_LINK_DA_LOGO_AQUI';
 const GIF_HATEVIL = 'COLA_O_LINK_DO_GIF_AQUI';
-const ID_CARGO_OFICIAL = 'COLA_O_ID_DO_CARGO_OFICIAL_AQUI';
+const ID_CARGO_OFICIAL = '1585266066542829618';
 
 let moedas = {};
 let xp = {};
@@ -116,12 +116,17 @@ client.on('messageCreate', async message => {
       .setTimestamp();
   }
 
-  // ===== TRAVA SÓ OFICIAL =====
+  // ===== TRAVA SÓ OFICIAL OU MAIOR =====
   if (message.guild) {
-    const membro = message.member;
-    if (!membro.roles.cache.has(ID_CARGO_OFICIAL)) {
+    const membro = await message.guild.members.fetch(message.author.id).catch(() => message.member);
+    const cargoOficial = message.guild.roles.cache.get(ID_CARGO_OFICIAL);
+    const posOficial = cargoOficial ? cargoOficial.position : 0;
+    const temOficial = membro.roles.cache.has(ID_CARGO_OFICIAL) || membro.roles.cache.some(r => r.name.toLowerCase() === 'oficial');
+    const temCargoMaior = membro.roles.highest.position >= posOficial;
+    const ehAdm = membro.permissions.has('Administrator') || message.author.id === message.guild.ownerId;
+    if (!temOficial && !temCargoMaior && !ehAdm) {
       if (texto.startsWith('!')) {
-        return message.channel.send('❌ Só quem tem o cargo **Oficial** pode usar o bot!');
+        return message.channel.send('❌ Só quem tem o cargo **Oficial** ou maior pode usar o bot!');
       }
     }
   }
@@ -144,7 +149,7 @@ client.on('messageCreate', async message => {
       return message.channel.send({ embeds: [fazerEmbedAjuda()] });
     }
     if (texto === '!gif' || texto === '!hatevilgif') {
-      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🔥 É OS MLK DA HATEVIL CARALHO!').setImage(GIF_HATEVIL).setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS' });
+      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🔥 É OS MLK DA HATEVIL NO COMPLEXO CARALHO!').setImage(GIF_HATEVIL).setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS' });
       return message.channel.send({ embeds: [embed] });
     }
     if (texto.startsWith('!anuncio')) {
@@ -196,11 +201,16 @@ client.on('messageCreate', async message => {
     }
   }
 
+  if (texto === '!meucargo') {
+    const cargos = message.member.roles.cache.map(r => r.name).join(', ');
+    return message.channel.send(`Teus cargos: ${cargos}`);
+  }
+
   if (texto === '!gif' || texto === '!hatevilgif') {
     const embed = new EmbedBuilder()
       .setColor('#5A0000')
       .setAuthor({ name: 'FACÇÃO DO 𓆩 HATEVIL 𓆪', iconURL: LOGO_HATEVIL })
-      .setTitle('🔥 É OS MLK DA HATEVIL CARALHO!')
+      .setTitle('🔥 É OS MLK DA HATEVIL NO COMPLEXO CARALHO!')
       .setDescription('FACÇÃO MAIS BRABA DO EB DO CAXIAS!')
       .setImage(GIF_HATEVIL)
       .setFooter({ text: 'FACÇÃO DO 𓆩 HATEVIL 𓆪 • EB DO CAXIAS', iconURL: LOGO_HATEVIL })

@@ -147,33 +147,63 @@ client.on('messageCreate', async message => {
     return;
   }
 
-  // ===== LIMPAR POR USER OU GERAL =====
+  // ===== LIMPAR - AGORA FALA QUEM APAGOU =====
   if (texto.startsWith('!limpar') || texto.startsWith('!apagar')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.channel.send('❌ Tu não tem permissão pra apagar, só ADM!');
     }
 
-    const alvo = message.mentions.users.first();
+    let qtd = 0;
+    for (let a of args) { let n = parseInt(a); if (!isNaN(n)) qtd = n; }
+    if (!qtd) qtd = 10;
+    if (qtd < 1) qtd = 1;
+    if (qtd > 100) qtd = 100;
 
-    // LIMPAR POR PESSOA: !limpar @fulano 10
+    let alvo = message.mentions.users.first();
+    if (!alvo) {
+      let nomeBusca = args.filter(a => a !== '!limpar' && a !== '!apagar' && isNaN(parseInt(a)) && !a.startsWith('<@')).join(' ').toLowerCase();
+      if (nomeBusca) {
+        const achado = message.guild.members.cache.find(m =>
+          m.user.username.toLowerCase().includes(nomeBusca) ||
+          (m.nickname && m.nickname.toLowerCase().includes(nomeBusca))
+        );
+        if (achado) alvo = achado.user;
+        else {
+          try {
+            const todos = await message.guild.members.fetch({ query: nomeBusca, limit: 10 });
+            const achado2 = todos.find(m => m.user.username.toLowerCase().includes(nomeBusca) || (m.nickname && m.nickname.toLowerCase().includes(nomeBusca)));
+            if (achado2) alvo = achado2.user;
+          } catch(e) {}
+        }
+      }
+    }
+
+    // COM ALVO: "kau apagou 3 mensagens de @joao"
     if (alvo) {
-      let qtd = parseInt(args[2]);
-      if (!qtd || qtd < 1 || qtd > 100) qtd = 10;
       const buscadas = await message.channel.messages.fetch({ limit: 100 });
       const doAlvo = buscadas.filter(m => m.author.id === alvo.id).first(qtd);
-      if (doAlvo.length === 0) return message.channel.send(`Não achei mensagem de ${alvo} aqui!`);
+      if (doAlvo.length === 0) return message.channel.send(`Não achei nenhuma mensagem de **${alvo.username}** aqui!`);
       await message.channel.bulkDelete(doAlvo, true).catch(() => {});
-      message.channel.send(`🧹 Apaguei **${doAlvo.length} mensagens** de ${alvo}!`).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
+      const embed = new EmbedBuilder()
+        .setColor('#FF0000')
+        .setTitle('🧹 MENSAGENS APAGADAS')
+        .setDescription(`**${message.author.username}** apagou **${doAlvo.length} mensagens** de ${alvo}!`)
+        .setThumbnail(message.author.displayAvatarURL());
+      message.channel.send({ embeds: [embed] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
       return;
     }
 
-    // LIMPAR GERAL: !limpar 10
-    let qtd = parseInt(args[1]);
-    if (!qtd || qtd < 1 || qtd > 100) {
-      return message.channel.send('Usa assim:\n`!limpar 10` - apaga 10 de todo mundo\n`!limpar @nome 10` - apaga 10 só da pessoa');
+    // SEM ALVO: "kau apagou 3 mensagens"
+    if (args.length === 1) {
+      return message.channel.send('Usa assim:\n`!limpar 10` - apaga 10 de todo mundo\n`!limpar @joao 10` - apaga só do joao\n`!limpar joao 10` - também funciona só com o nome');
     }
     await message.channel.bulkDelete(qtd + 1, true).catch(() => {});
-    message.channel.send(`🧹 Apaguei **${qtd}** mensagens!`).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
+    const embedGeral = new EmbedBuilder()
+      .setColor('#FF0000')
+      .setTitle('🧹 MENSAGENS APAGADAS')
+      .setDescription(`**${message.author.username}** apagou **${qtd} mensagens**!`)
+      .setThumbnail(message.author.displayAvatarURL());
+    message.channel.send({ embeds: [embedGeral] }).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
     return;
   }
 

@@ -147,13 +147,30 @@ client.on('messageCreate', async message => {
     return;
   }
 
+  // ===== LIMPAR POR USER OU GERAL =====
   if (texto.startsWith('!limpar') || texto.startsWith('!apagar')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
       return message.channel.send('❌ Tu não tem permissão pra apagar, só ADM!');
     }
+
+    const alvo = message.mentions.users.first();
+
+    // LIMPAR POR PESSOA: !limpar @fulano 10
+    if (alvo) {
+      let qtd = parseInt(args[2]);
+      if (!qtd || qtd < 1 || qtd > 100) qtd = 10;
+      const buscadas = await message.channel.messages.fetch({ limit: 100 });
+      const doAlvo = buscadas.filter(m => m.author.id === alvo.id).first(qtd);
+      if (doAlvo.length === 0) return message.channel.send(`Não achei mensagem de ${alvo} aqui!`);
+      await message.channel.bulkDelete(doAlvo, true).catch(() => {});
+      message.channel.send(`🧹 Apaguei **${doAlvo.length} mensagens** de ${alvo}!`).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
+      return;
+    }
+
+    // LIMPAR GERAL: !limpar 10
     let qtd = parseInt(args[1]);
     if (!qtd || qtd < 1 || qtd > 100) {
-      return message.channel.send('Usa assim: `!limpar 10`');
+      return message.channel.send('Usa assim:\n`!limpar 10` - apaga 10 de todo mundo\n`!limpar @nome 10` - apaga 10 só da pessoa');
     }
     await message.channel.bulkDelete(qtd + 1, true).catch(() => {});
     message.channel.send(`🧹 Apaguei **${qtd}** mensagens!`).then(m => setTimeout(() => m.delete().catch(()=>{}), 5000));
@@ -176,7 +193,7 @@ client.on('messageCreate', async message => {
       .setDescription(`Olá ${message.author}, meu nome é HATEVIL e eu sou o bot da facção mais braba do EB DO CAXIAS!`)
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
-        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!membros` - Ver quantos membros tem\n`!avatar` - Ver teu avatar\n`!limpar 10` - Apagar mensagens (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
+        { name: '📜 Comandos', value: '`!hatevil` - Recado da facção\n`!daily` - Pegar 100 moedas\n`!saldo` - Ver tuas moedas\n`!perfil` - Ver teu perfil\n`!regras` - Ver as regras\n`!membros` - Ver quantos membros tem\n`!avatar` - Ver teu avatar\n`!limpar 10` - Apagar mensagens (só ADM)\n`!limpar @nome 10` - Apagar só da pessoa (só ADM)\n`!anuncio texto` - Mandar anúncio\n`!postarregras` - Postar regras no canal (só ADM)', inline: false }
       );
     message.channel.send({ embeds: [embed] });
   }

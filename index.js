@@ -102,8 +102,8 @@ client.on('messageCreate', async message => {
       .setDescription(`Olá ${message.author}, meu nome é **HATEVIL**!\nSou o bot da facção mais braba do **EB DO CAXIAS**! 🔥`)
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
-        { name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`\n`!addemoji nome ID`\n`!addfigurinha nome ID`', inline: false },
-        { name: '😀 Como pegar o ID do emoji', value: 'Manda no chat `\\:BOSS:` com a barra na frente\nVai aparecer `<:BOSS:123456...>`\nCopia os números e usa `!addemoji hatevil 123456...`', inline: false }
+        { name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`\n`!addemoji nome`\n`!addfigurinha nome`', inline: false },
+        { name: '😀 Como adicionar emoji', value: 'Anexa a foto e escreve `!addemoji hatevil`', inline: false }
       )
       .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
@@ -144,69 +144,34 @@ client.on('messageCreate', async message => {
   xp[id] += 1;
   const args = message.content.split(' ');
 
-  // ===== ADICIONAR EMOJI POR ID - JÁ ARRUMADO =====
+  // ===== ADICIONAR EMOJI DE FOTO =====
   if (texto.startsWith('!addemoji')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar emoji!');
     const nome = args[1];
-    if (!nome) return message.channel.send('Usa assim: `!addemoji hatevil 123456789012345678`');
+    if (!nome) return message.channel.send('Usa assim: anexa a foto e escreve `!addemoji hatevil`');
     const anexo = message.attachments.first();
-    let url = anexo ? anexo.url : args[2];
-
-    if (url && url.startsWith(':') && url.endsWith(':') && !/\d/.test(url)) {
-      return message.channel.send('❌ Tu botou só o nome `:BOSS:` sem o ID!\n\nFaz assim:\n1. Manda no chat `\\:BOSS:` com a barra na frente\n2. Vai aparecer `<:BOSS:123456...>`\n3. Copia os números e usa `!addemoji hatevil 123456...`');
-    }
-
-    if (url && /^\d{15,25}$/.test(url)) {
-      url = `https://cdn.discordapp.com/emojis/${url}.png`;
-      try {
-        const sticker = await client.fetchSticker(args[2]).catch(()=>null);
-        if (sticker) url = sticker.url;
-      } catch(e) {}
-    }
-    if (url && url.includes(':')) {
-      const idMatch = url.match(/(\d{15,25})/);
-      if (idMatch) {
-        const isAnimado = url.startsWith('<a:');
-        url = `https://cdn.discordapp.com/emojis/${idMatch[1]}.${isAnimado ? 'gif' : 'png'}`;
-      }
-    }
-    if (!url) return message.channel.send('❌ Manda o ID! Ex: `!addemoji hatevil 123456789012345678`');
+    if (!anexo) return message.channel.send('❌ Cadê a foto? Anexa a imagem e escreve `!addemoji hatevil` junto!');
     try {
-      const emoji = await message.guild.emojis.create({ attachment: url, name: nome.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() });
+      const emoji = await message.guild.emojis.create({ attachment: anexo.url, name: nome.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() });
       const embed = new EmbedBuilder().setColor('#5A0000').setTitle('😀 Emoji Adicionado!').setDescription(`Novo emoji: ${emoji} \nUsa assim: \`:${emoji.name}:\``).setThumbnail(emoji.url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
       return message.channel.send({ embeds: [embed] });
     } catch(e) {
-      return message.channel.send('❌ Não consegui! Vê se o ID tá certo e se o bot tem permissão de Gerenciar Emojis.');
+      return message.channel.send('❌ Não consegui! A foto tá muito grande ou o servidor já tá cheio de emoji.');
     }
   }
 
-  // ===== ADICIONAR FIGURINHA POR ID =====
+  // ===== ADICIONAR FIGURINHA DE FOTO =====
   if (texto.startsWith('!addfigurinha') || texto.startsWith('!addsticker')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar figurinha!');
     const nome = args[1];
-    if (!nome) return message.channel.send('Usa assim: `!addfigurinha brabo 123456789012345678`');
+    if (!nome) return message.channel.send('Usa assim: anexa a foto e escreve `!addfigurinha brabo`');
     const anexo = message.attachments.first();
-    let url = anexo ? anexo.url : args[2];
-    if (url && url.startsWith(':') && url.endsWith(':') && !/\d/.test(url)) {
-      return message.channel.send('❌ Tu botou só o nome sem o ID! Manda `\\:nome:` pra ver o ID e usa `!addfigurinha brabo 123456...`');
-    }
-    if (url && /^\d{15,25}$/.test(url)) {
-      try {
-        const sticker = await client.fetchSticker(url).catch(()=>null);
-        if (sticker) url = sticker.url;
-        else url = `https://cdn.discordapp.com/emojis/${url}.png`;
-      } catch(e) { url = `https://cdn.discordapp.com/emojis/${url}.png`; }
-    }
-    if (url && url.includes(':')) {
-      const idMatch = url.match(/(\d{15,25})/);
-      if (idMatch) url = `https://cdn.discordapp.com/emojis/${idMatch[1]}.png`;
-    }
-    if (!url) return message.channel.send('❌ Manda o ID! Ex: `!addfigurinha brabo 123456789012345678`');
+    if (!anexo) return message.channel.send('❌ Cadê a foto? Anexa a imagem e escreve `!addfigurinha brabo` junto!');
     try {
-      const res = await fetch(url);
+      const res = await fetch(anexo.url);
       const buffer = Buffer.from(await res.arrayBuffer());
       const sticker = await message.guild.stickers.create({ file: buffer, name: nome.replace(/[^a-zA-Z0-9_]/g, ''), tags: nome });
-      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🏷️ Figurinha Adicionada!').setDescription(`Figurinha **${sticker.name}** criada!`).setThumbnail(url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
+      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🏷️ Figurinha Adicionada!').setDescription(`Figurinha **${sticker.name}** criada!`).setThumbnail(anexo.url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
       return message.channel.send({ embeds: [embed] });
     } catch(e) {
       return message.channel.send('❌ Não consegui criar a figurinha! Precisa de Boost no servidor pra figurinha.');

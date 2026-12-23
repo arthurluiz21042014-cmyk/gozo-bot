@@ -103,7 +103,7 @@ client.on('messageCreate', async message => {
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
         { name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`\n`!addemoji nome ID`\n`!addfigurinha nome ID`', inline: false },
-        { name: '😀 Como adicionar emoji por ID', value: 'Clica com botão direito no emoji / figurinha > Copiar ID\nDepois: `!addemoji hatevil 123456789012345678`', inline: false }
+        { name: '😀 Como pegar o ID do emoji', value: 'Manda no chat `\\:BOSS:` com a barra na frente\nVai aparecer `<:BOSS:123456...>`\nCopia os números e usa `!addemoji hatevil 123456...`', inline: false }
       )
       .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
@@ -144,13 +144,18 @@ client.on('messageCreate', async message => {
   xp[id] += 1;
   const args = message.content.split(' ');
 
-  // ===== ADICIONAR EMOJI POR ID =====
+  // ===== ADICIONAR EMOJI POR ID - JÁ ARRUMADO =====
   if (texto.startsWith('!addemoji')) {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar emoji!');
     const nome = args[1];
     if (!nome) return message.channel.send('Usa assim: `!addemoji hatevil 123456789012345678`');
     const anexo = message.attachments.first();
     let url = anexo ? anexo.url : args[2];
+
+    if (url && url.startsWith(':') && url.endsWith(':') && !/\d/.test(url)) {
+      return message.channel.send('❌ Tu botou só o nome `:BOSS:` sem o ID!\n\nFaz assim:\n1. Manda no chat `\\:BOSS:` com a barra na frente\n2. Vai aparecer `<:BOSS:123456...>`\n3. Copia os números e usa `!addemoji hatevil 123456...`');
+    }
+
     if (url && /^\d{15,25}$/.test(url)) {
       url = `https://cdn.discordapp.com/emojis/${url}.png`;
       try {
@@ -182,6 +187,9 @@ client.on('messageCreate', async message => {
     if (!nome) return message.channel.send('Usa assim: `!addfigurinha brabo 123456789012345678`');
     const anexo = message.attachments.first();
     let url = anexo ? anexo.url : args[2];
+    if (url && url.startsWith(':') && url.endsWith(':') && !/\d/.test(url)) {
+      return message.channel.send('❌ Tu botou só o nome sem o ID! Manda `\\:nome:` pra ver o ID e usa `!addfigurinha brabo 123456...`');
+    }
     if (url && /^\d{15,25}$/.test(url)) {
       try {
         const sticker = await client.fetchSticker(url).catch(()=>null);

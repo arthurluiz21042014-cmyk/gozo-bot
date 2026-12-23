@@ -102,7 +102,7 @@ client.on('messageCreate', async message => {
       .setDescription(`Olá ${message.author}, meu nome é **HATEVIL**!\nSou o bot da facção mais braba do **EB DO CAXIAS**! 🔥`)
       .setThumbnail(client.user.displayAvatarURL())
       .addFields(
-        { name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`', inline: false }
+        { name: '📜 Comandos', value: '`!hatevil`\n`!daily`\n`!saldo`\n`!perfil`\n`!regras`\n`!membros`\n`!atualizar`\n`!avatar`\n`!apagar 10`\n`!anuncio texto`\n`!postarregras`\n`!addemoji nome`\n`!addfigurinha nome`', inline: false }
       )
       .setFooter({ text: 'HATEVIL • EB DO CAXIAS', iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
@@ -142,6 +142,42 @@ client.on('messageCreate', async message => {
   if (!xp[id]) xp[id] = 0;
   xp[id] += 1;
   const args = message.content.split(' ');
+
+  // ===== ADICIONAR EMOJI =====
+  if (texto.startsWith('!addemoji')) {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar emoji!');
+    const nome = args[1];
+    if (!nome) return message.channel.send('Usa assim: manda a foto e escreve `!addemoji hatevil`');
+    const anexo = message.attachments.first();
+    let url = anexo ? anexo.url : args[2];
+    if (!url) return message.channel.send('❌ Manda uma foto junto! Anexa a imagem e escreve `!addemoji nome`');
+    try {
+      const emoji = await message.guild.emojis.create({ attachment: url, name: nome.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() });
+      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('😀 Emoji Adicionado!').setDescription(`Novo emoji: ${emoji} \nUsa assim: \`:${emoji.name}:\``).setThumbnail(emoji.url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
+      return message.channel.send({ embeds: [embed] });
+    } catch(e) {
+      return message.channel.send('❌ Não consegui criar! Vê se o bot tem permissão de Gerenciar Emojis e se o nome tá sem espaço. Erro: ' + e.message.slice(0, 100));
+    }
+  }
+
+  // ===== ADICIONAR FIGURINHA =====
+  if (texto.startsWith('!addfigurinha') || texto.startsWith('!addsticker')) {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageEmojisAndStickers)) return message.channel.send('❌ Só ADM pode adicionar figurinha!');
+    const nome = args[1];
+    if (!nome) return message.channel.send('Usa assim: manda a foto e escreve `!addfigurinha brabo`');
+    const anexo = message.attachments.first();
+    let url = anexo ? anexo.url : args[2];
+    if (!url) return message.channel.send('❌ Manda uma foto junto! Anexa a imagem e escreve `!addfigurinha nome`');
+    try {
+      const res = await fetch(url);
+      const buffer = Buffer.from(await res.arrayBuffer());
+      const sticker = await message.guild.stickers.create({ file: buffer, name: nome.replace(/[^a-zA-Z0-9_]/g, ''), tags: nome });
+      const embed = new EmbedBuilder().setColor('#5A0000').setTitle('🏷️ Figurinha Adicionada!').setDescription(`Figurinha **${sticker.name}** criada!`).setThumbnail(url).setFooter({ text: 'HATEVIL • EB DO CAXIAS' }).setTimestamp();
+      return message.channel.send({ embeds: [embed] });
+    } catch(e) {
+      return message.channel.send('❌ Não consegui criar a figurinha! Precisa de Nitro / Boost no servidor pra figurinha, ou a imagem tá muito grande. Erro: ' + e.message.slice(0, 120));
+    }
+  }
 
   if (texto === '!membros') {
     const embed = await fazerEmbedMembros(message.guild);

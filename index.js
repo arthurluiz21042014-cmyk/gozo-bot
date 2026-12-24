@@ -6,11 +6,12 @@ const client = new Client({
 
 const ID_CANAL_ANUNCIO = '1585263061915279451';
 const ID_CANAL_REGRAS = '1585303964025487484';
-const ID_CANAL_BOAS_VINDAS = 'COLOCA_O_ID_AQUI';
-const ID_CANAL_TOTAL = 'COLOCA_ID_DO_CANAL_MEMBROS';
-const ID_CANAL_HUMANOS = 'COLOCA_ID_DO_CANAL_HUMANOS';
-const LOGO_HATEVIL = 'COLA_LINK_DA_LOGO_AQUI';
-const GIF_HATEVIL = 'COLA_O_LINK_DO_GIF_AQUI';
+const ID_CANAL_BOAS_VINDAS = null; // COLOCA_O_ID_AQUI - quando tu pegar o ID, bota entre aspas
+const ID_CANAL_TOTAL = null; // COLOCA_ID_DO_CANAL_MEMBROS
+const ID_CANAL_HUMANOS = null; // COLOCA_ID_DO_CANAL_HUMANOS
+// TROCA ESSES 2 LINKS PELA TUA LOGO DE VERDADE DEPOIS, MAS DEIXA UM LINK VALIDO, NÃO DEIXA O TEXTO COLA_LINK...
+const LOGO_HATEVIL = 'https://cdn.discordapp.com/embed/avatars/0.png';
+const GIF_HATEVIL = 'https://media.tenor.com/On7kvXhzml4AAAAj/loading.gif';
 const ID_CARGO_OFICIAL = '1585266066542829618';
 
 let moedas = {};
@@ -26,16 +27,20 @@ async function atualizarContador(guild) {
     const total = guild.memberCount;
     const bots = guild.members.cache.filter(m => m.user.bot).size;
     const humanos = total - bots;
-    const canalTotal = guild.channels.cache.get(ID_CANAL_TOTAL);
-    if (canalTotal) await canalTotal.setName(`👥・membros: ${total}`).catch(()=>{});
-    const canalHumanos = guild.channels.cache.get(ID_CANAL_HUMANOS);
-    if (canalHumanos) await canalHumanos.setName(`👤・humanos: ${humanos}`).catch(()=>{});
+    if (ID_CANAL_TOTAL) {
+      const canalTotal = guild.channels.cache.get(ID_CANAL_TOTAL);
+      if (canalTotal) await canalTotal.setName(`👥・membros: ${total}`).catch(()=>{});
+    }
+    if (ID_CANAL_HUMANOS) {
+      const canalHumanos = guild.channels.cache.get(ID_CANAL_HUMANOS);
+      if (canalHumanos) await canalHumanos.setName(`👤・humanos: ${humanos}`).catch(()=>{});
+    }
   } catch(e) {}
 }
 
 client.on('guildMemberAdd', async member => {
   await atualizarContador(member.guild);
-  const canal = member.guild.channels.cache.get(ID_CANAL_BOAS_VINDAS) || member.guild.channels.cache.find(c => c.name === 'boas-vindas' || c.name === 'geral');
+  const canal = (ID_CANAL_BOAS_VINDAS ? member.guild.channels.cache.get(ID_CANAL_BOAS_VINDAS) : null) || member.guild.channels.cache.find(c => c.name === 'boas-vindas' || c.name === 'geral');
   if (!canal) return;
   const embed = new EmbedBuilder()
     .setColor('#5A0000')
